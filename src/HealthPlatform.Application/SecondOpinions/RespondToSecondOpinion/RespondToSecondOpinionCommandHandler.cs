@@ -14,6 +14,7 @@ public sealed class RespondToSecondOpinionCommandHandler(
     IHealthRecordRepository healthRecordRepository,
     IHealthRecordEntryRepository healthRecordEntryRepository,
     ISecondOpinionRepository secondOpinionRepository,
+    ISecondOpinionAccessRevocationService secondOpinionAccessRevocationService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
     TimeProvider timeProvider)
@@ -77,6 +78,8 @@ public sealed class RespondToSecondOpinionCommandHandler(
                 SecondOpinionErrorCodes.SecondOpinionResponseNotAllowed,
                 ex.Message);
         }
+
+        await secondOpinionAccessRevocationService.RevokeAccessAsync(secondOpinion, respondedAtUtc, ct);
 
         await secondOpinionRepository.UpdateAsync(secondOpinion, ct);
         foreach (var domainEvent in secondOpinion.DomainEvents)

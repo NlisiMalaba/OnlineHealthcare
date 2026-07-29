@@ -406,7 +406,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 25.3 Write unit tests for goal progress calculation, care plan task completion, and review interval notification
     - _Requirements: 27.2, 27.9, 27.10_
 
-- [ ] 26. Second Opinion Module
+- [x] 26. Second Opinion Module
   - [x] 26.1 Implement second opinion request: patient selects doctor and specifies health record sections to share; notify selected doctor; grant read-only access to specified sections for duration of second opinion
     - _Requirements: 28.1, 28.2_
   - [x] 26.2 Implement second opinion response workflow: doctor accepts (submit clinical notes/recommendations, notify patient, attach response to health record) or declines (mandatory reason, notify patient)
@@ -416,12 +416,12 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 26.4 Write property test for second opinion access restrictions (Property 37)
     - **Property 37: Second Opinion Access Restrictions**
     - **Validates: Requirements 28.6**
-  - [ ] 26.5 Implement access revocation on completion or decline: revoke second-opinion doctor's access to shared sections; log revocation with timestamp
+  - [x] 26.5 Implement access revocation on completion or decline: revoke second-opinion doctor's access to shared sections; log revocation with timestamp
     - _Requirements: 28.7_
-  - [ ]* 26.6 Write property test for second opinion access revocation (Property 38)
+  - [x]* 26.6 Write property test for second opinion access revocation (Property 38)
     - **Property 38: Second Opinion Access Revocation**
     - **Validates: Requirements 28.7**
-  - [ ]* 26.7 Write unit tests for read-only enforcement, decline with reason, and access revocation audit log
+  - [x]* 26.7 Write unit tests for read-only enforcement, decline with reason, and access revocation audit log
     - _Requirements: 28.3, 28.6, 28.7_
 
 - [ ] 27. Checkpoint — Mental Health, Maternal/Pediatric, Wellness, and Second Opinion flows complete

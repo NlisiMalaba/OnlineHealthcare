@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Audit;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Identity.VerifyDoctorLicense;
@@ -58,6 +59,29 @@ public sealed class RespondToSecondOpinionCommandHandlerTests : IAsyncLifetime
         Assert.Equal(consultingDoctor.UserId, notification.ConsultingDoctorUserId);
         Assert.Equal("completed", notification.Status);
         Assert.Equal(clinicalNotes, notification.ClinicalNotes);
+
+        await AssertAccessRevokedAsync(secondOpinion.Id, consultingDoctor.Id, patient.Id);
+    }
+
+    [Fact]
+    public async Task Decline_revokes_shared_access_and_logs_revocation()
+    {
+        var (secondOpinion, consultingDoctor, patient) = await SeedSecondOpinionAsync();
+        const string declineReason = "Unable to provide second opinion without recent imaging.";
+        _host.CurrentUser.UserId = consultingDoctor.UserId;
+
+        var result = await _host.Sender.Send(
+            new RespondToSecondOpinionCommand(
+                secondOpinion.Id,
+                SecondOpinionResponseAction.Decline,
+                null,
+                declineReason),
+            CancellationToken.None);
+
+        Assert.Equal("declined", result.Status);
+        Assert.NotNull(result.AccessRevokedAtUtc);
+
+        await AssertAccessRevokedAsync(secondOpinion.Id, consultingDoctor.Id, patient.Id);
     }
 
     [Fact]
@@ -128,6 +152,23 @@ public sealed class RespondToSecondOpinionCommandHandlerTests : IAsyncLifetime
             CancellationToken.None));
 
         Assert.Equal("SECOND_OPINION_RESPONSE_NOT_ALLOWED", ex.Code);
+    }
+
+    private async Task AssertAccessRevokedAsync(Guid secondOpinionId, Guid consultingDoctorId, Guid patientId)
+    {
+        var stored = await _host.DbContext.SecondOpinions.SingleAsync(x => x.Id == secondOpinionId);
+        Assert.NotNull(stored.AccessRevokedAtUtc);
+
+        var healthRecord = await _host.DbContext.HealthRecords.SingleAsync(x => x.PatientId == patientId);
+        var accessGrant = await _host.DbContext.HealthRecordAccesses.SingleAsync(
+            x => x.HealthRecordId == healthRecord.Id && x.GrantedToDoctorId == consultingDoctorId);
+        Assert.NotNull(accessGrant.RevokedAtUtc);
+
+        var revokeAudit = await _host.DbContext.AuditLogs.SingleAsync(
+            x => x.Action == AuditActions.HealthRecordAccessRevoked
+                && x.ActorId == patientId
+                && x.ResourceId == healthRecord.Id);
+        Assert.Equal("health_record", revokeAudit.ResourceType);
     }
 
     private async Task<(SecondOpinion SecondOpinion, Doctor ConsultingDoctor, Patient Patient)> SeedSecondOpinionAsync()

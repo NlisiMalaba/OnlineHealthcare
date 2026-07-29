@@ -183,6 +183,7 @@ public static class DependencyInjection
         services.AddScoped<ISecondOpinionRepository, SecondOpinionRepository>();
         services.AddScoped<ISecondOpinionRestrictionGuard, SecondOpinionRestrictionGuard>();
         services.AddScoped<ISecondOpinionRestrictionAuditService, SecondOpinionRestrictionAuditService>();
+        services.AddScoped<ISecondOpinionAccessRevocationService, SecondOpinionAccessRevocationService>();
         services.AddScoped<IAntenatalRecordRepository, AntenatalRecordRepository>();
         services.AddScoped<IBirthPlanRepository, BirthPlanRepository>();
         services.AddScoped<IMaternalCareAccessRepository, MaternalCareAccessRepository>();

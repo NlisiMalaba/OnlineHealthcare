@@ -145,6 +145,25 @@ public sealed class SecondOpinion : Entity
             respondedAtUtc));
     }
 
+    public void RevokeAccess(DateTime revokedAtUtc)
+    {
+        if (Status is not (SecondOpinionStatus.Completed or SecondOpinionStatus.Declined))
+        {
+            throw new InvalidOperationException(
+                "Second opinion access can only be revoked after completion or decline.");
+        }
+
+        EnsureUtcTimestamp(revokedAtUtc, nameof(revokedAtUtc));
+
+        if (AccessRevokedAtUtc.HasValue)
+        {
+            return;
+        }
+
+        AccessRevokedAtUtc = revokedAtUtc;
+        Touch();
+    }
+
     private void EnsurePendingForResponse()
     {
         if (Status != SecondOpinionStatus.Pending)
