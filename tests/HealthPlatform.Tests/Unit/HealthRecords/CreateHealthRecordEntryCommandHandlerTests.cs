@@ -1,6 +1,7 @@
 using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.HealthRecords.CreateHealthRecordEntry;
 using HealthPlatform.Application.Identity;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Domain.HealthRecords;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Infrastructure.MongoDb;
@@ -33,11 +34,21 @@ public sealed class CreateHealthRecordEntryCommandHandlerTests
             .Setup(repo => repo.GetByUserIdWithSlotsAsync(doctorUserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(CreateVerifiedDoctor(doctorId, doctorUserId));
 
+        var restrictionGuard = new Mock<ISecondOpinionRestrictionGuard>();
+        restrictionGuard
+            .Setup(guard => guard.EnsureDoctorNotRestrictedAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
         var handler = new CreateHealthRecordEntryCommandHandler(
             currentUser,
             doctorRepository.Object,
             healthRecordRepository.Object,
             entryRepository,
+            restrictionGuard.Object,
             timeProvider);
 
         var result = await handler.Handle(

@@ -25,6 +25,17 @@ public sealed class SecondOpinionRepository(ApplicationDbContext db) : ISecondOp
                 && x.Status == SecondOpinionStatus.Pending,
             ct);
 
+    public Task<SecondOpinion?> GetActiveGrantAsync(
+        Guid patientId,
+        Guid consultingDoctorId,
+        CancellationToken ct) =>
+        db.SecondOpinions.SingleOrDefaultAsync(
+            x => x.PatientId == patientId
+                && x.ConsultingDoctorId == consultingDoctorId
+                && x.AccessGrantedAtUtc != null
+                && x.AccessRevokedAtUtc == null,
+            ct);
+
     public Task UpdateAsync(SecondOpinion secondOpinion, CancellationToken ct) =>
         db.SaveChangesAsync(ct);
 }

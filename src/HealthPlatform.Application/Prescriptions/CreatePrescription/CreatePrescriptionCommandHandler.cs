@@ -3,6 +3,7 @@ using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Prescriptions.DrugInteractions;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Application.Wellness;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Prescriptions;
@@ -23,6 +24,7 @@ public sealed class CreatePrescriptionCommandHandler(
     IPrescriptionDomainEventPublisher prescriptionDomainEventPublisher,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
+    ISecondOpinionRestrictionGuard secondOpinionRestrictionGuard,
     TimeProvider timeProvider)
     : IRequestHandler<CreatePrescriptionCommand, PrescriptionDto>
 {
@@ -33,6 +35,12 @@ public sealed class CreatePrescriptionCommandHandler(
             ?? throw new NotFoundException(
                 PrescriptionErrorCodes.PatientNotFound,
                 "Patient profile was not found.");
+
+        await secondOpinionRestrictionGuard.EnsureDoctorNotRestrictedAsync(
+            doctor.Id,
+            patient.Id,
+            SecondOpinionRestrictionOperations.IssuePrescription,
+            ct);
 
         var healthRecord = await healthRecordRepository.GetByPatientIdAsync(patient.Id, ct)
             ?? throw new NotFoundException(

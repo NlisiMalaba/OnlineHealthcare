@@ -9,4 +9,6 @@ public static class AuditActions
     public const string HealthRecordAccessDenied = "health_record_access_denied";
 
     public const string HealthRecordAccessed = "health_record_accessed";
+
+    public const string SecondOpinionRestrictionViolation = "second_opinion_restriction_violation";
 }

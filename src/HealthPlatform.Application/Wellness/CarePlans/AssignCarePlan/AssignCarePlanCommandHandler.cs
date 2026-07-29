@@ -1,6 +1,7 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Security;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Wellness;
 using MediatR;
@@ -12,6 +13,7 @@ public sealed class AssignCarePlanCommandHandler(
     IDoctorRepository doctorRepository,
     IPatientRepository patientRepository,
     ICarePlanRepository carePlanRepository,
+    ISecondOpinionRestrictionGuard secondOpinionRestrictionGuard,
     TimeProvider timeProvider)
     : IRequestHandler<AssignCarePlanCommand, CarePlanDto>
 {
@@ -22,6 +24,12 @@ public sealed class AssignCarePlanCommandHandler(
             ?? throw new NotFoundException(
                 WellnessErrorCodes.PatientNotFound,
                 "Patient profile was not found.");
+
+        await secondOpinionRestrictionGuard.EnsureDoctorNotRestrictedAsync(
+            doctor.Id,
+            patient.Id,
+            SecondOpinionRestrictionOperations.AssignCarePlan,
+            ct);
 
         var assignedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
         var plan = CarePlan.Assign(

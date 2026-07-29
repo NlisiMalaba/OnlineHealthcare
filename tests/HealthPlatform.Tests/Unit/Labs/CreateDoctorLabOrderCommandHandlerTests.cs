@@ -2,6 +2,7 @@ using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Labs;
 using HealthPlatform.Application.Labs.CreateDoctorLabOrder;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Domain.HealthRecords;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.ValueObjects;
@@ -48,6 +49,15 @@ public sealed class CreateDoctorLabOrderCommandHandlerTests
                 null,
                 true));
 
+        var restrictionGuard = new Mock<ISecondOpinionRestrictionGuard>();
+        restrictionGuard
+            .Setup(guard => guard.EnsureDoctorNotRestrictedAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
         var handler = new CreateDoctorLabOrderCommandHandler(
             currentUser.Object,
             doctorRepository.Object,
@@ -56,6 +66,7 @@ public sealed class CreateDoctorLabOrderCommandHandlerTests
             healthRecordEntryRepository.Object,
             labOrderRepository.Object,
             partnerClient.Object,
+            restrictionGuard.Object,
             TimeProvider.System);
 
         var result = await handler.Handle(

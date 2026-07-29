@@ -13,5 +13,10 @@ public interface ISecondOpinionRepository
         Guid consultingDoctorId,
         CancellationToken ct);
 
+    Task<SecondOpinion?> GetActiveGrantAsync(
+        Guid patientId,
+        Guid consultingDoctorId,
+        CancellationToken ct);
+
     Task UpdateAsync(SecondOpinion secondOpinion, CancellationToken ct);
 }

@@ -281,6 +281,8 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IHealthRecordRepository, HealthRecordRepository>();
         services.AddScoped<IHealthRecordAccessRepository, HealthRecordAccessRepository>();
         services.AddScoped<IHealthRecordAccessGuard, HealthRecordAccessGuard>();
+        services.AddScoped<ISecondOpinionRestrictionGuard, SecondOpinionRestrictionGuard>();
+        services.AddScoped<ISecondOpinionRestrictionAuditService, SecondOpinionRestrictionAuditService>();
         services.AddScoped<IHealthRecordAccessAuditService, HealthRecordAccessAuditService>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddSingleton<IAuditContextAccessor>(new TestAuditContextAccessor());

@@ -1,6 +1,7 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.Identity;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Domain.HealthRecords;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Labs;
@@ -16,6 +17,7 @@ public sealed class CreateDoctorLabOrderCommandHandler(
     IHealthRecordEntryRepository healthRecordEntryRepository,
     ILabOrderRepository labOrderRepository,
     ILabPartnerOrderClient labPartnerOrderClient,
+    ISecondOpinionRestrictionGuard secondOpinionRestrictionGuard,
     TimeProvider timeProvider) : IRequestHandler<CreateDoctorLabOrderCommand, LabOrderDto>
 {
     public async Task<LabOrderDto> Handle(CreateDoctorLabOrderCommand request, CancellationToken ct)
@@ -23,6 +25,13 @@ public sealed class CreateDoctorLabOrderCommandHandler(
         var doctor = await ResolveVerifiedDoctorAsync(ct);
         var patient = await patientRepository.GetByIdAsync(request.PatientId, ct)
             ?? throw new NotFoundException(LabOrderErrorCodes.PatientNotFound, "Patient was not found.");
+
+        await secondOpinionRestrictionGuard.EnsureDoctorNotRestrictedAsync(
+            doctor.Id,
+            patient.Id,
+            SecondOpinionRestrictionOperations.CreateDoctorLabOrder,
+            ct);
+
         var healthRecord = await healthRecordRepository.GetByIdAsync(request.HealthRecordId, ct)
             ?? throw new NotFoundException(LabOrderErrorCodes.HealthRecordNotFound, "Health record was not found.");
 

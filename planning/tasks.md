@@ -411,9 +411,9 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 28.1, 28.2_
   - [x] 26.2 Implement second opinion response workflow: doctor accepts (submit clinical notes/recommendations, notify patient, attach response to health record) or declines (mandatory reason, notify patient)
     - _Requirements: 28.3, 28.4, 28.5_
-  - [ ] 26.3 Enforce second opinion restrictions: reject any attempt by second-opinion doctor to issue prescriptions, modify health record, or assume primary treating doctor role; log attempt
+  - [x] 26.3 Enforce second opinion restrictions: reject any attempt by second-opinion doctor to issue prescriptions, modify health record, or assume primary treating doctor role; log attempt
     - _Requirements: 28.6_
-  - [ ]* 26.4 Write property test for second opinion access restrictions (Property 37)
+  - [x]* 26.4 Write property test for second opinion access restrictions (Property 37)
     - **Property 37: Second Opinion Access Restrictions**
     - **Validates: Requirements 28.6**
   - [ ] 26.5 Implement access revocation on completion or decline: revoke second-opinion doctor's access to shared sections; log revocation with timestamp

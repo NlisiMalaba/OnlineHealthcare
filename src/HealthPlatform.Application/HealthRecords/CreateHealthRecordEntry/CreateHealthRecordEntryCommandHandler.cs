@@ -1,6 +1,7 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Security;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Domain.HealthRecords;
 using HealthPlatform.Domain.Identity;
 using MediatR;
@@ -12,6 +13,7 @@ public sealed class CreateHealthRecordEntryCommandHandler(
     IDoctorRepository doctorRepository,
     IHealthRecordRepository healthRecordRepository,
     IHealthRecordEntryRepository healthRecordEntryRepository,
+    ISecondOpinionRestrictionGuard secondOpinionRestrictionGuard,
     TimeProvider timeProvider)
     : IRequestHandler<CreateHealthRecordEntryCommand, HealthRecordEntryDto>
 {
@@ -22,6 +24,12 @@ public sealed class CreateHealthRecordEntryCommandHandler(
             ?? throw new NotFoundException(
                 HealthRecordErrorCodes.HealthRecordNotFound,
                 "Health record was not found.");
+
+        await secondOpinionRestrictionGuard.EnsureDoctorNotRestrictedAsync(
+            doctor.Id,
+            healthRecord.PatientId,
+            SecondOpinionRestrictionOperations.CreateHealthRecordEntry,
+            ct);
 
         var content = HealthRecordEntryContentResolver.Resolve(request.EntryType, request.Content);
         var createdAtUtc = timeProvider.GetUtcNow().UtcDateTime;
