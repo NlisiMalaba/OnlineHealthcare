@@ -27,6 +27,8 @@ public sealed class Appointment : Entity
 
     public DateTime? CancelledAtUtc { get; private set; }
 
+    public DateTime? CompletedAtUtc { get; private set; }
+
     public string? CancellationReason { get; private set; }
 
     public static Appointment CreatePendingPayment(
@@ -248,5 +250,35 @@ public sealed class Appointment : Entity
             newSlotId,
             newScheduledAtUtc,
             rescheduledAtUtc));
+    }
+
+    public bool TryMarkComplete(DateTime completedAtUtc)
+    {
+        if (completedAtUtc.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("Completion time must be UTC.", nameof(completedAtUtc));
+        }
+
+        if (Status == AppointmentStatus.Completed)
+        {
+            return false;
+        }
+
+        if (Status != AppointmentStatus.Confirmed)
+        {
+            throw new AppointmentNotCompletableException(Status);
+        }
+
+        Status = AppointmentStatus.Completed;
+        CompletedAtUtc = completedAtUtc;
+        Touch();
+
+        RaiseDomainEvent(new AppointmentCompletedDomainEvent(
+            Id,
+            PatientId,
+            DoctorId,
+            completedAtUtc));
+
+        return true;
     }
 }

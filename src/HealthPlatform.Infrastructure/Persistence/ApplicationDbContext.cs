@@ -15,6 +15,7 @@ using HealthPlatform.Domain.Notifications;
 using HealthPlatform.Domain.Wellness;
 using HealthPlatform.Domain.Pharmacy;
 using HealthPlatform.Domain.Queue;
+using HealthPlatform.Domain.Ratings;
 using HealthPlatform.Domain.Referrals;
 using HealthPlatform.Domain.SecondOpinions;
 using HealthPlatform.Domain.Maternal;
@@ -145,6 +146,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<WellnessEntry> WellnessEntries => Set<WellnessEntry>();
 
     public DbSet<CarePlan> CarePlans => Set<CarePlan>();
+
+    public DbSet<DoctorReview> DoctorReviews => Set<DoctorReview>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -28,6 +28,7 @@ using HealthPlatform.Domain.Payments.Instalments.Events;
 using HealthPlatform.Domain.Pharmacy.Events;
 using HealthPlatform.Domain.MentalHealth.Events;
 using HealthPlatform.Domain.Referrals.Events;
+using HealthPlatform.Domain.Ratings.Events;
 using HealthPlatform.Domain.SecondOpinions.Events;
 using HealthPlatform.Domain.Maternal.Events;
 using MediatR;
@@ -92,6 +93,14 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.DoctorId,
                     e.ScheduledAtUtc,
                     e.ConfirmedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
+            AppointmentCompletedDomainEvent e => mediator.Publish(
+                new Appointments.Notifications.AppointmentCompletedNotification(
+                    e.AppointmentId,
+                    e.PatientId,
+                    e.DoctorId,
+                    e.CompletedAtUtc,
                     e.OccurredAtUtc),
                 ct),
             AppointmentRescheduledDomainEvent e => mediator.Publish(
@@ -329,6 +338,7 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.RespondedAtUtc,
                     e.OccurredAtUtc),
                 ct),
+            DoctorReviewSubmittedDomainEvent => Task.CompletedTask,
             _ => Task.CompletedTask
         };
 }

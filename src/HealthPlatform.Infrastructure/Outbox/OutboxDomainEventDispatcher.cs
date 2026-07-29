@@ -1,6 +1,7 @@
 using System.Text.Json;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Domain.Appointments.Events;
+using HealthPlatform.Domain.Ratings.Events;
 using HealthPlatform.Domain.Events;
 using HealthPlatform.Domain.Identity.Events;
 using HealthPlatform.Domain.Telemedicine.Events;
@@ -86,6 +87,8 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<PaymentFailedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Appointments.Events.AppointmentConfirmedDomainEvent" =>
                 JsonSerializer.Deserialize<AppointmentConfirmedDomainEvent>(payload, SerializerOptions),
+            "HealthPlatform.Domain.Appointments.Events.AppointmentCompletedDomainEvent" =>
+                JsonSerializer.Deserialize<AppointmentCompletedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Appointments.Events.AppointmentCancelledDomainEvent" =>
                 JsonSerializer.Deserialize<AppointmentCancelledDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Appointments.Events.AppointmentRefundRequestedDomainEvent" =>
@@ -144,6 +147,8 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<BirthPlanUpdatedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Maternal.Events.ChildGrowthOutOfRangeDetectedDomainEvent" =>
                 JsonSerializer.Deserialize<ChildGrowthOutOfRangeDetectedDomainEvent>(payload, SerializerOptions),
+            "HealthPlatform.Domain.Ratings.Events.DoctorReviewSubmittedDomainEvent" =>
+                JsonSerializer.Deserialize<DoctorReviewSubmittedDomainEvent>(payload, SerializerOptions),
             _ => null
         };
 }

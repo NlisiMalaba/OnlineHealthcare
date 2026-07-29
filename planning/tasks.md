@@ -398,7 +398,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 24.8 Write unit tests for due-date proximity reminder escalation, birth plan sharing, and vaccination schedule generation
     - _Requirements: 24.7, 24.8, 25.4_
 
-- [ ] 25. Wellness & Care Plan Module
+- [x] 25. Wellness & Care Plan Module
   - [x] 25.1 Implement health goal CRUD: patient creates goals for steps, weight, sleep, water intake, or custom metrics; on wellness entry recording, compare against active goals and return progress
     - _Requirements: 27.1, 27.2, 27.3_
   - [x] 25.2 Implement care plan management: doctor assigns care plan to patient (condition, tasks, monitoring targets, review interval); send task-due reminders to patient; record task completions with timestamp; notify doctor when review interval is reached
@@ -424,13 +424,13 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 26.7 Write unit tests for read-only enforcement, decline with reason, and access revocation audit log
     - _Requirements: 28.3, 28.6, 28.7_
 
-- [ ] 27. Checkpoint — Mental Health, Maternal/Pediatric, Wellness, and Second Opinion flows complete
+- [x] 27. Checkpoint — Mental Health, Maternal/Pediatric, Wellness, and Second Opinion flows complete
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 28. Ratings & Reviews Module
-  - [ ] 28.1 Implement post-consultation rating prompt: after appointment marked complete, allow patient to submit rating (1–5) and optional written review; enforce one rating per appointment
+  - [x] 28.1 Implement post-consultation rating prompt: after appointment marked complete, allow patient to submit rating (1–5) and optional written review; enforce one rating per appointment
     - _Requirements: 15.1, 15.6_
-  - [ ]* 28.2 Write property test for one rating per appointment (Property 28)
+  - [x]* 28.2 Write property test for one rating per appointment (Property 28)
     - **Property 28: One Rating Per Appointment**
     - **Validates: Requirements 15.6**
   - [ ] 28.3 Implement prohibited content flagging: scan submitted review against prohibited content list; place flagged reviews in `flagged` state; exclude from published reviews

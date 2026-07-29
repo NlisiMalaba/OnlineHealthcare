@@ -13,6 +13,7 @@ using HealthPlatform.Application.Maternal.AntenatalRecords;
 using HealthPlatform.Application.Maternal.BirthPlans;
 using HealthPlatform.Application.Maternal.GrowthEntries;
 using HealthPlatform.Application.Vaccinations;
+using HealthPlatform.Application.Ratings;
 using HealthPlatform.Application.Wellness;
 using HealthPlatform.Application.Wellness.CarePlans;
 using HealthPlatform.Infrastructure.Identity;
@@ -73,6 +74,7 @@ public static class NotificationServiceCollectionExtensions
         services.AddScoped<IChildGrowthOutOfRangeNotifier, RoutingChildGrowthOutOfRangeNotifier>();
         services.AddScoped<ICarePlanTaskDueReminderNotifier, RoutingCarePlanTaskDueReminderNotifier>();
         services.AddScoped<ICarePlanReviewReminderNotifier, RoutingCarePlanReviewReminderNotifier>();
+        services.AddScoped<IAppointmentRatingPromptNotifier, RoutingAppointmentRatingPromptNotifier>();
         services.AddScoped<IMedicationOrderPatientNotifier, RoutingMedicationOrderPatientNotifier>();
         services.AddScoped<IPharmacyOrderReceivedNotifier, RoutingPharmacyOrderReceivedNotifier>();
         services.AddScoped<ILowStockAlertNotifier, RoutingLowStockAlertNotifier>();

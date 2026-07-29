@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Domain.Queue;
@@ -9,6 +10,7 @@ public sealed class MarkQueueEntrySeenCommandHandler(
     ICurrentUserAccessor currentUser,
     IDoctorRepository doctorRepository,
     IQueueEntryRepository queueEntryRepository,
+    IAppointmentCompletionService appointmentCompletionService,
     TimeProvider timeProvider)
     : IRequestHandler<MarkQueueEntrySeenCommand, QueueEntryDto>
 {
@@ -28,6 +30,11 @@ public sealed class MarkQueueEntrySeenCommandHandler(
                 QueueErrorCodes.QueueEntryAlreadyClosed,
                 "Queue entry is already marked as seen or absent.");
         }
+
+        await appointmentCompletionService.TryCompleteAsync(
+            entry.AppointmentId,
+            timeProvider.GetUtcNow().UtcDateTime,
+            ct);
 
         await queueEntryRepository.SaveChangesAsync(ct);
         var activeEntries = await queueEntryRepository.ListActiveByDoctorIdAsync(doctor.Id, ct);

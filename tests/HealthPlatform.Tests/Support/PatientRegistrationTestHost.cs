@@ -31,6 +31,7 @@ using HealthPlatform.Application.Queue;
 using HealthPlatform.Application.Queue.Realtime;
 using HealthPlatform.Application.Referrals;
 using HealthPlatform.Application.SecondOpinions;
+using HealthPlatform.Application.Ratings;
 using HealthPlatform.Application.Maternal.AntenatalRecords;
 using HealthPlatform.Application.Maternal.BirthPlans;
 using HealthPlatform.Application.Maternal.ChildProfiles;
@@ -194,6 +195,11 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
 
     public CapturingSecondOpinionRespondedNotifier SecondOpinionRespondedNotifier => _secondOpinionRespondedNotifier;
 
+    private readonly CapturingAppointmentRatingPromptNotifier _appointmentRatingPromptNotifier = new();
+
+    public CapturingAppointmentRatingPromptNotifier AppointmentRatingPromptNotifier =>
+        _appointmentRatingPromptNotifier;
+
     private readonly CapturingReferralStatusChangedNotifier _referralStatusChangedNotifier = new();
 
     public CapturingReferralStatusChangedNotifier ReferralStatusChangedNotifier => _referralStatusChangedNotifier;
@@ -293,6 +299,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IPatientProfileUpdateWorkflow, PatientProfileUpdateWorkflow>();
         services.AddScoped<IDoctorRepository, DoctorRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IAppointmentCompletionService, AppointmentCompletionService>();
         services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
         services.AddScoped<IMedicationScheduleRepository, MedicationScheduleRepository>();
         services.AddScoped<IMedicationDoseReminderRepository, MedicationDoseReminderRepository>();
@@ -393,11 +400,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
             sp.GetRequiredService<InMemoryHealthRecordEntryRepository>());
         if (appointmentConfirmationNotifier is not null)
         {
-            services.AddSingleton(appointmentConfirmationNotifier);
-        }
-        else
-        {
-            services.AddSingleton<IAppointmentConfirmationNotifier, LoggingAppointmentConfirmationNotifier>();
+            services.AddSingleton<IAppointmentConfirmationNotifier>(appointmentConfirmationNotifier);
         }
 
         if (appointmentRescheduleNotifier is not null)
@@ -422,6 +425,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IQueueRealtimeDispatcher, QueueRealtimeDispatcher>();
         services.AddScoped<IReferralRepository, ReferralRepository>();
         services.AddScoped<ISecondOpinionRepository, SecondOpinionRepository>();
+        services.AddScoped<IDoctorReviewRepository, DoctorReviewRepository>();
         services.AddScoped<IAntenatalRecordRepository, AntenatalRecordRepository>();
         services.AddScoped<IBirthPlanRepository, BirthPlanRepository>();
         services.AddScoped<IMaternalCareAccessRepository, MaternalCareAccessRepository>();
@@ -489,6 +493,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
 
         services.AddSingleton<ISecondOpinionRequestedNotifier>(_secondOpinionRequestedNotifier);
         services.AddSingleton<ISecondOpinionRespondedNotifier>(_secondOpinionRespondedNotifier);
+        services.AddSingleton<IAppointmentRatingPromptNotifier>(_appointmentRatingPromptNotifier);
 
         services.AddSingleton<IAntenatalRecordCreatedNotifier>(_antenatalRecordCreatedNotifier);
         services.AddSingleton<IAntenatalCheckupReminderNotifier>(_antenatalCheckupReminderNotifier);
@@ -531,7 +536,10 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<ISmsNotificationGateway, Infrastructure.Notifications.Gateways.LoggingSmsNotificationGateway>();
         services.AddSingleton<IEmailNotificationGateway, Infrastructure.Notifications.Gateways.LoggingEmailNotificationGateway>();
         services.AddScoped<INotificationRecipientResolver, IdentityNotificationRecipientResolver>();
-        services.AddScoped<IAppointmentConfirmationNotifier, RoutingAppointmentConfirmationNotifier>();
+        if (appointmentConfirmationNotifier is null)
+        {
+            services.AddScoped<IAppointmentConfirmationNotifier, RoutingAppointmentConfirmationNotifier>();
+        }
 
         _serviceProvider = services.BuildServiceProvider();
         SeedRolesAsync().GetAwaiter().GetResult();
