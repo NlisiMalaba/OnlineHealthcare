@@ -26,6 +26,8 @@ public sealed class HealthRecordEntryDocument
 
     public Guid? ReferralId { get; set; }
 
+    public Guid? SecondOpinionId { get; set; }
+
     public string? ConsultationSummary { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }

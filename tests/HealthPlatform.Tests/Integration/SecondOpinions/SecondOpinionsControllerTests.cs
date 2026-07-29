@@ -6,6 +6,7 @@ using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Identity.VerifyDoctorLicense;
 using HealthPlatform.Domain.HealthRecords;
 using HealthPlatform.Domain.Identity;
+using HealthPlatform.Domain.SecondOpinions;
 using HealthPlatform.Tests.Support;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,47 @@ public sealed class SecondOpinionsControllerTests : IAsyncLifetime
             x => x.HealthRecordId == patientRegistration.HealthRecordId
                 && x.GrantedToDoctorId == doctorRegistration.DoctorId);
         Assert.Equal(HealthRecordAccessType.Sections, accessGrant.AccessType);
+    }
+
+    [Fact]
+    public async Task RespondAsync_accept_attaches_clinical_notes_and_notifies_patient()
+    {
+        var patientRegistration = await RegisterPatientAsync();
+        var doctorRegistration = await RegisterVerifiedDoctorAsync();
+        var patientUserId = await GetPatientUserIdAsync(patientRegistration.PatientId);
+
+        _host.CurrentUser.UserId = patientUserId;
+        var controller = new SecondOpinionsController(_host.Sender);
+        var requestResult = await controller.RequestAsync(
+            new RequestSecondOpinionRequest
+            {
+                ConsultingDoctorId = doctorRegistration.DoctorId,
+                SharedSections = ["diagnoses"]
+            },
+            CancellationToken.None);
+        var created = Assert.IsType<CreatedResult>(requestResult.Result);
+        var requested = Assert.IsAssignableFrom<Application.SecondOpinions.SecondOpinionDto>(created.Value);
+
+        _host.CurrentUser.UserId = doctorRegistration.DoctorUserId;
+        const string clinicalNotes = "Continue current treatment and schedule follow-up in three months.";
+        var respondResult = await controller.RespondAsync(
+            requested.Id,
+            new RespondToSecondOpinionRequest
+            {
+                Action = SecondOpinionResponseAction.Accept,
+                ClinicalNotes = clinicalNotes
+            },
+            CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(respondResult.Result);
+        var responded = Assert.IsAssignableFrom<Application.SecondOpinions.SecondOpinionDto>(ok.Value);
+        Assert.Equal("completed", responded.Status);
+        Assert.Equal(clinicalNotes, responded.ClinicalNotes);
+        Assert.NotNull(responded.ResponseEntryId);
+
+        Assert.Single(_host.HealthRecordEntryRepository.SecondOpinionResponses);
+        Assert.Equal(clinicalNotes, _host.HealthRecordEntryRepository.SecondOpinionResponses[0].ClinicalNotes);
+        Assert.Single(_host.SecondOpinionRespondedNotifier.Calls);
     }
 
     private async Task<PatientRegistrationResponseDto> RegisterPatientAsync() =>

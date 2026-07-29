@@ -22,6 +22,9 @@ public sealed class SecondOpinionConfiguration : IEntityTypeConfiguration<Second
         builder.Property(x => x.ClinicalNotes)
             .HasMaxLength(4000);
 
+        builder.Property(x => x.ResponseEntryId)
+            .HasMaxLength(200);
+
         builder.Property(x => x.Status)
             .HasConversion<string>()
             .HasMaxLength(32)

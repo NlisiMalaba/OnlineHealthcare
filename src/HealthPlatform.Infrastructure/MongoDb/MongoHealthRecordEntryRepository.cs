@@ -186,4 +186,27 @@ public sealed class MongoHealthRecordEntryRepository(IMongoDatabase database)
 
         return new HealthRecordEntryReference(document.Id.ToString());
     }
+
+    public async Task<HealthRecordEntryReference> AddSecondOpinionResponseEntryAsync(
+        HealthRecordSecondOpinionResponseEntry entry,
+        CancellationToken ct)
+    {
+        var document = new HealthRecordEntryDocument
+        {
+            HealthRecordId = entry.HealthRecordId,
+            EntryType = "second_opinion_response",
+            PatientId = entry.PatientId,
+            DoctorId = entry.DoctorId,
+            SecondOpinionId = entry.SecondOpinionId,
+            ConsultationSummary = entry.ClinicalNotes,
+            CreatedAtUtc = entry.CreatedAtUtc,
+            IsVisibleToPatient = true
+        };
+
+        await database
+            .GetCollection<HealthRecordEntryDocument>(CollectionName)
+            .InsertOneAsync(document, cancellationToken: ct);
+
+        return new HealthRecordEntryReference(document.Id.ToString());
+    }
 }

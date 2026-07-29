@@ -317,6 +317,18 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.CreatedAtUtc,
                     e.OccurredAtUtc),
                 ct),
+            SecondOpinionRespondedDomainEvent e => mediator.Publish(
+                new SecondOpinionRespondedNotification(
+                    e.SecondOpinionId,
+                    e.PatientId,
+                    e.ConsultingDoctorId,
+                    e.Status.ToString().ToLowerInvariant(),
+                    e.ClinicalNotes,
+                    e.DeclineReason,
+                    e.ResponseEntryId,
+                    e.RespondedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
             _ => Task.CompletedTask
         };
 }

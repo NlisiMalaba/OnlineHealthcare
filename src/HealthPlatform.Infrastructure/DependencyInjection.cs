@@ -219,6 +219,7 @@ public static class DependencyInjection
         services.AddSingleton<IQueueDelayNotifier, LoggingQueueDelayNotifier>();
         services.AddSingleton<IReferralCreatedNotifier, LoggingReferralCreatedNotifier>();
         services.AddSingleton<ISecondOpinionRequestedNotifier, LoggingSecondOpinionRequestedNotifier>();
+        services.AddSingleton<ISecondOpinionRespondedNotifier, LoggingSecondOpinionRespondedNotifier>();
         services.AddSingleton<IReferralStatusChangedNotifier, LoggingReferralStatusChangedNotifier>();
         services.AddSingleton<IReferralTimeoutReminderNotifier, LoggingReferralTimeoutReminderNotifier>();
         services.AddSingleton<IAntenatalRecordCreatedNotifier, LoggingAntenatalRecordCreatedNotifier>();

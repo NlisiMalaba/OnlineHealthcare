@@ -11,7 +11,11 @@ public static class SecondOpinionMappings
             secondOpinion.ConsultingDoctorId,
             secondOpinion.SharedSections,
             secondOpinion.Status.ToString().ToLowerInvariant(),
+            secondOpinion.ClinicalNotes,
+            secondOpinion.DeclineReason,
+            secondOpinion.ResponseEntryId,
             secondOpinion.AccessGrantedAtUtc,
             secondOpinion.AccessRevokedAtUtc,
+            secondOpinion.RespondedAtUtc,
             secondOpinion.CreatedAtUtc);
 }

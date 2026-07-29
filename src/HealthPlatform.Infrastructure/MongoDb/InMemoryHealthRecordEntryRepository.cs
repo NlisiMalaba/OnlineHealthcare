@@ -8,6 +8,8 @@ public sealed class InMemoryHealthRecordEntryRepository : IHealthRecordEntryRepo
     private readonly List<StoredEntry> _entries = [];
     public List<HealthRecordReferralConsultationSummaryEntry> ReferralSummaries { get; } = [];
 
+    public List<HealthRecordSecondOpinionResponseEntry> SecondOpinionResponses { get; } = [];
+
     public IReadOnlyList<HealthRecordEntryDto> Entries =>
         _entries
             .Where(entry => !entry.IsDeleted)
@@ -139,6 +141,14 @@ public sealed class InMemoryHealthRecordEntryRepository : IHealthRecordEntryRepo
         CancellationToken ct)
     {
         ReferralSummaries.Add(entry);
+        return Task.FromResult(new HealthRecordEntryReference(Guid.CreateVersion7().ToString("N")));
+    }
+
+    public Task<HealthRecordEntryReference> AddSecondOpinionResponseEntryAsync(
+        HealthRecordSecondOpinionResponseEntry entry,
+        CancellationToken ct)
+    {
+        SecondOpinionResponses.Add(entry);
         return Task.FromResult(new HealthRecordEntryReference(Guid.CreateVersion7().ToString("N")));
     }
 

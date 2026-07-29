@@ -190,6 +190,10 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
 
     public CapturingSecondOpinionRequestedNotifier SecondOpinionRequestedNotifier => _secondOpinionRequestedNotifier;
 
+    private readonly CapturingSecondOpinionRespondedNotifier _secondOpinionRespondedNotifier = new();
+
+    public CapturingSecondOpinionRespondedNotifier SecondOpinionRespondedNotifier => _secondOpinionRespondedNotifier;
+
     private readonly CapturingReferralStatusChangedNotifier _referralStatusChangedNotifier = new();
 
     public CapturingReferralStatusChangedNotifier ReferralStatusChangedNotifier => _referralStatusChangedNotifier;
@@ -481,6 +485,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         }
 
         services.AddSingleton<ISecondOpinionRequestedNotifier>(_secondOpinionRequestedNotifier);
+        services.AddSingleton<ISecondOpinionRespondedNotifier>(_secondOpinionRespondedNotifier);
 
         services.AddSingleton<IAntenatalRecordCreatedNotifier>(_antenatalRecordCreatedNotifier);
         services.AddSingleton<IAntenatalCheckupReminderNotifier>(_antenatalCheckupReminderNotifier);

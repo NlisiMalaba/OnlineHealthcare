@@ -6,6 +6,10 @@ public sealed record SecondOpinionDto(
     Guid ConsultingDoctorId,
     IReadOnlyList<string> SharedSections,
     string Status,
+    string? ClinicalNotes,
+    string? DeclineReason,
+    string? ResponseEntryId,
     DateTime? AccessGrantedAtUtc,
     DateTime? AccessRevokedAtUtc,
+    DateTime? RespondedAtUtc,
     DateTime CreatedAtUtc);

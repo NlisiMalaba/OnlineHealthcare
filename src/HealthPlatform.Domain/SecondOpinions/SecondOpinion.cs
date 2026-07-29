@@ -26,6 +26,10 @@ public sealed class SecondOpinion : Entity
 
     public DateTime? AccessRevokedAtUtc { get; private set; }
 
+    public DateTime? RespondedAtUtc { get; private set; }
+
+    public string? ResponseEntryId { get; private set; }
+
     public static SecondOpinion Request(
         Guid patientId,
         Guid consultingDoctorId,
@@ -78,6 +82,75 @@ public sealed class SecondOpinion : Entity
             createdAtUtc));
 
         return secondOpinion;
+    }
+
+    public void AcceptWithResponse(string clinicalNotes, string responseEntryId, DateTime respondedAtUtc)
+    {
+        EnsurePendingForResponse();
+        EnsureUtcTimestamp(respondedAtUtc, nameof(respondedAtUtc));
+
+        if (string.IsNullOrWhiteSpace(clinicalNotes))
+        {
+            throw new ArgumentException("Clinical notes are required.", nameof(clinicalNotes));
+        }
+
+        if (string.IsNullOrWhiteSpace(responseEntryId))
+        {
+            throw new ArgumentException("Response entry id is required.", nameof(responseEntryId));
+        }
+
+        ClinicalNotes = clinicalNotes.Trim();
+        ResponseEntryId = responseEntryId.Trim();
+        Status = SecondOpinionStatus.Completed;
+        RespondedAtUtc = respondedAtUtc;
+        DeclineReason = null;
+        Touch();
+
+        RaiseDomainEvent(new SecondOpinionRespondedDomainEvent(
+            Id,
+            PatientId,
+            ConsultingDoctorId,
+            Status,
+            ClinicalNotes,
+            null,
+            ResponseEntryId,
+            respondedAtUtc));
+    }
+
+    public void Decline(string reason, DateTime respondedAtUtc)
+    {
+        EnsurePendingForResponse();
+        EnsureUtcTimestamp(respondedAtUtc, nameof(respondedAtUtc));
+
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ArgumentException("Decline reason is required.", nameof(reason));
+        }
+
+        DeclineReason = reason.Trim();
+        ClinicalNotes = null;
+        ResponseEntryId = null;
+        Status = SecondOpinionStatus.Declined;
+        RespondedAtUtc = respondedAtUtc;
+        Touch();
+
+        RaiseDomainEvent(new SecondOpinionRespondedDomainEvent(
+            Id,
+            PatientId,
+            ConsultingDoctorId,
+            Status,
+            null,
+            DeclineReason,
+            null,
+            respondedAtUtc));
+    }
+
+    private void EnsurePendingForResponse()
+    {
+        if (Status != SecondOpinionStatus.Pending)
+        {
+            throw new SecondOpinionResponseNotAllowedException(Id, Status);
+        }
     }
 
     private static void EnsureUtcTimestamp(DateTime value, string parameterName)

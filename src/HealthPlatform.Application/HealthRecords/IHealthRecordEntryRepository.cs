@@ -44,6 +44,14 @@ public sealed record HealthRecordReferralConsultationSummaryEntry(
     string Summary,
     DateTime CreatedAtUtc);
 
+public sealed record HealthRecordSecondOpinionResponseEntry(
+    Guid HealthRecordId,
+    Guid PatientId,
+    Guid DoctorId,
+    Guid SecondOpinionId,
+    string ClinicalNotes,
+    DateTime CreatedAtUtc);
+
 public interface IHealthRecordEntryRepository
 {
     Task<HealthRecordEntryDto> AddAsync(HealthRecordEntryCreateModel entry, CancellationToken ct);
@@ -69,5 +77,9 @@ public interface IHealthRecordEntryRepository
 
     Task<HealthRecordEntryReference> AddReferralConsultationSummaryEntryAsync(
         HealthRecordReferralConsultationSummaryEntry entry,
+        CancellationToken ct);
+
+    Task<HealthRecordEntryReference> AddSecondOpinionResponseEntryAsync(
+        HealthRecordSecondOpinionResponseEntry entry,
         CancellationToken ct);
 }
