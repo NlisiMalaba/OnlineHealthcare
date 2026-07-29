@@ -438,7 +438,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 28.4 Write property test for prohibited content flagging (Property 27)
     - **Property 27: Prohibited Content Flagging**
     - **Validates: Requirements 15.5**
-  - [ ] 28.5 Implement doctor average rating recalculation: update doctor's `average_rating` and `total_reviews` within 5 minutes of new rating submission; update Elasticsearch index
+  - [x] 28.5 Implement doctor average rating recalculation: update doctor's `average_rating` and `total_reviews` within 5 minutes of new rating submission; update Elasticsearch index
     - _Requirements: 15.2, 15.3_
   - [ ] 28.6 Implement doctor public response to patient review
     - _Requirements: 15.4_

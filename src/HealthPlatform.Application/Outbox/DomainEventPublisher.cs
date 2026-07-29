@@ -11,6 +11,7 @@ using HealthPlatform.Application.Telemedicine.Notifications;
 using HealthPlatform.Application.Wellness.Notifications;
 using HealthPlatform.Application.MentalHealth.MoodLogs.Notifications;
 using HealthPlatform.Application.Referrals.Notifications;
+using HealthPlatform.Application.Ratings.Notifications;
 using HealthPlatform.Application.SecondOpinions.Notifications;
 using HealthPlatform.Application.Maternal.AntenatalRecords.Notifications;
 using HealthPlatform.Application.Maternal.BirthPlans.Notifications;
@@ -338,7 +339,17 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.RespondedAtUtc,
                     e.OccurredAtUtc),
                 ct),
-            DoctorReviewSubmittedDomainEvent => Task.CompletedTask,
+            DoctorReviewSubmittedDomainEvent e => mediator.Publish(
+                new DoctorReviewSubmittedNotification(
+                    e.ReviewId,
+                    e.AppointmentId,
+                    e.PatientId,
+                    e.DoctorId,
+                    e.Rating,
+                    e.Status,
+                    e.SubmittedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
             _ => Task.CompletedTask
         };
 }

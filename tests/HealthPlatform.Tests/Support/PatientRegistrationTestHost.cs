@@ -30,8 +30,8 @@ using HealthPlatform.Application.Storage;
 using HealthPlatform.Application.Queue;
 using HealthPlatform.Application.Queue.Realtime;
 using HealthPlatform.Application.Referrals;
-using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Application.Ratings;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Application.Maternal.AntenatalRecords;
 using HealthPlatform.Application.Maternal.BirthPlans;
 using HealthPlatform.Application.Maternal.ChildProfiles;
@@ -199,6 +199,11 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
 
     public CapturingAppointmentRatingPromptNotifier AppointmentRatingPromptNotifier =>
         _appointmentRatingPromptNotifier;
+
+    private readonly CapturingDoctorRatingRecalculationScheduler _doctorRatingRecalculationScheduler = new();
+
+    public CapturingDoctorRatingRecalculationScheduler DoctorRatingRecalculationScheduler =>
+        _doctorRatingRecalculationScheduler;
 
     private readonly CapturingReferralStatusChangedNotifier _referralStatusChangedNotifier = new();
 
@@ -426,6 +431,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IReferralRepository, ReferralRepository>();
         services.AddScoped<ISecondOpinionRepository, SecondOpinionRepository>();
         services.AddScoped<IDoctorReviewRepository, DoctorReviewRepository>();
+        services.AddScoped<IDoctorRatingRecalculationService, DoctorRatingRecalculationService>();
         services.AddScoped<IAntenatalRecordRepository, AntenatalRecordRepository>();
         services.AddScoped<IBirthPlanRepository, BirthPlanRepository>();
         services.AddScoped<IMaternalCareAccessRepository, MaternalCareAccessRepository>();
@@ -494,6 +500,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<ISecondOpinionRequestedNotifier>(_secondOpinionRequestedNotifier);
         services.AddSingleton<ISecondOpinionRespondedNotifier>(_secondOpinionRespondedNotifier);
         services.AddSingleton<IAppointmentRatingPromptNotifier>(_appointmentRatingPromptNotifier);
+        services.AddSingleton<IDoctorRatingRecalculationScheduler>(_doctorRatingRecalculationScheduler);
 
         services.AddSingleton<IAntenatalRecordCreatedNotifier>(_antenatalRecordCreatedNotifier);
         services.AddSingleton<IAntenatalCheckupReminderNotifier>(_antenatalCheckupReminderNotifier);

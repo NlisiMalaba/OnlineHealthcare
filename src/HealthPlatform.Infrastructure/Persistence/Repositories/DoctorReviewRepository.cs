@@ -25,4 +25,24 @@ public sealed class DoctorReviewRepository(ApplicationDbContext db) : IDoctorRev
             .OrderByDescending(x => x.CreatedAtUtc)
             .ToListAsync(ct);
     }
+
+    public async Task<DoctorPublishedRatingSummary> GetPublishedRatingSummaryAsync(
+        Guid doctorId,
+        CancellationToken ct)
+    {
+        var ratings = await db.DoctorReviews
+            .AsNoTracking()
+            .Where(x => x.DoctorId == doctorId && x.Status == DoctorReviewStatus.Published)
+            .Select(x => x.Rating)
+            .ToListAsync(ct);
+
+        if (ratings.Count == 0)
+        {
+            return new DoctorPublishedRatingSummary(0m, 0);
+        }
+
+        return new DoctorPublishedRatingSummary(
+            (decimal)ratings.Average(),
+            ratings.Count);
+    }
 }

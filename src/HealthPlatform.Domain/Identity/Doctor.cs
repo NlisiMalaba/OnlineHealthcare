@@ -1,5 +1,6 @@
 using HealthPlatform.Domain.Common;
 using HealthPlatform.Domain.Identity.Events;
+using HealthPlatform.Domain.Ratings;
 using HealthPlatform.Domain.ValueObjects;
 
 namespace HealthPlatform.Domain.Identity;
@@ -315,6 +316,33 @@ public sealed class Doctor : Entity
         _availabilitySlots.Remove(slot);
         Touch();
         RaiseDomainEvent(new DoctorAvailabilityChangedDomainEvent(Id));
+        return true;
+    }
+
+    public bool ApplyRatingSummary(decimal averageRating, int totalReviews)
+    {
+        if (totalReviews < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(totalReviews));
+        }
+
+        if (totalReviews > 0 && averageRating is < 0 or > DoctorRatingPolicies.MaxRatingScale)
+        {
+            throw new ArgumentOutOfRangeException(nameof(averageRating));
+        }
+
+        var normalizedAverage = totalReviews == 0
+            ? 0m
+            : Math.Round(averageRating, 2, MidpointRounding.AwayFromZero);
+
+        if (AverageRating == normalizedAverage && TotalReviews == totalReviews)
+        {
+            return false;
+        }
+
+        AverageRating = normalizedAverage;
+        TotalReviews = totalReviews;
+        Touch();
         return true;
     }
 
