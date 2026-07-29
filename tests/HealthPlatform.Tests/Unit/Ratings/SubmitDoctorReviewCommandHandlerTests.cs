@@ -1,7 +1,9 @@
 using HealthPlatform.Application.Exceptions;
+using HealthPlatform.Application.Ratings.ListPublishedDoctorReviews;
 using HealthPlatform.Application.Ratings.SubmitDoctorReview;
 using HealthPlatform.Application.Telemedicine.EndSession;
 using HealthPlatform.Domain.Appointments;
+using HealthPlatform.Domain.Ratings;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -103,5 +105,64 @@ public sealed class SubmitDoctorReviewCommandHandlerTests : IAsyncLifetime
         var prompt = _host.AppointmentRatingPromptNotifier.Calls[0];
         Assert.Equal(context.PatientUserId, prompt.PatientUserId);
         Assert.Equal(context.AppointmentId, prompt.AppointmentId);
+    }
+
+    [Fact]
+    public async Task Submit_review_with_prohibited_content_is_flagged()
+    {
+        var context = await TelemedicineSessionTestContextFactory.CreateActiveAsync(_host);
+        _host.CurrentUser.UserId = context.DoctorUserId;
+
+        await _host.Sender.Send(
+            new EndTelemedicineSessionCommand(context.AppointmentId),
+            CancellationToken.None);
+
+        _host.CurrentUser.UserId = context.PatientUserId;
+
+        var review = await _host.Sender.Send(
+            new SubmitDoctorReviewCommand(context.AppointmentId, 1, "This doctor is a scammer."),
+            CancellationToken.None);
+
+        Assert.Equal("flagged", review.Status);
+
+        var stored = await _host.DbContext.DoctorReviews.SingleAsync(x => x.Id == review.Id);
+        Assert.Equal(DoctorReviewStatus.Flagged, stored.Status);
+    }
+
+    [Fact]
+    public async Task Flagged_reviews_are_excluded_from_published_list()
+    {
+        var context = await TelemedicineSessionTestContextFactory.CreateActiveAsync(_host);
+        var appointment = await _host.DbContext.Appointments
+            .SingleAsync(x => x.Id == context.AppointmentId);
+
+        _host.CurrentUser.UserId = context.DoctorUserId;
+        await _host.Sender.Send(
+            new EndTelemedicineSessionCommand(context.AppointmentId),
+            CancellationToken.None);
+
+        _host.CurrentUser.UserId = context.PatientUserId;
+        var published = await _host.Sender.Send(
+            new SubmitDoctorReviewCommand(context.AppointmentId, 5, "Excellent consultation."),
+            CancellationToken.None);
+
+        var flagged = DoctorReview.Submit(
+            Guid.CreateVersion7(),
+            appointment.PatientId,
+            appointment.DoctorId,
+            1,
+            "Please go die.",
+            DateTime.UtcNow);
+        await _host.GetRequiredService<Application.Ratings.IDoctorReviewRepository>()
+            .AddAsync(flagged, CancellationToken.None);
+
+        var listed = await _host.Sender.Send(
+            new ListPublishedDoctorReviewsQuery(appointment.DoctorId),
+            CancellationToken.None);
+
+        Assert.Single(listed);
+        Assert.Equal(published.Id, listed[0].Id);
+        Assert.DoesNotContain(listed, item => item.Id == flagged.Id);
+        Assert.All(listed, item => Assert.Equal("published", item.Status));
     }
 }

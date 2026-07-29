@@ -7,4 +7,6 @@ public interface IDoctorReviewRepository
     Task AddAsync(DoctorReview review, CancellationToken ct);
 
     Task<DoctorReview?> GetByAppointmentIdAsync(Guid appointmentId, CancellationToken ct);
+
+    Task<IReadOnlyList<DoctorReview>> ListPublishedByDoctorIdAsync(Guid doctorId, CancellationToken ct);
 }

@@ -61,6 +61,10 @@ public sealed class DoctorReview : Entity
                 nameof(reviewText));
         }
 
+        var status = ProhibitedReviewContentPolicies.ContainsProhibitedContent(normalizedReviewText)
+            ? DoctorReviewStatus.Flagged
+            : DoctorReviewStatus.Published;
+
         var review = new DoctorReview
         {
             Id = Guid.CreateVersion7(),
@@ -69,7 +73,7 @@ public sealed class DoctorReview : Entity
             DoctorId = doctorId,
             Rating = rating,
             ReviewText = normalizedReviewText,
-            Status = DoctorReviewStatus.Published,
+            Status = status,
             CreatedAtUtc = submittedAtUtc,
             UpdatedAtUtc = submittedAtUtc
         };
@@ -80,6 +84,7 @@ public sealed class DoctorReview : Entity
             review.PatientId,
             review.DoctorId,
             review.Rating,
+            review.Status,
             submittedAtUtc));
 
         return review;

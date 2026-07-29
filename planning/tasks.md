@@ -433,9 +433,9 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 28.2 Write property test for one rating per appointment (Property 28)
     - **Property 28: One Rating Per Appointment**
     - **Validates: Requirements 15.6**
-  - [ ] 28.3 Implement prohibited content flagging: scan submitted review against prohibited content list; place flagged reviews in `flagged` state; exclude from published reviews
+  - [x] 28.3 Implement prohibited content flagging: scan submitted review against prohibited content list; place flagged reviews in `flagged` state; exclude from published reviews
     - _Requirements: 15.5_
-  - [ ]* 28.4 Write property test for prohibited content flagging (Property 27)
+  - [x]* 28.4 Write property test for prohibited content flagging (Property 27)
     - **Property 27: Prohibited Content Flagging**
     - **Validates: Requirements 15.5**
   - [ ] 28.5 Implement doctor average rating recalculation: update doctor's `average_rating` and `total_reviews` within 5 minutes of new rating submission; update Elasticsearch index

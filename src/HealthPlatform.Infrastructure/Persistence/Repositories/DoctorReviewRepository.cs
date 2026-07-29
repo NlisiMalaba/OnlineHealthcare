@@ -14,4 +14,15 @@ public sealed class DoctorReviewRepository(ApplicationDbContext db) : IDoctorRev
 
     public Task<DoctorReview?> GetByAppointmentIdAsync(Guid appointmentId, CancellationToken ct) =>
         db.DoctorReviews.SingleOrDefaultAsync(x => x.AppointmentId == appointmentId, ct);
+
+    public async Task<IReadOnlyList<DoctorReview>> ListPublishedByDoctorIdAsync(
+        Guid doctorId,
+        CancellationToken ct)
+    {
+        return await db.DoctorReviews
+            .AsNoTracking()
+            .Where(x => x.DoctorId == doctorId && x.Status == DoctorReviewStatus.Published)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ToListAsync(ct);
+    }
 }
