@@ -30,6 +30,7 @@ using HealthPlatform.Application.Storage;
 using HealthPlatform.Application.Queue;
 using HealthPlatform.Application.Queue.Realtime;
 using HealthPlatform.Application.Referrals;
+using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Application.Maternal.AntenatalRecords;
 using HealthPlatform.Application.Maternal.BirthPlans;
 using HealthPlatform.Application.Maternal.ChildProfiles;
@@ -184,6 +185,10 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
     private readonly CapturingReferralCreatedNotifier _referralCreatedNotifier = new();
 
     public CapturingReferralCreatedNotifier ReferralCreatedNotifier => _referralCreatedNotifier;
+
+    private readonly CapturingSecondOpinionRequestedNotifier _secondOpinionRequestedNotifier = new();
+
+    public CapturingSecondOpinionRequestedNotifier SecondOpinionRequestedNotifier => _secondOpinionRequestedNotifier;
 
     private readonly CapturingReferralStatusChangedNotifier _referralStatusChangedNotifier = new();
 
@@ -409,6 +414,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IQueueEntryRepository, QueueEntryRepository>();
         services.AddScoped<IQueueRealtimeDispatcher, QueueRealtimeDispatcher>();
         services.AddScoped<IReferralRepository, ReferralRepository>();
+        services.AddScoped<ISecondOpinionRepository, SecondOpinionRepository>();
         services.AddScoped<IAntenatalRecordRepository, AntenatalRecordRepository>();
         services.AddScoped<IBirthPlanRepository, BirthPlanRepository>();
         services.AddScoped<IMaternalCareAccessRepository, MaternalCareAccessRepository>();
@@ -473,6 +479,8 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         {
             services.AddSingleton<IReferralTimeoutReminderNotifier>(_referralTimeoutReminderNotifier);
         }
+
+        services.AddSingleton<ISecondOpinionRequestedNotifier>(_secondOpinionRequestedNotifier);
 
         services.AddSingleton<IAntenatalRecordCreatedNotifier>(_antenatalRecordCreatedNotifier);
         services.AddSingleton<IAntenatalCheckupReminderNotifier>(_antenatalCheckupReminderNotifier);

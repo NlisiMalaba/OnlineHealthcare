@@ -141,6 +141,9 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ChildProfileId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -158,8 +161,13 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ChildProfileId")
+                        .IsUnique()
+                        .HasFilter("\"ChildProfileId\" IS NOT NULL");
+
                     b.HasIndex("PatientId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"ChildProfileId\" IS NULL");
 
                     b.ToTable("health_records", (string)null);
                 });
@@ -884,6 +892,337 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("radiology_reports", (string)null);
                 });
 
+            modelBuilder.Entity("HealthPlatform.Domain.Maternal.AntenatalCheckupScheduleEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AntenatalRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CheckupEntryRef")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("GestationalAgeWeeks")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("RecommendedDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AntenatalRecordId");
+
+                    b.HasIndex("AntenatalRecordId", "RecommendedDate");
+
+                    b.ToTable("antenatal_checkup_schedule_entries", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Maternal.AntenatalRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EntryRefs")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateOnly>("EstimatedDueDate")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("FetalMonitoringReminderIntervalDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GestationalAgeWeeks")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastFetalMonitoringReminderSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastReminderSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextFetalMonitoringReminderAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextReminderAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ObstetricDoctorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NextFetalMonitoringReminderAtUtc");
+
+                    b.HasIndex("NextReminderAtUtc");
+
+                    b.HasIndex("ObstetricDoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("PatientId", "Status");
+
+                    b.ToTable("antenatal_records", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Maternal.BirthPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AntenatalRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AntenatalRecordId")
+                        .IsUnique();
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("birth_plans", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Maternal.ChildProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BloodType")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DateOfBirth")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("GuardianId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HealthRecordId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<string[]>("KnownAllergies")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuardianId");
+
+                    b.HasIndex("HealthRecordId")
+                        .IsUnique();
+
+                    b.ToTable("child_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Maternal.GrowthEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChildProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("HeightCm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<string>("MilestoneNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(6, 3)
+                        .HasColumnType("numeric(6,3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildProfileId");
+
+                    b.HasIndex("ChildProfileId", "RecordedAtUtc");
+
+                    b.ToTable("growth_entries", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Maternal.MaternalCareAccessGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AntenatalRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("GrantedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ShareAntenatalRecord")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShareBirthPlan")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("AntenatalRecordId", "DoctorId", "RevokedAtUtc");
+
+                    b.ToTable("maternal_care_access_grants", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.MentalHealth.ConsecutiveLowMoodPrompt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StreakEndLoggedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("TriggeredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TriggeringMoodLogId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("PatientId", "TriggeringMoodLogId")
+                        .IsUnique();
+
+                    b.ToTable("consecutive_low_mood_prompts", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.MentalHealth.MoodChartSharingConsent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("GrantedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TherapistId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TherapistId");
+
+                    b.HasIndex("PatientId", "TherapistId");
+
+                    b.ToTable("mood_chart_sharing_consents", (string)null);
+                });
+
             modelBuilder.Entity("HealthPlatform.Domain.MentalHealth.TherapySession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -937,75 +1276,6 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("TherapistId");
 
                     b.ToTable("therapy_sessions", (string)null);
-                });
-
-            modelBuilder.Entity("HealthPlatform.Domain.MentalHealth.MoodChartSharingConsent", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("GrantedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("RevokedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("TherapistId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TherapistId");
-
-                    b.HasIndex("PatientId", "TherapistId");
-
-                    b.ToTable("mood_chart_sharing_consents", (string)null);
-                });
-
-            modelBuilder.Entity("HealthPlatform.Domain.MentalHealth.ConsecutiveLowMoodPrompt", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("StreakEndLoggedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("TriggeredAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("TriggeringMoodLogId")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PatientId");
-
-                    b.HasIndex("PatientId", "TriggeringMoodLogId")
-                        .IsUnique();
-
-                    b.ToTable("consecutive_low_mood_prompts", (string)null);
                 });
 
             modelBuilder.Entity("HealthPlatform.Domain.NextOfKin.EmergencyAlert", b =>
@@ -2059,6 +2329,58 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("referral_health_record_access_grants", (string)null);
                 });
 
+            modelBuilder.Entity("HealthPlatform.Domain.SecondOpinions.SecondOpinion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AccessGrantedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("AccessRevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ClinicalNotes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("ConsultingDoctorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SharedSections")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsultingDoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("PatientId", "ConsultingDoctorId", "Status");
+
+                    b.ToTable("second_opinions", (string)null);
+                });
+
             modelBuilder.Entity("HealthPlatform.Domain.Telemedicine.TelemedicineSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2128,6 +2450,110 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("telemedicine_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("HealthPlatform.Domain.Vaccinations.VaccinationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("AdministeredDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("BatchNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("ChildProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ScheduleEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("VaccineName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildProfileId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("ScheduleEntryId");
+
+                    b.ToTable("vaccination_records", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Vaccinations.VaccinationScheduleEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChildProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("RecommendedDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("ReminderSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("VaccinationRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("VaccineName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildProfileId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("RecommendedDate", "ReminderSentAtUtc", "CompletedAtUtc");
+
+                    b.ToTable("vaccination_schedule_entries", (string)null);
+                });
+
             modelBuilder.Entity("HealthPlatform.Domain.Wellness.AdherenceEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2169,6 +2595,66 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("adherence_events", (string)null);
                 });
 
+            modelBuilder.Entity("HealthPlatform.Domain.Wellness.CarePlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MonitoringTargets")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateOnly>("NextReviewAt")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReviewIntervalDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ReviewReminderSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Tasks")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("DoctorId", "Status");
+
+                    b.HasIndex("PatientId", "Status");
+
+                    b.HasIndex("Status", "NextReviewAt");
+
+                    b.ToTable("care_plans", (string)null);
+                });
+
             modelBuilder.Entity("HealthPlatform.Domain.Wellness.ConsecutiveMissedDoseAlert", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2202,6 +2688,55 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("consecutive_missed_dose_alerts", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Wellness.HealthGoal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomLabel")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("MetricType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<decimal>("TargetValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("PatientId", "Status");
+
+                    b.HasIndex("PatientId", "MetricType", "Status");
+
+                    b.ToTable("health_goals", (string)null);
                 });
 
             modelBuilder.Entity("HealthPlatform.Domain.Wellness.MedicationDoseReminder", b =>
@@ -2284,6 +2819,47 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("PatientId", "Status");
 
                     b.ToTable("medication_schedules", (string)null);
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Wellness.WellnessEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("GoalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MetricType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GoalId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("PatientId", "MetricType", "RecordedAtUtc");
+
+                    b.ToTable("wellness_entries", (string)null);
                 });
 
             modelBuilder.Entity("HealthPlatform.Infrastructure.Identity.ApplicationUser", b =>

@@ -11,6 +11,7 @@ using HealthPlatform.Application.Telemedicine.Notifications;
 using HealthPlatform.Application.Wellness.Notifications;
 using HealthPlatform.Application.MentalHealth.MoodLogs.Notifications;
 using HealthPlatform.Application.Referrals.Notifications;
+using HealthPlatform.Application.SecondOpinions.Notifications;
 using HealthPlatform.Application.Maternal.AntenatalRecords.Notifications;
 using HealthPlatform.Application.Maternal.BirthPlans.Notifications;
 using HealthPlatform.Application.Maternal.GrowthEntries.Notifications;
@@ -27,6 +28,7 @@ using HealthPlatform.Domain.Payments.Instalments.Events;
 using HealthPlatform.Domain.Pharmacy.Events;
 using HealthPlatform.Domain.MentalHealth.Events;
 using HealthPlatform.Domain.Referrals.Events;
+using HealthPlatform.Domain.SecondOpinions.Events;
 using HealthPlatform.Domain.Maternal.Events;
 using MediatR;
 
@@ -303,6 +305,16 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.HeightStatus,
                     e.WeightStatus,
                     e.RecordedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
+            SecondOpinionRequestedDomainEvent e => mediator.Publish(
+                new SecondOpinionRequestedNotification(
+                    e.SecondOpinionId,
+                    e.PatientId,
+                    e.ConsultingDoctorId,
+                    e.SharedSections,
+                    e.AccessGrantedAtUtc,
+                    e.CreatedAtUtc,
                     e.OccurredAtUtc),
                 ct),
             _ => Task.CompletedTask

@@ -1,0 +1,12 @@
+namespace HealthPlatform.Application.SecondOpinions;
+
+public static class SecondOpinionErrorCodes
+{
+    public const string PatientNotFound = "PATIENT_NOT_FOUND";
+    public const string DoctorNotFound = "DOCTOR_NOT_FOUND";
+    public const string DoctorNotVerified = "DOCTOR_NOT_VERIFIED";
+    public const string HealthRecordNotFound = "HEALTH_RECORD_NOT_FOUND";
+    public const string SecondOpinionNotFound = "SECOND_OPINION_NOT_FOUND";
+    public const string PendingSecondOpinionExists = "PENDING_SECOND_OPINION_EXISTS";
+    public const string HealthRecordAccessAlreadyGranted = "HEALTH_RECORD_ACCESS_ALREADY_GRANTED";
+}

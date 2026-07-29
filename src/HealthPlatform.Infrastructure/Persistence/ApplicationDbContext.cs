@@ -16,6 +16,7 @@ using HealthPlatform.Domain.Wellness;
 using HealthPlatform.Domain.Pharmacy;
 using HealthPlatform.Domain.Queue;
 using HealthPlatform.Domain.Referrals;
+using HealthPlatform.Domain.SecondOpinions;
 using HealthPlatform.Domain.Maternal;
 using HealthPlatform.Domain.Vaccinations;
 using HealthPlatform.Infrastructure.Identity;
@@ -113,6 +114,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<ReferralHealthRecordAccessGrant> ReferralHealthRecordAccessGrants =>
         Set<ReferralHealthRecordAccessGrant>();
+
+    public DbSet<SecondOpinion> SecondOpinions => Set<SecondOpinion>();
 
     public DbSet<TherapySession> TherapySessions => Set<TherapySession>();
 

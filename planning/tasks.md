@@ -407,7 +407,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 27.2, 27.9, 27.10_
 
 - [ ] 26. Second Opinion Module
-  - [ ] 26.1 Implement second opinion request: patient selects doctor and specifies health record sections to share; notify selected doctor; grant read-only access to specified sections for duration of second opinion
+  - [x] 26.1 Implement second opinion request: patient selects doctor and specifies health record sections to share; notify selected doctor; grant read-only access to specified sections for duration of second opinion
     - _Requirements: 28.1, 28.2_
   - [ ] 26.2 Implement second opinion response workflow: doctor accepts (submit clinical notes/recommendations, notify patient, attach response to health record) or declines (mandatory reason, notify patient)
     - _Requirements: 28.3, 28.4, 28.5_
