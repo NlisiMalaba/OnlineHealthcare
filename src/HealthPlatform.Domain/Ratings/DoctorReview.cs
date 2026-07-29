@@ -21,6 +21,10 @@ public sealed class DoctorReview : Entity
 
     public DoctorReviewStatus Status { get; private set; }
 
+    public string? DoctorPublicResponse { get; private set; }
+
+    public DateTime? DoctorPublicResponseAtUtc { get; private set; }
+
     public static DoctorReview Submit(
         Guid appointmentId,
         Guid patientId,
@@ -88,6 +92,46 @@ public sealed class DoctorReview : Entity
             submittedAtUtc));
 
         return review;
+    }
+
+    public void AddPublicResponse(string responseText, DateTime respondedAtUtc)
+    {
+        if (Status != DoctorReviewStatus.Published)
+        {
+            throw new DoctorReviewPublicResponseNotAllowedException(
+                "Only published reviews can receive a public response.");
+        }
+
+        if (DoctorPublicResponse is not null)
+        {
+            throw new DoctorReviewPublicResponseNotAllowedException(
+                "A public response has already been submitted for this review.");
+        }
+
+        EnsureUtcTimestamp(respondedAtUtc, nameof(respondedAtUtc));
+
+        if (string.IsNullOrWhiteSpace(responseText))
+        {
+            throw new ArgumentException("Response text is required.", nameof(responseText));
+        }
+
+        var normalizedResponseText = responseText.Trim();
+        if (normalizedResponseText.Length > DoctorReviewPolicies.MaxPublicResponseLength)
+        {
+            throw new ArgumentException(
+                $"Response text cannot exceed {DoctorReviewPolicies.MaxPublicResponseLength} characters.",
+                nameof(responseText));
+        }
+
+        if (ProhibitedReviewContentPolicies.ContainsProhibitedContent(normalizedResponseText))
+        {
+            throw new DoctorReviewPublicResponseNotAllowedException(
+                "The response contains prohibited content and cannot be published.");
+        }
+
+        DoctorPublicResponse = normalizedResponseText;
+        DoctorPublicResponseAtUtc = respondedAtUtc;
+        UpdatedAtUtc = respondedAtUtc;
     }
 
     private static void EnsureUtcTimestamp(DateTime value, string parameterName)

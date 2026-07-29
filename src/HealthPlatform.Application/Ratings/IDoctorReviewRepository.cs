@@ -8,6 +8,10 @@ public interface IDoctorReviewRepository
 
     Task<DoctorReview?> GetByAppointmentIdAsync(Guid appointmentId, CancellationToken ct);
 
+    Task<DoctorReview?> GetByIdAsync(Guid reviewId, CancellationToken ct);
+
+    Task UpdateAsync(DoctorReview review, CancellationToken ct);
+
     Task<IReadOnlyList<DoctorReview>> ListPublishedByDoctorIdAsync(Guid doctorId, CancellationToken ct);
 
     Task<DoctorPublishedRatingSummary> GetPublishedRatingSummaryAsync(Guid doctorId, CancellationToken ct);

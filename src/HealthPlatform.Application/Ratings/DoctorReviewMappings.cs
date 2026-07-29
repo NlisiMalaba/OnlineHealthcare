@@ -13,5 +13,7 @@ public static class DoctorReviewMappings
             review.Rating,
             review.ReviewText,
             review.Status.ToString().ToLowerInvariant(),
+            review.DoctorPublicResponse,
+            review.DoctorPublicResponseAtUtc,
             review.CreatedAtUtc);
 }

@@ -18,6 +18,9 @@ public sealed class DoctorReviewConfiguration : IEntityTypeConfiguration<DoctorR
         builder.Property(x => x.ReviewText)
             .HasMaxLength(DoctorReviewPolicies.MaxReviewTextLength);
 
+        builder.Property(x => x.DoctorPublicResponse)
+            .HasMaxLength(DoctorReviewPolicies.MaxPublicResponseLength);
+
         builder.Property(x => x.Status)
             .HasConversion<string>()
             .HasMaxLength(32)

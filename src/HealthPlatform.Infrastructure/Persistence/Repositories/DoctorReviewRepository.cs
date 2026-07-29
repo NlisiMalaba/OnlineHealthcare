@@ -15,6 +15,15 @@ public sealed class DoctorReviewRepository(ApplicationDbContext db) : IDoctorRev
     public Task<DoctorReview?> GetByAppointmentIdAsync(Guid appointmentId, CancellationToken ct) =>
         db.DoctorReviews.SingleOrDefaultAsync(x => x.AppointmentId == appointmentId, ct);
 
+    public Task<DoctorReview?> GetByIdAsync(Guid reviewId, CancellationToken ct) =>
+        db.DoctorReviews.SingleOrDefaultAsync(x => x.Id == reviewId, ct);
+
+    public async Task UpdateAsync(DoctorReview review, CancellationToken ct)
+    {
+        db.DoctorReviews.Update(review);
+        await db.SaveChangesAsync(ct);
+    }
+
     public async Task<IReadOnlyList<DoctorReview>> ListPublishedByDoctorIdAsync(
         Guid doctorId,
         CancellationToken ct)

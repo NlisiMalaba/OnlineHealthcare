@@ -8,4 +8,6 @@ public sealed record DoctorReviewDto(
     int Rating,
     string? ReviewText,
     string Status,
+    string? DoctorPublicResponse,
+    DateTime? DoctorPublicResponseAtUtc,
     DateTime CreatedAtUtc);

@@ -360,7 +360,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 21.7 Write unit tests for zero-length queue, absent patient removal, and wait time analytics recording
     - _Requirements: 31.6, 31.7_
 
-- [ ] 22. Checkpoint — Lab, Referral, and Queue flows complete
+- [x] 22. Checkpoint — Lab, Referral, and Queue flows complete
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 23. Mental Health Module
@@ -427,7 +427,7 @@ The full task list below is the **complete platform** backlog. For a **working M
 - [x] 27. Checkpoint — Mental Health, Maternal/Pediatric, Wellness, and Second Opinion flows complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 28. Ratings & Reviews Module
+- [x] 28. Ratings & Reviews Module
   - [x] 28.1 Implement post-consultation rating prompt: after appointment marked complete, allow patient to submit rating (1–5) and optional written review; enforce one rating per appointment
     - _Requirements: 15.1, 15.6_
   - [x]* 28.2 Write property test for one rating per appointment (Property 28)
@@ -440,9 +440,9 @@ The full task list below is the **complete platform** backlog. For a **working M
     - **Validates: Requirements 15.5**
   - [x] 28.5 Implement doctor average rating recalculation: update doctor's `average_rating` and `total_reviews` within 5 minutes of new rating submission; update Elasticsearch index
     - _Requirements: 15.2, 15.3_
-  - [ ] 28.6 Implement doctor public response to patient review
+  - [x] 28.6 Implement doctor public response to patient review
     - _Requirements: 15.4_
-  - [ ]* 28.7 Write unit tests for duplicate rating rejection, moderation queue, and rating recalculation timing
+  - [x]* 28.7 Write unit tests for duplicate rating rejection, moderation queue, and rating recalculation timing
     - _Requirements: 15.3, 15.5, 15.6_
 
 - [ ] 29. Admin Module
