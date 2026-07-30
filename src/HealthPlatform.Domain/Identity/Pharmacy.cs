@@ -145,6 +145,8 @@ public sealed class Pharmacy : Entity
 
     public void MarkVerified()
     {
+        EnsureNotDeactivated();
+
         if (VerificationStatus == PharmacyVerificationStatus.Verified)
         {
             return;
@@ -152,11 +154,62 @@ public sealed class Pharmacy : Entity
 
         if (VerificationStatus == PharmacyVerificationStatus.Suspended)
         {
-            throw new InvalidOperationException("Suspended pharmacies cannot be verified.");
+            throw new InvalidPharmacyAccountStatusException(VerificationStatus, "verify");
         }
 
         VerificationStatus = PharmacyVerificationStatus.Verified;
         Touch();
         RaiseDomainEvent(new PharmacyProfileUpdatedDomainEvent(Id));
+    }
+
+    public void Approve()
+    {
+        EnsureNotDeactivated();
+
+        if (VerificationStatus == PharmacyVerificationStatus.Verified)
+        {
+            return;
+        }
+
+        VerificationStatus = PharmacyVerificationStatus.Verified;
+        Touch();
+        RaiseDomainEvent(new PharmacyAccountApprovedDomainEvent(Id, UserId, Name));
+    }
+
+    public void Suspend()
+    {
+        EnsureNotDeactivated();
+
+        if (VerificationStatus == PharmacyVerificationStatus.Suspended)
+        {
+            return;
+        }
+
+        if (VerificationStatus is not (PharmacyVerificationStatus.Pending or PharmacyVerificationStatus.Verified))
+        {
+            throw new InvalidPharmacyAccountStatusException(VerificationStatus, "suspend");
+        }
+
+        VerificationStatus = PharmacyVerificationStatus.Suspended;
+        Touch();
+        RaiseDomainEvent(new PharmacyAccountSuspendedDomainEvent(Id, UserId, Name));
+    }
+
+    public void Deactivate()
+    {
+        EnsureNotDeactivated();
+
+        IsDeleted = true;
+        DeletedAt = DateTime.UtcNow;
+        Touch();
+        RaiseDomainEvent(new PharmacyAccountDeactivatedDomainEvent(Id, UserId, Name));
+    }
+
+    private void EnsureNotDeactivated()
+    {
+        if (IsDeleted)
+        {
+            throw new AccountAlreadyDeactivatedException("Pharmacy", Id);
+        }
     }
 }

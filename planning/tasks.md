@@ -448,7 +448,7 @@ The full task list below is the **complete platform** backlog. For a **working M
 - [ ] 29. Admin Module
   - [x] 29.1 Implement admin dashboard data endpoints: platform-wide metrics (total patients, doctors, pharmacies, lab partners, DAU, transaction volumes)
     - _Requirements: 29.1_
-  - [ ] 29.2 Implement user management endpoints: view, approve, suspend, or permanently deactivate doctor/pharmacy/lab partner accounts
+  - [x] 29.2 Implement user management endpoints: view, approve, suspend, or permanently deactivate doctor/pharmacy/lab partner accounts
     - _Requirements: 29.2_
   - [ ] 29.3 Implement license verification queue: surface pending doctor registrations; record approval/rejection with reason; notify affected doctor
     - _Requirements: 29.3, 29.4_

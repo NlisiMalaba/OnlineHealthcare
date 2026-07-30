@@ -1,5 +1,6 @@
 using HealthPlatform.API.Controllers;
 using HealthPlatform.Application.Admin.Dashboard;
+using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Payments;
 using HealthPlatform.Application.Security;
@@ -96,11 +97,12 @@ public sealed class AdminDashboardControllerTests : IAsyncLifetime
     private async Task SeedLabPartnerUserAsync()
     {
         var userManager = _host.GetRequiredService<UserManager<ApplicationUser>>();
+        var email = $"lab-partner-{Guid.NewGuid():N}@example.com";
         var user = new ApplicationUser
         {
             Id = Guid.CreateVersion7(),
-            UserName = $"lab-partner-{Guid.NewGuid():N}@example.com",
-            Email = $"lab-partner-{Guid.NewGuid():N}@example.com",
+            UserName = email,
+            Email = email,
             EmailConfirmed = true
         };
 
@@ -109,5 +111,17 @@ public sealed class AdminDashboardControllerTests : IAsyncLifetime
 
         var roleResult = await userManager.AddToRoleAsync(user, ApplicationRoles.LabPartner);
         Assert.True(roleResult.Succeeded, string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+
+        var labPartner = LabPartner.Register(
+            Guid.CreateVersion7(),
+            user.Id,
+            "Harare Diagnostics",
+            $"LAB-{Guid.NewGuid():N}"[..12],
+            "1 Lab Street, Harare",
+            null,
+            email,
+            $"+2637{Random.Shared.Next(10_000_000, 99_999_999)}");
+
+        await _host.GetRequiredService<ILabPartnerRepository>().AddAsync(labPartner, CancellationToken.None);
     }
 }

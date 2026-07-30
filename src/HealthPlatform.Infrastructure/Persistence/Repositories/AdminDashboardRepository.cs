@@ -1,5 +1,4 @@
 using HealthPlatform.Application.Admin.Dashboard;
-using HealthPlatform.Application.Security;
 using HealthPlatform.Domain.Payments;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,13 +19,7 @@ public sealed class AdminDashboardRepository(ApplicationDbContext db) : IAdminDa
         var totalDoctors = await db.Doctors.AsNoTracking().CountAsync(ct);
         var totalPharmacies = await db.Pharmacies.AsNoTracking().CountAsync(ct);
 
-        var totalLabPartners = await (
-                from userRole in db.UserRoles
-                join role in db.Roles on userRole.RoleId equals role.Id
-                where role.Name == ApplicationRoles.LabPartner
-                select userRole.UserId)
-            .Distinct()
-            .CountAsync(ct);
+        var totalLabPartners = await db.LabPartners.AsNoTracking().CountAsync(ct);
 
         var dailyActiveUsers = await db.UserDeviceFingerprints
             .AsNoTracking()

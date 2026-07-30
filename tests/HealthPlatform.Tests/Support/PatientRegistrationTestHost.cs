@@ -8,6 +8,7 @@ using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Labs;
 using HealthPlatform.Application.PharmacyOrders;
+using HealthPlatform.Application.Admin.Accounts;
 using HealthPlatform.Application.Admin.Dashboard;
 using HealthPlatform.Application.PharmacyOrders.Dashboard;
 using HealthPlatform.Application.PharmacyOrders.Inventory;
@@ -428,6 +429,9 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IInventoryItemRepository, InventoryItemRepository>();
         services.AddScoped<IPharmacyDashboardRepository, PharmacyDashboardRepository>();
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
+        services.AddScoped<IAdminAccountReadRepository, AdminAccountReadRepository>();
+        services.AddScoped<ILabPartnerRepository, LabPartnerRepository>();
+        services.AddScoped<IUserLoginAccessService, UserLoginAccessService>();
         services.AddScoped<IQueueEntryRepository, QueueEntryRepository>();
         services.AddScoped<IQueueRealtimeDispatcher, QueueRealtimeDispatcher>();
         services.AddScoped<IReferralRepository, ReferralRepository>();

@@ -406,6 +406,77 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("doctor_availability_slots", (string)null);
                 });
 
+            modelBuilder.Entity("HealthPlatform.Domain.Identity.LabPartner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.HasIndex("ContactEmail")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.HasIndex("ContactPhone")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("lab_partners", (string)null);
+                });
+
             modelBuilder.Entity("HealthPlatform.Domain.Identity.LicenseVerificationQueueItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3249,6 +3320,32 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                         .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HealthPlatform.Domain.Identity.LabPartner", b =>
+                {
+                    b.OwnsOne("HealthPlatform.Domain.ValueObjects.GeoPoint", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("LabPartnerId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("longitude");
+
+                            b1.HasKey("LabPartnerId");
+
+                            b1.ToTable("lab_partners");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LabPartnerId");
+                        });
+
+                    b.Navigation("Location");
                 });
 
             modelBuilder.Entity("HealthPlatform.Domain.Identity.Pharmacy", b =>

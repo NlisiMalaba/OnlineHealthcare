@@ -55,6 +55,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<Pharmacy> Pharmacies => Set<Pharmacy>();
 
+    public DbSet<LabPartner> LabPartners => Set<LabPartner>();
+
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<TelemedicineSession> TelemedicineSessions => Set<TelemedicineSession>();

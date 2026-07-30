@@ -167,6 +167,61 @@ public sealed class Doctor : Entity
         RaiseDomainEvent(new DoctorLicenseRejectedDomainEvent(Id, UserId, FullName, RejectionReason));
     }
 
+    public void ApproveAccount()
+    {
+        EnsureNotDeactivated();
+
+        if (VerificationStatus == DoctorVerificationStatus.Verified)
+        {
+            return;
+        }
+
+        if (VerificationStatus == DoctorVerificationStatus.Pending)
+        {
+            VerifyLicense();
+            return;
+        }
+
+        if (VerificationStatus is not (DoctorVerificationStatus.Suspended or DoctorVerificationStatus.Rejected))
+        {
+            throw new InvalidDoctorVerificationStatusException(VerificationStatus);
+        }
+
+        VerificationStatus = DoctorVerificationStatus.Verified;
+        RejectionReason = null;
+        Touch();
+        RaiseDomainEvent(new DoctorAccountApprovedDomainEvent(Id, UserId, FullName));
+    }
+
+    public void Suspend()
+    {
+        EnsureNotDeactivated();
+
+        if (VerificationStatus == DoctorVerificationStatus.Suspended)
+        {
+            return;
+        }
+
+        if (VerificationStatus is not (DoctorVerificationStatus.Pending or DoctorVerificationStatus.Verified))
+        {
+            throw new InvalidDoctorVerificationStatusException(VerificationStatus);
+        }
+
+        VerificationStatus = DoctorVerificationStatus.Suspended;
+        Touch();
+        RaiseDomainEvent(new DoctorAccountSuspendedDomainEvent(Id, UserId, FullName));
+    }
+
+    public void Deactivate()
+    {
+        EnsureNotDeactivated();
+
+        IsDeleted = true;
+        DeletedAt = DateTime.UtcNow;
+        Touch();
+        RaiseDomainEvent(new DoctorAccountDeactivatedDomainEvent(Id, UserId, FullName));
+    }
+
     public void UpdateProfile(
         decimal? virtualFee,
         decimal? physicalFee,
@@ -351,6 +406,14 @@ public sealed class Doctor : Entity
         if (VerificationStatus != DoctorVerificationStatus.Pending)
         {
             throw new InvalidDoctorVerificationStatusException(VerificationStatus);
+        }
+    }
+
+    private void EnsureNotDeactivated()
+    {
+        if (IsDeleted)
+        {
+            throw new AccountAlreadyDeactivatedException("Doctor", Id);
         }
     }
 
