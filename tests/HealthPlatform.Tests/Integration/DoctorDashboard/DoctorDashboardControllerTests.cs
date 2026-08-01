@@ -1,0 +1,175 @@
+using HealthPlatform.API.Controllers;
+using HealthPlatform.Application.Appointments.BookAppointment;
+using HealthPlatform.Application.Appointments.EventHandlers;
+using HealthPlatform.Application.Appointments.Notifications;
+using HealthPlatform.Application.DoctorDashboard;
+using HealthPlatform.Application.Identity.RegisterPatient;
+using HealthPlatform.Application.Identity.VerifyDoctorLicense;
+using HealthPlatform.Application.Outbox;
+using HealthPlatform.Application.Prescriptions.CreatePrescription;
+using HealthPlatform.Domain.Identity;
+using HealthPlatform.Tests.Support;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace HealthPlatform.Tests.Integration.DoctorDashboard;
+
+public sealed class DoctorDashboardControllerTests : IAsyncLifetime
+{
+    private PatientRegistrationTestHost _host = null!;
+
+    public async Task InitializeAsync()
+    {
+        _host = new PatientRegistrationTestHost();
+        await Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync() => await _host.DisposeAsync();
+
+    [Fact]
+    public async Task GetDashboardAsync_returns_upcoming_appointments_pending_prescriptions_and_patient_list()
+    {
+        var doctorRegistration = await _host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
+        await _host.Sender.Send(
+            new VerifyDoctorLicenseCommand(doctorRegistration.DoctorId),
+            CancellationToken.None);
+
+        var doctor = await _host.DbContext.Doctors
+            .Include(d => d.AvailabilitySlots)
+            .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
+
+        await _host.Sender.Send(
+            new RegisterPatientCommand(
+                PatientAuthProvider.Email,
+                "Dashboard Patient",
+                null,
+                $"dashboard-patient-{Guid.CreateVersion7():N}@example.com",
+                PatientRegistrationTestHost.ValidPassword,
+                null),
+            CancellationToken.None);
+
+        var patient = await _host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
+        _host.CurrentUser.UserId = patient.UserId;
+
+        var booking = await _host.Sender.Send(
+            new BookAppointmentCommand(
+                doctor.Id,
+                doctor.AvailabilitySlots.Single().Id,
+                DateTime.UtcNow.AddDays(1)),
+            CancellationToken.None);
+
+        await new ConfirmAppointmentOnPaymentCompletedNotificationHandler(
+            _host.GetRequiredService<Application.Appointments.IAppointmentRepository>(),
+            _host.GetRequiredService<IOutboxRepository>(),
+            _host.GetRequiredService<IDomainEventPublisher>())
+            .Handle(
+                new PaymentCompletedNotification(booking.AppointmentId, Guid.CreateVersion7(), DateTime.UtcNow),
+                CancellationToken.None);
+
+        _host.CurrentUser.UserId = doctor.UserId;
+        var prescription = await _host.Sender.Send(
+            new CreatePrescriptionCommand(
+                patient.Id,
+                "Amoxicillin",
+                "500mg",
+                "Twice daily",
+                7,
+                null,
+                null,
+                booking.AppointmentId),
+            CancellationToken.None);
+
+        var controller = new DoctorDashboardController(_host.Sender);
+        var result = await controller.GetDashboardAsync(CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var dashboard = Assert.IsType<DoctorDashboardDto>(ok.Value);
+
+        Assert.Single(dashboard.UpcomingAppointments);
+        Assert.Equal(booking.AppointmentId, dashboard.UpcomingAppointments[0].AppointmentId);
+        Assert.Equal(patient.Id, dashboard.UpcomingAppointments[0].PatientId);
+        Assert.Equal("Dashboard Patient", dashboard.UpcomingAppointments[0].PatientName);
+        Assert.Equal("confirmed", dashboard.UpcomingAppointments[0].Status);
+
+        Assert.Empty(dashboard.RecentConsultations);
+
+        Assert.Single(dashboard.PendingPrescriptions);
+        Assert.Equal(prescription.Id, dashboard.PendingPrescriptions[0].PrescriptionId);
+        Assert.Equal("Amoxicillin", dashboard.PendingPrescriptions[0].MedicationName);
+
+        Assert.Single(dashboard.Patients);
+        Assert.Equal(patient.Id, dashboard.Patients[0].PatientId);
+        Assert.Equal("Dashboard Patient", dashboard.Patients[0].PatientName);
+        Assert.Null(dashboard.Patients[0].LastConsultationAtUtc);
+        Assert.Single(dashboard.Patients[0].ActivePrescriptions);
+        Assert.Equal(prescription.Id, dashboard.Patients[0].ActivePrescriptions[0].PrescriptionId);
+
+        Assert.True(dashboard.FreshUntilUtc - dashboard.GeneratedAtUtc
+            <= TimeSpan.FromMinutes(DoctorDashboardPolicies.MaxStalenessMinutes));
+    }
+
+    [Fact]
+    public async Task GetDashboardAsync_includes_recent_consultations_after_appointment_completion()
+    {
+        var doctorRegistration = await _host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
+        await _host.Sender.Send(
+            new VerifyDoctorLicenseCommand(doctorRegistration.DoctorId),
+            CancellationToken.None);
+
+        var doctor = await _host.DbContext.Doctors
+            .Include(d => d.AvailabilitySlots)
+            .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
+
+        await _host.Sender.Send(
+            new RegisterPatientCommand(
+                PatientAuthProvider.Email,
+                "Recent Consult Patient",
+                null,
+                $"recent-consult-{Guid.CreateVersion7():N}@example.com",
+                PatientRegistrationTestHost.ValidPassword,
+                null),
+            CancellationToken.None);
+
+        var patient = await _host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
+        _host.CurrentUser.UserId = patient.UserId;
+
+        var booking = await _host.Sender.Send(
+            new BookAppointmentCommand(
+                doctor.Id,
+                doctor.AvailabilitySlots.Single().Id,
+                DateTime.UtcNow.AddDays(1)),
+            CancellationToken.None);
+
+        await new ConfirmAppointmentOnPaymentCompletedNotificationHandler(
+            _host.GetRequiredService<Application.Appointments.IAppointmentRepository>(),
+            _host.GetRequiredService<IOutboxRepository>(),
+            _host.GetRequiredService<IDomainEventPublisher>())
+            .Handle(
+                new PaymentCompletedNotification(booking.AppointmentId, Guid.CreateVersion7(), DateTime.UtcNow),
+                CancellationToken.None);
+
+        var appointment = await _host.DbContext.Appointments.SingleAsync(a => a.Id == booking.AppointmentId);
+        Assert.True(appointment.TryMarkComplete(DateTime.UtcNow));
+        await _host.DbContext.SaveChangesAsync();
+
+        _host.CurrentUser.UserId = doctor.UserId;
+        var controller = new DoctorDashboardController(_host.Sender);
+        var result = await controller.GetDashboardAsync(CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var dashboard = Assert.IsType<DoctorDashboardDto>(ok.Value);
+
+        Assert.Empty(dashboard.UpcomingAppointments);
+        Assert.Single(dashboard.RecentConsultations);
+        Assert.Equal(booking.AppointmentId, dashboard.RecentConsultations[0].AppointmentId);
+        Assert.Equal("Recent Consult Patient", dashboard.RecentConsultations[0].PatientName);
+
+        Assert.Single(dashboard.Patients);
+        Assert.NotNull(dashboard.Patients[0].LastConsultationAtUtc);
+    }
+}

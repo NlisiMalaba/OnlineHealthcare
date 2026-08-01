@@ -1,0 +1,19 @@
+using HealthPlatform.Application.DoctorDashboard;
+using HealthPlatform.Application.DoctorDashboard.GetDoctorDashboard;
+using HealthPlatform.Application.Security;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HealthPlatform.API.Controllers;
+
+[ApiController]
+[Route("api/v1/doctor/dashboard")]
+[Authorize(Policy = AuthorizationPolicies.Doctor)]
+public sealed class DoctorDashboardController(ISender sender) : ControllerBase
+{
+    [HttpGet]
+    [ProducesResponseType(typeof(DoctorDashboardDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<DoctorDashboardDto>> GetDashboardAsync(CancellationToken ct) =>
+        Ok(await sender.Send(new GetDoctorDashboardQuery(), ct));
+}

@@ -1,0 +1,45 @@
+namespace HealthPlatform.Application.DoctorDashboard;
+
+public sealed record DoctorUpcomingAppointmentDto(
+    Guid AppointmentId,
+    Guid PatientId,
+    string PatientName,
+    DateTime ScheduledAtUtc,
+    string ConsultationType,
+    string Status);
+
+public sealed record DoctorRecentConsultationDto(
+    Guid AppointmentId,
+    Guid PatientId,
+    string PatientName,
+    DateTime CompletedAtUtc,
+    string ConsultationType);
+
+public sealed record DoctorPendingPrescriptionDto(
+    Guid PrescriptionId,
+    Guid PatientId,
+    string PatientName,
+    string MedicationName,
+    string Dosage,
+    string Frequency,
+    DateTime IssuedAtUtc,
+    DateTime ExpiresAtUtc);
+
+public sealed record DoctorActivePrescriptionSummaryDto(
+    Guid PrescriptionId,
+    string MedicationName,
+    DateTime ExpiresAtUtc);
+
+public sealed record DoctorPatientListItemDto(
+    Guid PatientId,
+    string PatientName,
+    DateTime? LastConsultationAtUtc,
+    IReadOnlyList<DoctorActivePrescriptionSummaryDto> ActivePrescriptions);
+
+public sealed record DoctorDashboardDto(
+    IReadOnlyList<DoctorUpcomingAppointmentDto> UpcomingAppointments,
+    IReadOnlyList<DoctorRecentConsultationDto> RecentConsultations,
+    IReadOnlyList<DoctorPendingPrescriptionDto> PendingPrescriptions,
+    IReadOnlyList<DoctorPatientListItemDto> Patients,
+    DateTime GeneratedAtUtc,
+    DateTime FreshUntilUtc);
