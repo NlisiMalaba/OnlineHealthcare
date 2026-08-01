@@ -10,6 +10,7 @@ using HealthPlatform.Application.Labs;
 using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Application.Admin.Accounts;
 using HealthPlatform.Application.Admin.Dashboard;
+using HealthPlatform.Application.Admin.LicenseVerifications;
 using HealthPlatform.Application.PharmacyOrders.Dashboard;
 using HealthPlatform.Application.PharmacyOrders.Inventory;
 using HealthPlatform.Application.PharmacyOrders.Realtime;
@@ -430,6 +431,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IPharmacyDashboardRepository, PharmacyDashboardRepository>();
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
         services.AddScoped<IAdminAccountReadRepository, AdminAccountReadRepository>();
+        services.AddScoped<IAdminLicenseVerificationQueueReadRepository, AdminLicenseVerificationQueueReadRepository>();
         services.AddScoped<ILabPartnerRepository, LabPartnerRepository>();
         services.AddScoped<IUserLoginAccessService, UserLoginAccessService>();
         services.AddScoped<IQueueEntryRepository, QueueEntryRepository>();

@@ -450,7 +450,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 29.1_
   - [x] 29.2 Implement user management endpoints: view, approve, suspend, or permanently deactivate doctor/pharmacy/lab partner accounts
     - _Requirements: 29.2_
-  - [ ] 29.3 Implement license verification queue: surface pending doctor registrations; record approval/rejection with reason; notify affected doctor
+  - [x] 29.3 Implement license verification queue: surface pending doctor registrations; record approval/rejection with reason; notify affected doctor
     - _Requirements: 29.3, 29.4_
   - [ ] 29.4 Implement dispute management: view reported disputes; add resolution notes; close dispute and notify all parties
     - _Requirements: 29.5, 29.6_
