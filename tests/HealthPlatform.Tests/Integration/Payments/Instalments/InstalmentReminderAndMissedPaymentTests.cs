@@ -1,11 +1,12 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Payments.Instalments;
+using HealthPlatform.Domain.Admin;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Payments.Instalments;
 using HealthPlatform.Infrastructure.Persistence.Repositories;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace HealthPlatform.Tests.Integration.Payments.Instalments;
@@ -60,6 +61,7 @@ public sealed class InstalmentReminderAndMissedPaymentTests : IAsyncLifetime
             new InstalmentPaymentRepository(_host.DbContext),
             _host.GetRequiredService<HealthPlatform.Application.Identity.IPatientRepository>(),
             _host.InstalmentDueReminderNotifier,
+            _host.GetRequiredService<IPlatformConfigurationProvider>(),
             TimeProvider.System,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<InstalmentDueReminderDispatcher>.Instance);
 
@@ -77,6 +79,24 @@ public sealed class InstalmentReminderAndMissedPaymentTests : IAsyncLifetime
             "Missed Patient",
             $"missed-{Guid.NewGuid():N}@example.com");
         _host.DbContext.Patients.Add(patient);
+        await _host.DbContext.SaveChangesAsync();
+
+        var configuration = PlatformConfiguration.CreateDefault();
+        configuration.Update(
+            configuration.CreditBalanceWarningThresholdPercent,
+            configuration.CreditDefaultRepaymentDueDays,
+            configuration.InstalmentMinimumExpenseMinorUnits,
+            750,
+            configuration.InstalmentMaxInstalments,
+            configuration.InstalmentReminderLeadHours,
+            configuration.InstalmentMissedPaymentGraceHours,
+            configuration.EarlyCancellationWindowHours,
+            configuration.DefaultLateCancellationRetentionPercent,
+            configuration.ProhibitedContentTerms.ToList(),
+            Guid.CreateVersion7(),
+            DateTime.UtcNow);
+        configuration.ClearDomainEvents();
+        _host.DbContext.PlatformConfigurations.Add(configuration);
         await _host.DbContext.SaveChangesAsync();
 
         var plan = InstalmentPlan.Create(
@@ -108,7 +128,7 @@ public sealed class InstalmentReminderAndMissedPaymentTests : IAsyncLifetime
             new InstalmentPlanRepository(_host.DbContext),
             _host.GetRequiredService<IOutboxRepository>(),
             _host.GetRequiredService<IDomainEventPublisher>(),
-            Options.Create(new InstalmentPlanOptions { LateFeeMinorUnits = 750 }),
+            _host.GetRequiredService<IPlatformConfigurationProvider>(),
             TimeProvider.System,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<InstalmentMissedPaymentProcessor>.Instance);
 

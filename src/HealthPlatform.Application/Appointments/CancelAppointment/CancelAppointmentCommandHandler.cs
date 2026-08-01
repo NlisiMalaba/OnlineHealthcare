@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Outbox;
@@ -14,7 +15,8 @@ public sealed class CancelAppointmentCommandHandler(
     IAppointmentRepository appointmentRepository,
     ISlotHoldService slotHoldService,
     IOutboxRepository outboxRepository,
-    IDomainEventPublisher domainEventPublisher)
+    IDomainEventPublisher domainEventPublisher,
+    IPlatformConfigurationProvider platformConfigurationProvider)
     : IRequestHandler<CancelAppointmentCommand, CancelAppointmentDto>
 {
     public async Task<CancelAppointmentDto> Handle(CancelAppointmentCommand request, CancellationToken ct)
@@ -37,12 +39,15 @@ public sealed class CancelAppointmentCommandHandler(
                 AppointmentErrorCodes.DoctorNotFound,
                 "Doctor profile was not found.");
 
+        var platformConfiguration = await platformConfigurationProvider.GetAsync(ct);
+        var earlyCancellationWindow = TimeSpan.FromHours(platformConfiguration.EarlyCancellationWindowHours);
+
         AppointmentCancellationOutcome outcome;
         try
         {
             outcome = appointment.Cancel(
                 timeProvider.GetUtcNow().UtcDateTime,
-                AppointmentPolicies.EarlyCancellationWindow,
+                earlyCancellationWindow,
                 doctor.LateCancellationRetentionPercent,
                 request.Reason);
         }

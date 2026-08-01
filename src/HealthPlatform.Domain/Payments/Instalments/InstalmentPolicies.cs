@@ -55,9 +55,15 @@ public static class InstalmentPolicies
         };
 
     public static bool IsDueForReminder(DateOnly dueDate, DateTime nowUtc) =>
-        dueDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) - nowUtc <= TimeSpan.FromHours(ReminderLeadHours)
+        IsDueForReminder(dueDate, nowUtc, ReminderLeadHours);
+
+    public static bool IsDueForReminder(DateOnly dueDate, DateTime nowUtc, int reminderLeadHours) =>
+        dueDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) - nowUtc <= TimeSpan.FromHours(reminderLeadHours)
         && dueDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) > nowUtc;
 
     public static bool IsMissed(DateOnly dueDate, DateTime nowUtc) =>
-        nowUtc >= dueDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(MissedPaymentGraceHours);
+        IsMissed(dueDate, nowUtc, MissedPaymentGraceHours);
+
+    public static bool IsMissed(DateOnly dueDate, DateTime nowUtc, int missedPaymentGraceHours) =>
+        nowUtc >= dueDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(missedPaymentGraceHours);
 }

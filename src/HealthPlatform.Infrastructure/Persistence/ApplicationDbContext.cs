@@ -1,6 +1,7 @@
 using HealthPlatform.Domain.Audit;
 using HealthPlatform.Domain.HealthRecords;
 using HealthPlatform.Domain.Appointments;
+using HealthPlatform.Domain.Admin;
 using HealthPlatform.Domain.Disputes;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Insurance;
@@ -153,6 +154,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<DoctorReview> DoctorReviews => Set<DoctorReview>();
 
     public DbSet<Dispute> Disputes => Set<Dispute>();
+
+    public DbSet<PlatformConfiguration> PlatformConfigurations => Set<PlatformConfiguration>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

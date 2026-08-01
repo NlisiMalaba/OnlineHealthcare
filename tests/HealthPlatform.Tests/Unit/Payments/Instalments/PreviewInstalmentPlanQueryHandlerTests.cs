@@ -1,8 +1,10 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Payments.Instalments;
 using HealthPlatform.Application.Payments.Instalments.PreviewInstalmentPlan;
+using HealthPlatform.Domain.Admin;
 using HealthPlatform.Domain.Payments.Instalments;
-using Microsoft.Extensions.Options;
+using Moq;
 using Xunit;
 
 namespace HealthPlatform.Tests.Unit.Payments.Instalments;
@@ -65,10 +67,25 @@ public sealed class PreviewInstalmentPlanQueryHandlerTests
 
     private static PreviewInstalmentPlanQueryHandler CreateHandler(
         long minimumExpenseMinorUnits = 10_000,
-        int maxInstalments = 12) =>
-        new(Options.Create(new InstalmentPlanOptions
-        {
-            MinimumExpenseMinorUnits = minimumExpenseMinorUnits,
-            MaxInstalments = maxInstalments
-        }));
+        int maxInstalments = 12)
+    {
+        var provider = new Mock<IPlatformConfigurationProvider>();
+        provider
+            .Setup(p => p.GetAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PlatformConfigurationDto(
+                PlatformConfiguration.DefaultCreditBalanceWarningThresholdPercent,
+                PlatformConfiguration.DefaultCreditRepaymentDueDays,
+                minimumExpenseMinorUnits,
+                PlatformConfiguration.DefaultInstalmentLateFeeMinorUnits,
+                maxInstalments,
+                PlatformConfiguration.DefaultInstalmentReminderLeadHours,
+                PlatformConfiguration.DefaultInstalmentMissedPaymentGraceHours,
+                PlatformConfiguration.DefaultEarlyCancellationWindowHours,
+                PlatformConfiguration.DefaultLateCancellationRetentionPercentValue,
+                PlatformConfiguration.DefaultProhibitedContentTerms.ToList(),
+                null,
+                DateTime.UtcNow));
+
+        return new PreviewInstalmentPlanQueryHandler(provider.Object);
+    }
 }

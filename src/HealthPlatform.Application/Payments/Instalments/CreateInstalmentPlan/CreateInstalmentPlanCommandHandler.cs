@@ -1,10 +1,10 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Domain.Payments;
 using HealthPlatform.Domain.Payments.Instalments;
 using MediatR;
-using Microsoft.Extensions.Options;
 
 namespace HealthPlatform.Application.Payments.Instalments.CreateInstalmentPlan;
 
@@ -16,20 +16,20 @@ public sealed class CreateInstalmentPlanCommandHandler(
     IPaymentCompletionService paymentCompletionService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
-    IOptions<InstalmentPlanOptions> options,
+    IPlatformConfigurationProvider platformConfigurationProvider,
     TimeProvider timeProvider)
     : IRequestHandler<CreateInstalmentPlanCommand, InstalmentPlanDto>
 {
     public async Task<InstalmentPlanDto> Handle(CreateInstalmentPlanCommand request, CancellationToken ct)
     {
         var patient = await ResolvePatientAsync(ct);
-        var settings = options.Value;
+        var settings = await platformConfigurationProvider.GetAsync(ct);
 
-        if (request.InstalmentCount > settings.MaxInstalments)
+        if (request.InstalmentCount > settings.InstalmentMaxInstalments)
         {
             throw new DomainException(
                 InstalmentErrorCodes.InvalidInstalmentPlan,
-                $"Instalment count cannot exceed {settings.MaxInstalments}.");
+                $"Instalment count cannot exceed {settings.InstalmentMaxInstalments}.");
         }
 
         InstalmentPlan plan;
@@ -45,13 +45,13 @@ public sealed class CreateInstalmentPlanCommandHandler(
                 request.AppointmentId,
                 request.MedicationOrderId,
                 request.LabOrderId,
-                settings.MinimumExpenseMinorUnits);
+                settings.InstalmentMinimumExpenseMinorUnits);
         }
         catch (InstalmentExpenseBelowThresholdException)
         {
             throw new DomainException(
                 InstalmentErrorCodes.ExpenseBelowThreshold,
-                $"Healthcare expense must be at least {settings.MinimumExpenseMinorUnits} minor units to qualify for an instalment plan.");
+                $"Healthcare expense must be at least {settings.InstalmentMinimumExpenseMinorUnits} minor units to qualify for an instalment plan.");
         }
         catch (InvalidInstalmentPlanException ex)
         {

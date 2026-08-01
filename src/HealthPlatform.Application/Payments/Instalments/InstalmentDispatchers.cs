@@ -1,8 +1,8 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Domain.Payments.Instalments;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace HealthPlatform.Application.Payments.Instalments;
 
@@ -10,6 +10,7 @@ public sealed class InstalmentDueReminderDispatcher(
     IInstalmentPaymentRepository paymentRepository,
     IPatientRepository patientRepository,
     IInstalmentDueReminderNotifier reminderNotifier,
+    IPlatformConfigurationProvider platformConfigurationProvider,
     TimeProvider timeProvider,
     ILogger<InstalmentDueReminderDispatcher> logger) : IInstalmentDueReminderDispatcher
 {
@@ -18,12 +19,16 @@ public sealed class InstalmentDueReminderDispatcher(
     public async Task<int> DispatchDueRemindersAsync(CancellationToken ct)
     {
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+        var settings = await platformConfigurationProvider.GetAsync(ct);
         var payments = await paymentRepository.ListDueRemindersAsync(nowUtc, BatchSize, ct);
         var dispatched = 0;
 
         foreach (var payment in payments)
         {
-            if (!InstalmentPolicies.IsDueForReminder(payment.DueDate, nowUtc))
+            if (!InstalmentPolicies.IsDueForReminder(
+                    payment.DueDate,
+                    nowUtc,
+                    settings.InstalmentReminderLeadHours))
             {
                 continue;
             }
@@ -67,7 +72,7 @@ public sealed class InstalmentMissedPaymentProcessor(
     IInstalmentPlanRepository planRepository,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
-    IOptions<InstalmentPlanOptions> options,
+    IPlatformConfigurationProvider platformConfigurationProvider,
     TimeProvider timeProvider,
     ILogger<InstalmentMissedPaymentProcessor> logger) : IInstalmentMissedPaymentProcessor
 {
@@ -76,13 +81,17 @@ public sealed class InstalmentMissedPaymentProcessor(
     public async Task<int> ProcessMissedPaymentsAsync(CancellationToken ct)
     {
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+        var settings = await platformConfigurationProvider.GetAsync(ct);
         var payments = await paymentRepository.ListMissedCandidatesAsync(nowUtc, BatchSize, ct);
         var processed = 0;
-        var lateFeeMinorUnits = options.Value.LateFeeMinorUnits;
+        var lateFeeMinorUnits = settings.InstalmentLateFeeMinorUnits;
 
         foreach (var payment in payments)
         {
-            if (!InstalmentPolicies.IsMissed(payment.DueDate, nowUtc))
+            if (!InstalmentPolicies.IsMissed(
+                    payment.DueDate,
+                    nowUtc,
+                    settings.InstalmentMissedPaymentGraceHours))
             {
                 continue;
             }

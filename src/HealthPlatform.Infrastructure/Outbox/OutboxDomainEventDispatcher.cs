@@ -1,6 +1,7 @@
 using System.Text.Json;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Domain.Appointments.Events;
+using HealthPlatform.Domain.Admin.Events;
 using HealthPlatform.Domain.Disputes.Events;
 using HealthPlatform.Domain.Ratings.Events;
 using HealthPlatform.Domain.Events;
@@ -152,6 +153,8 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<DoctorReviewSubmittedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Disputes.Events.DisputeClosedDomainEvent" =>
                 JsonSerializer.Deserialize<DisputeClosedDomainEvent>(payload, SerializerOptions),
+            "HealthPlatform.Domain.Admin.Events.PlatformConfigurationUpdatedDomainEvent" =>
+                JsonSerializer.Deserialize<PlatformConfigurationUpdatedDomainEvent>(payload, SerializerOptions),
             _ => null
         };
 }

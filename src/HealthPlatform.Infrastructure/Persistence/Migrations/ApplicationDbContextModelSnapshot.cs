@@ -23,6 +23,59 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("HealthPlatform.Domain.Admin.PlatformConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreditBalanceWarningThresholdPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CreditDefaultRepaymentDueDays")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("DefaultLateCancellationRetentionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int>("EarlyCancellationWindowHours")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("InstalmentLateFeeMinorUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("InstalmentMaxInstalments")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("InstalmentMinimumExpenseMinorUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("InstalmentMissedPaymentGraceHours")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InstalmentReminderLeadHours")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByAdminUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("_prohibitedContentTerms")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ProhibitedContentTerms");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("platform_configurations", (string)null);
+                });
+
             modelBuilder.Entity("HealthPlatform.Domain.Appointments.Appointment", b =>
                 {
                     b.Property<Guid>("Id")

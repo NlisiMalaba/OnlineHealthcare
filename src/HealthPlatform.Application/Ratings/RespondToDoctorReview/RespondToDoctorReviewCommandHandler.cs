@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Security;
@@ -10,6 +11,7 @@ public sealed class RespondToDoctorReviewCommandHandler(
     ICurrentUserAccessor currentUser,
     IDoctorRepository doctorRepository,
     IDoctorReviewRepository doctorReviewRepository,
+    IPlatformConfigurationProvider platformConfigurationProvider,
     TimeProvider timeProvider)
     : IRequestHandler<RespondToDoctorReviewCommand, DoctorReviewDto>
 {
@@ -28,11 +30,15 @@ public sealed class RespondToDoctorReviewCommandHandler(
                 "Only the reviewed doctor can respond to this review.");
         }
 
+        var platformConfiguration = await platformConfigurationProvider.GetAsync(ct);
         var respondedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
 
         try
         {
-            review.AddPublicResponse(request.ResponseText, respondedAtUtc);
+            review.AddPublicResponse(
+                request.ResponseText,
+                respondedAtUtc,
+                platformConfiguration.ProhibitedContentTerms);
         }
         catch (DoctorReviewPublicResponseNotAllowedException ex)
         {

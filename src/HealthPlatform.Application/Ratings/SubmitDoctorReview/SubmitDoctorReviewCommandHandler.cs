@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
@@ -17,6 +18,7 @@ public sealed class SubmitDoctorReviewCommandHandler(
     IDoctorReviewRepository doctorReviewRepository,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
+    IPlatformConfigurationProvider platformConfigurationProvider,
     TimeProvider timeProvider)
     : IRequestHandler<SubmitDoctorReviewCommand, DoctorReviewDto>
 {
@@ -38,6 +40,7 @@ public sealed class SubmitDoctorReviewCommandHandler(
                 "A rating has already been submitted for this appointment.");
         }
 
+        var platformConfiguration = await platformConfigurationProvider.GetAsync(ct);
         var submittedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
         var review = DoctorReview.Submit(
             appointment.Id,
@@ -45,7 +48,8 @@ public sealed class SubmitDoctorReviewCommandHandler(
             appointment.DoctorId,
             request.Rating,
             request.ReviewText,
-            submittedAtUtc);
+            submittedAtUtc,
+            platformConfiguration.ProhibitedContentTerms);
 
         await doctorReviewRepository.AddAsync(review, ct);
 

@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Outbox;
@@ -16,6 +17,7 @@ public sealed class PayOnCreditLineCommandHandler(
     IPaymentCompletionService paymentCompletionService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
+    IPlatformConfigurationProvider platformConfigurationProvider,
     TimeProvider timeProvider)
     : IRequestHandler<PayOnCreditLineCommand, CreditLinePaymentDto>
 {
@@ -34,12 +36,16 @@ public sealed class PayOnCreditLineCommandHandler(
                 "Credit line currency does not match the payment currency.");
         }
 
+        var platformConfiguration = await platformConfigurationProvider.GetAsync(ct);
         var chargedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
 
         CreditLineChargeResult chargeResult;
         try
         {
-            chargeResult = creditLine.Charge(request.AmountMinorUnits, chargedAtUtc);
+            chargeResult = creditLine.Charge(
+                request.AmountMinorUnits,
+                chargedAtUtc,
+                platformConfiguration.CreditBalanceWarningThresholdPercent);
         }
         catch (CreditLimitExceededException)
         {
@@ -48,7 +54,7 @@ public sealed class PayOnCreditLineCommandHandler(
                 "The charge amount exceeds the patient's available credit line balance.");
         }
 
-        var repaymentDueAtUtc = chargedAtUtc.AddDays(CreditLinePolicies.DefaultRepaymentDueDays);
+        var repaymentDueAtUtc = chargedAtUtc.AddDays(platformConfiguration.CreditDefaultRepaymentDueDays);
         var transaction = CreditLineTransaction.RecordCharge(
             creditLine.Id,
             patient.Id,

@@ -1,30 +1,32 @@
+using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Domain.Payments.Instalments;
 using MediatR;
-using Microsoft.Extensions.Options;
 
 namespace HealthPlatform.Application.Payments.Instalments.PreviewInstalmentPlan;
 
 public sealed class PreviewInstalmentPlanQueryHandler(
-    IOptions<InstalmentPlanOptions> options)
+    IPlatformConfigurationProvider platformConfigurationProvider)
     : IRequestHandler<PreviewInstalmentPlanQuery, InstalmentPlanPreviewDto>
 {
-    public Task<InstalmentPlanPreviewDto> Handle(PreviewInstalmentPlanQuery request, CancellationToken ct)
+    public async Task<InstalmentPlanPreviewDto> Handle(PreviewInstalmentPlanQuery request, CancellationToken ct)
     {
-        var settings = options.Value;
+        var settings = await platformConfigurationProvider.GetAsync(ct);
 
-        if (request.InstalmentCount > settings.MaxInstalments)
+        if (request.InstalmentCount > settings.InstalmentMaxInstalments)
         {
             throw new DomainException(
                 InstalmentErrorCodes.InvalidInstalmentPlan,
-                $"Instalment count cannot exceed {settings.MaxInstalments}.");
+                $"Instalment count cannot exceed {settings.InstalmentMaxInstalments}.");
         }
 
-        if (!InstalmentPolicies.MeetsMinimumExpense(request.TotalAmountMinorUnits, settings.MinimumExpenseMinorUnits))
+        if (!InstalmentPolicies.MeetsMinimumExpense(
+                request.TotalAmountMinorUnits,
+                settings.InstalmentMinimumExpenseMinorUnits))
         {
             throw new DomainException(
                 InstalmentErrorCodes.ExpenseBelowThreshold,
-                $"Healthcare expense must be at least {settings.MinimumExpenseMinorUnits} minor units to qualify for an instalment plan.");
+                $"Healthcare expense must be at least {settings.InstalmentMinimumExpenseMinorUnits} minor units to qualify for an instalment plan.");
         }
 
         var schedule = InstalmentPolicies.BuildSchedule(
@@ -33,12 +35,12 @@ public sealed class PreviewInstalmentPlanQueryHandler(
             request.Frequency,
             request.FirstDueDate);
 
-        return Task.FromResult(InstalmentMappings.ToPreviewDto(
+        return InstalmentMappings.ToPreviewDto(
             request.TotalAmountMinorUnits,
             request.Frequency,
             request.InstalmentCount,
             request.Currency,
             request.FirstDueDate,
-            schedule));
+            schedule);
     }
 }

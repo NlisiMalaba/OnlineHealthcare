@@ -31,7 +31,8 @@ public sealed class DoctorReview : Entity
         Guid doctorId,
         int rating,
         string? reviewText,
-        DateTime submittedAtUtc)
+        DateTime submittedAtUtc,
+        IReadOnlyList<string>? prohibitedTerms = null)
     {
         if (appointmentId == Guid.Empty)
         {
@@ -65,7 +66,8 @@ public sealed class DoctorReview : Entity
                 nameof(reviewText));
         }
 
-        var status = ProhibitedReviewContentPolicies.ContainsProhibitedContent(normalizedReviewText)
+        var terms = prohibitedTerms ?? ProhibitedReviewContentPolicies.Terms;
+        var status = ProhibitedReviewContentPolicies.ContainsProhibitedContent(normalizedReviewText, terms)
             ? DoctorReviewStatus.Flagged
             : DoctorReviewStatus.Published;
 
@@ -94,7 +96,10 @@ public sealed class DoctorReview : Entity
         return review;
     }
 
-    public void AddPublicResponse(string responseText, DateTime respondedAtUtc)
+    public void AddPublicResponse(
+        string responseText,
+        DateTime respondedAtUtc,
+        IReadOnlyList<string>? prohibitedTerms = null)
     {
         if (Status != DoctorReviewStatus.Published)
         {
@@ -123,7 +128,8 @@ public sealed class DoctorReview : Entity
                 nameof(responseText));
         }
 
-        if (ProhibitedReviewContentPolicies.ContainsProhibitedContent(normalizedResponseText))
+        var terms = prohibitedTerms ?? ProhibitedReviewContentPolicies.Terms;
+        if (ProhibitedReviewContentPolicies.ContainsProhibitedContent(normalizedResponseText, terms))
         {
             throw new DoctorReviewPublicResponseNotAllowedException(
                 "The response contains prohibited content and cannot be published.");

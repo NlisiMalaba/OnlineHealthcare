@@ -16,7 +16,10 @@ public static class ProhibitedReviewContentPolicies
         "bribe me"
     ];
 
-    public static bool ContainsProhibitedContent(string? reviewText)
+    public static bool ContainsProhibitedContent(string? reviewText) =>
+        ContainsProhibitedContent(reviewText, Terms);
+
+    public static bool ContainsProhibitedContent(string? reviewText, IEnumerable<string> terms)
     {
         if (string.IsNullOrWhiteSpace(reviewText))
         {
@@ -24,6 +27,8 @@ public static class ProhibitedReviewContentPolicies
         }
 
         var normalized = reviewText.Trim().ToLowerInvariant();
-        return Terms.Any(term => normalized.Contains(term, StringComparison.Ordinal));
+        return terms.Any(term =>
+            !string.IsNullOrWhiteSpace(term)
+            && normalized.Contains(term.Trim().ToLowerInvariant(), StringComparison.Ordinal));
     }
 }

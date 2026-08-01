@@ -454,7 +454,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 29.3, 29.4_
   - [x] 29.4 Implement dispute management: view reported disputes; add resolution notes; close dispute and notify all parties
     - _Requirements: 29.5, 29.6_
-  - [ ] 29.5 Implement platform configuration management: credit thresholds, instalment plan parameters, cancellation policies, content moderation rules
+  - [x] 29.5 Implement platform configuration management: credit thresholds, instalment plan parameters, cancellation policies, content moderation rules
     - _Requirements: 29.7_
   - [ ] 29.6 Implement exportable analytics reports (CSV): consultation volumes, revenue, user growth, geographic distribution
     - _Requirements: 29.8, 12.5_

@@ -48,7 +48,10 @@ public sealed class PatientCreditLine : Entity
         };
     }
 
-    public CreditLineChargeResult Charge(long amountMinorUnits, DateTime chargedAtUtc)
+    public CreditLineChargeResult Charge(
+        long amountMinorUnits,
+        DateTime chargedAtUtc,
+        int balanceWarningThresholdPercent = CreditLinePolicies.BalanceWarningThresholdPercent)
     {
         if (amountMinorUnits <= 0)
         {
@@ -69,7 +72,8 @@ public sealed class PatientCreditLine : Entity
 
         var balanceWarningRequired = CreditLinePolicies.ShouldEmitBalanceWarning(
             OutstandingBalanceMinorUnits,
-            CreditLimitMinorUnits);
+            CreditLimitMinorUnits,
+            balanceWarningThresholdPercent);
 
         RaiseDomainEvent(new CreditLineChargedDomainEvent(
             Id,
