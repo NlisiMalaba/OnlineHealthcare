@@ -445,7 +445,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 28.7 Write unit tests for duplicate rating rejection, moderation queue, and rating recalculation timing
     - _Requirements: 15.3, 15.5, 15.6_
 
-- [ ] 29. Admin Module
+- [x] 29. Admin Module
   - [x] 29.1 Implement admin dashboard data endpoints: platform-wide metrics (total patients, doctors, pharmacies, lab partners, DAU, transaction volumes)
     - _Requirements: 29.1_
   - [x] 29.2 Implement user management endpoints: view, approve, suspend, or permanently deactivate doctor/pharmacy/lab partner accounts
@@ -456,9 +456,9 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 29.5, 29.6_
   - [x] 29.5 Implement platform configuration management: credit thresholds, instalment plan parameters, cancellation policies, content moderation rules
     - _Requirements: 29.7_
-  - [ ] 29.6 Implement exportable analytics reports (CSV): consultation volumes, revenue, user growth, geographic distribution
+  - [x] 29.6 Implement exportable analytics reports (CSV): consultation volumes, revenue, user growth, geographic distribution
     - _Requirements: 29.8, 12.5_
-  - [ ]* 29.7 Write unit tests for account suspension, dispute closure notification, and config update propagation
+  - [x]* 29.7 Write unit tests for account suspension, dispute closure notification, and config update propagation
     - _Requirements: 29.2, 29.6, 29.7_
 
 - [ ] 30. Doctor Dashboard Module (Next.js + Analytics)

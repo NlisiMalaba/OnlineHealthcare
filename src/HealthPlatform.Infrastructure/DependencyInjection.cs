@@ -10,6 +10,7 @@ using HealthPlatform.Application.MentalHealth.MoodLogs;
 using HealthPlatform.Application.MentalHealth.CrisisProtocol;
 using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Application.Admin.Accounts;
+using HealthPlatform.Application.Admin.Analytics;
 using HealthPlatform.Application.Admin.Configuration;
 using HealthPlatform.Application.Admin.Dashboard;
 using HealthPlatform.Application.Admin.Disputes;
@@ -187,6 +188,7 @@ public static class DependencyInjection
         services.AddScoped<IInventoryItemRepository, InventoryItemRepository>();
         services.AddScoped<IPharmacyDashboardRepository, PharmacyDashboardRepository>();
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
+        services.AddScoped<IAdminAnalyticsReportRepository, AdminAnalyticsReportRepository>();
         services.AddScoped<IAdminAccountReadRepository, AdminAccountReadRepository>();
         services.AddScoped<IAdminLicenseVerificationQueueReadRepository, AdminLicenseVerificationQueueReadRepository>();
         services.AddScoped<IDisputeRepository, DisputeRepository>();
