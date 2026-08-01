@@ -452,7 +452,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 29.2_
   - [x] 29.3 Implement license verification queue: surface pending doctor registrations; record approval/rejection with reason; notify affected doctor
     - _Requirements: 29.3, 29.4_
-  - [ ] 29.4 Implement dispute management: view reported disputes; add resolution notes; close dispute and notify all parties
+  - [x] 29.4 Implement dispute management: view reported disputes; add resolution notes; close dispute and notify all parties
     - _Requirements: 29.5, 29.6_
   - [ ] 29.5 Implement platform configuration management: credit thresholds, instalment plan parameters, cancellation policies, content moderation rules
     - _Requirements: 29.7_

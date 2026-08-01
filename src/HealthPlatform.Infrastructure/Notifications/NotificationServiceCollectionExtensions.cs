@@ -1,4 +1,5 @@
 using HealthPlatform.Application.Appointments;
+using HealthPlatform.Application.Admin.Disputes;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Notifications;
@@ -80,6 +81,7 @@ public static class NotificationServiceCollectionExtensions
         services.AddScoped<ILowStockAlertNotifier, RoutingLowStockAlertNotifier>();
         services.AddScoped<IAccountLockoutNotifier, RoutingAccountLockoutNotifier>();
         services.AddScoped<IDoctorLicenseVerificationNotifier, RoutingDoctorLicenseVerificationNotifier>();
+        services.AddScoped<IDisputeClosedNotifier, RoutingDisputeClosedNotifier>();
         services.AddScoped<IPaymentFailedNotifier, RoutingPaymentFailedNotifier>();
         services.AddScoped<ICreditBalanceWarningNotifier, RoutingCreditBalanceWarningNotifier>();
         services.AddScoped<ICreditRepaymentReminderNotifier, RoutingCreditRepaymentReminderNotifier>();

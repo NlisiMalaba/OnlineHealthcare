@@ -1,4 +1,5 @@
 using HealthPlatform.Application.Appointments.Notifications;
+using HealthPlatform.Application.Admin.Disputes.Notifications;
 using HealthPlatform.Application.Identity.Notifications;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Prescriptions.Notifications;
@@ -17,6 +18,7 @@ using HealthPlatform.Application.Maternal.AntenatalRecords.Notifications;
 using HealthPlatform.Application.Maternal.BirthPlans.Notifications;
 using HealthPlatform.Application.Maternal.GrowthEntries.Notifications;
 using HealthPlatform.Domain.Appointments.Events;
+using HealthPlatform.Domain.Disputes.Events;
 using HealthPlatform.Domain.Events;
 using HealthPlatform.Domain.Identity.Events;
 using HealthPlatform.Domain.Insurance.Events;
@@ -348,6 +350,18 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.Rating,
                     e.Status,
                     e.SubmittedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
+            DisputeClosedDomainEvent e => mediator.Publish(
+                new DisputeClosedNotification(
+                    e.DisputeId,
+                    e.ReporterUserId,
+                    e.ReporterPartyType.ToString().ToLowerInvariant(),
+                    e.RespondentUserId,
+                    e.RespondentPartyType.ToString().ToLowerInvariant(),
+                    e.ClosedByAdminUserId,
+                    e.ResolutionNotes,
+                    e.ClosedAtUtc,
                     e.OccurredAtUtc),
                 ct),
             _ => Task.CompletedTask

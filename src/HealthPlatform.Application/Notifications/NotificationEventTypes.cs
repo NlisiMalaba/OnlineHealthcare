@@ -40,4 +40,5 @@ public static class NotificationEventTypes
     public const string CarePlanTaskDueReminder = "wellness.care_plan_task_due_reminder";
     public const string CarePlanReviewReminder = "wellness.care_plan_review_reminder";
     public const string AppointmentRatingPrompt = "ratings.appointment_rating_prompt";
+    public const string DisputeClosed = "admin.dispute_closed";
 }

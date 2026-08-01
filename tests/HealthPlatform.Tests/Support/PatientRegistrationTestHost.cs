@@ -10,6 +10,7 @@ using HealthPlatform.Application.Labs;
 using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Application.Admin.Accounts;
 using HealthPlatform.Application.Admin.Dashboard;
+using HealthPlatform.Application.Admin.Disputes;
 using HealthPlatform.Application.Admin.LicenseVerifications;
 using HealthPlatform.Application.PharmacyOrders.Dashboard;
 using HealthPlatform.Application.PharmacyOrders.Inventory;
@@ -423,6 +424,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IDoctorRegistrationWorkflow, DoctorRegistrationWorkflow>();
         services.AddScoped<ILicenseVerificationWorkflow, LicenseVerificationWorkflow>();
         services.AddSingleton<IDoctorLicenseVerificationNotifier, LoggingDoctorLicenseVerificationNotifier>();
+        services.AddSingleton<IDisputeClosedNotifier, LoggingDisputeClosedNotifier>();
         services.AddScoped<IMedicationOrderRepository, MedicationOrderRepository>();
         services.AddScoped<ILabOrderRepository, LabOrderRepository>();
         services.AddScoped<ILabResultRepository, LabResultRepository>();
@@ -432,6 +434,8 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
         services.AddScoped<IAdminAccountReadRepository, AdminAccountReadRepository>();
         services.AddScoped<IAdminLicenseVerificationQueueReadRepository, AdminLicenseVerificationQueueReadRepository>();
+        services.AddScoped<IDisputeRepository, DisputeRepository>();
+        services.AddScoped<IAdminDisputeReadRepository, AdminDisputeReadRepository>();
         services.AddScoped<ILabPartnerRepository, LabPartnerRepository>();
         services.AddScoped<IUserLoginAccessService, UserLoginAccessService>();
         services.AddScoped<IQueueEntryRepository, QueueEntryRepository>();

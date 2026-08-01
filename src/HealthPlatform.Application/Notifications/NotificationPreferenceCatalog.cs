@@ -31,7 +31,8 @@ public static class NotificationPreferenceCatalog
               NotificationEventTypes.AntenatalCheckupReminder,
               NotificationEventTypes.FetalMonitoringReminder,
               NotificationEventTypes.VaccinationDueReminder,
-              NotificationEventTypes.ChildGrowthOutOfRangeAlert
+              NotificationEventTypes.ChildGrowthOutOfRangeAlert,
+              NotificationEventTypes.DisputeClosed
           ],
           [ApplicationRoles.Doctor] =
           [
@@ -45,13 +46,15 @@ public static class NotificationPreferenceCatalog
               NotificationEventTypes.AccountLocked,
               NotificationEventTypes.AntenatalRecordCreated,
               NotificationEventTypes.AntenatalCheckupReminder,
-              NotificationEventTypes.BirthPlanUpdated
+              NotificationEventTypes.BirthPlanUpdated,
+              NotificationEventTypes.DisputeClosed
           ],
           [ApplicationRoles.Pharmacy] =
           [
               NotificationEventTypes.OrderReceived,
               NotificationEventTypes.LowStockAlert,
-              NotificationEventTypes.AccountLocked
+              NotificationEventTypes.AccountLocked,
+              NotificationEventTypes.DisputeClosed
           ]
       };
 
