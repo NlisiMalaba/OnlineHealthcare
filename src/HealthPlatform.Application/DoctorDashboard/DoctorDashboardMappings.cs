@@ -55,6 +55,21 @@ internal static class DoctorDashboardMappings
             AggregateEarningsByPeriod(analytics.Payments),
             AggregateEarningsByConsultationType(analytics.Payments));
 
+    public static DoctorPatientAnalyticsDto ToPatientAnalyticsDto(
+        this DoctorPatientAnalyticsReadModel analytics,
+        DateOnly from,
+        DateOnly to) =>
+        new(
+            from,
+            to,
+            analytics.TotalActivePatients,
+            analytics.NewPatientsByPeriod
+                .Select(row => new DoctorNewPatientsByPeriodDto(row.PeriodDate, row.NewPatientCount))
+                .ToList(),
+            analytics.ConsultationFrequency
+                .Select(row => new DoctorConsultationFrequencyDto(row.PeriodDate, row.ConsultationCount))
+                .ToList());
+
     private static IReadOnlyList<DoctorPatientListItemDto> BuildPatientList(DoctorDashboardReadModel dashboard)
     {
         var prescriptionsByPatient = dashboard.ActivePrescriptions

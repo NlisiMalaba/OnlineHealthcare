@@ -1,5 +1,6 @@
 using HealthPlatform.Application.DoctorDashboard;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorDashboard;
+using HealthPlatform.Application.DoctorDashboard.GetDoctorPatientAnalytics;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorRevenueAnalytics;
 using HealthPlatform.Application.Security;
 using MediatR;
@@ -25,4 +26,12 @@ public sealed class DoctorDashboardController(ISender sender) : ControllerBase
         [FromQuery] DateOnly? to,
         CancellationToken ct) =>
         Ok(await sender.Send(new GetDoctorRevenueAnalyticsQuery(from, to), ct));
+
+    [HttpGet("patients")]
+    [ProducesResponseType(typeof(DoctorPatientAnalyticsDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<DoctorPatientAnalyticsDto>> GetPatientAnalyticsAsync(
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        CancellationToken ct) =>
+        Ok(await sender.Send(new GetDoctorPatientAnalyticsQuery(from, to), ct));
 }

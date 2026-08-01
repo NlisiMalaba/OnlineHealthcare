@@ -256,4 +256,75 @@ public sealed class DoctorDashboardControllerTests : IAsyncLifetime
         Assert.Equal("general", analytics.EarningsByConsultationType[0].ConsultationType);
         Assert.Equal(7500, analytics.EarningsByConsultationType[0].TotalAmountMinorUnits);
     }
+
+    [Fact]
+    public async Task GetPatientAnalyticsAsync_returns_active_patients_new_patients_and_consultation_frequency()
+    {
+        var doctorRegistration = await _host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
+        await _host.Sender.Send(
+            new VerifyDoctorLicenseCommand(doctorRegistration.DoctorId),
+            CancellationToken.None);
+
+        var doctor = await _host.DbContext.Doctors
+            .Include(d => d.AvailabilitySlots)
+            .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
+
+        await _host.Sender.Send(
+            new RegisterPatientCommand(
+                PatientAuthProvider.Email,
+                "Analytics Patient",
+                null,
+                $"analytics-patient-{Guid.CreateVersion7():N}@example.com",
+                PatientRegistrationTestHost.ValidPassword,
+                null),
+            CancellationToken.None);
+
+        var patient = await _host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
+        _host.CurrentUser.UserId = patient.UserId;
+
+        var scheduledAtUtc = DateTime.UtcNow.AddDays(1);
+        var booking = await _host.Sender.Send(
+            new BookAppointmentCommand(
+                doctor.Id,
+                doctor.AvailabilitySlots.Single().Id,
+                scheduledAtUtc),
+            CancellationToken.None);
+
+        await new ConfirmAppointmentOnPaymentCompletedNotificationHandler(
+            _host.GetRequiredService<Application.Appointments.IAppointmentRepository>(),
+            _host.GetRequiredService<IOutboxRepository>(),
+            _host.GetRequiredService<IDomainEventPublisher>())
+            .Handle(
+                new PaymentCompletedNotification(booking.AppointmentId, Guid.CreateVersion7(), DateTime.UtcNow),
+                CancellationToken.None);
+
+        var appointment = await _host.DbContext.Appointments.SingleAsync(a => a.Id == booking.AppointmentId);
+        var completedAtUtc = DateTime.UtcNow;
+        Assert.True(appointment.TryMarkComplete(completedAtUtc));
+        await _host.DbContext.SaveChangesAsync();
+
+        var from = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
+        var to = DateOnly.FromDateTime(scheduledAtUtc.AddDays(1));
+
+        _host.CurrentUser.UserId = doctor.UserId;
+        var controller = new DoctorDashboardController(_host.Sender);
+        var result = await controller.GetPatientAnalyticsAsync(from, to, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var analytics = Assert.IsType<DoctorPatientAnalyticsDto>(ok.Value);
+
+        Assert.Equal(from, analytics.From);
+        Assert.Equal(to, analytics.To);
+        Assert.Equal(1, analytics.TotalActivePatients);
+
+        Assert.Single(analytics.NewPatientsByPeriod);
+        Assert.Equal(DateOnly.FromDateTime(scheduledAtUtc), analytics.NewPatientsByPeriod[0].PeriodDate);
+        Assert.Equal(1, analytics.NewPatientsByPeriod[0].NewPatientCount);
+
+        Assert.Single(analytics.ConsultationFrequency);
+        Assert.Equal(DateOnly.FromDateTime(completedAtUtc), analytics.ConsultationFrequency[0].PeriodDate);
+        Assert.Equal(1, analytics.ConsultationFrequency[0].ConsultationCount);
+    }
 }

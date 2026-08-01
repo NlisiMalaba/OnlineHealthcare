@@ -67,3 +67,18 @@ public sealed record DoctorRevenueAnalyticsDto(
     IReadOnlyList<DoctorCurrencyEarningsDto> TotalEarnings,
     IReadOnlyList<DoctorPeriodEarningsDto> EarningsByPeriod,
     IReadOnlyList<DoctorConsultationTypeEarningsDto> EarningsByConsultationType);
+
+public sealed record DoctorNewPatientsByPeriodDto(
+    DateOnly PeriodDate,
+    int NewPatientCount);
+
+public sealed record DoctorConsultationFrequencyDto(
+    DateOnly PeriodDate,
+    int ConsultationCount);
+
+public sealed record DoctorPatientAnalyticsDto(
+    DateOnly From,
+    DateOnly To,
+    int TotalActivePatients,
+    IReadOnlyList<DoctorNewPatientsByPeriodDto> NewPatientsByPeriod,
+    IReadOnlyList<DoctorConsultationFrequencyDto> ConsultationFrequency);

@@ -53,3 +53,17 @@ public sealed record DoctorRevenuePaymentReadModel(
 
 public sealed record DoctorRevenueAnalyticsReadModel(
     IReadOnlyList<DoctorRevenuePaymentReadModel> Payments);
+
+public sealed record DoctorNewPatientsByPeriodReadModel(
+    DateOnly PeriodDate,
+    int NewPatientCount);
+
+public sealed record DoctorConsultationFrequencyReadModel(
+    DateOnly PeriodDate,
+    int ConsultationCount);
+
+public sealed record DoctorPatientAnalyticsReadModel(
+    int TotalActivePatients,
+    IReadOnlyList<DoctorNewPatientsByPeriodReadModel> NewPatientsByPeriod,
+    IReadOnlyList<DoctorConsultationFrequencyReadModel> ConsultationFrequency);
+

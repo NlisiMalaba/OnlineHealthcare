@@ -467,7 +467,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 12.1, 12.4, 12.6_
   - [x] 30.2 Implement revenue analytics endpoints: total earnings, earnings by period, earnings by consultation type
     - _Requirements: 12.2_
-  - [ ] 30.3 Implement patient analytics endpoints: total active patients, new patients per period, consultation frequency
+  - [x] 30.3 Implement patient analytics endpoints: total active patients, new patients per period, consultation frequency
     - _Requirements: 12.3_
   - [ ] 30.4 Implement CSV export for doctor analytics data
     - _Requirements: 12.5_

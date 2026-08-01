@@ -19,7 +19,10 @@ public sealed class GetDoctorRevenueAnalyticsQueryHandler(
             doctorRepository,
             ct);
 
-        var (from, to) = ResolveRange(request, timeProvider.GetUtcNow().UtcDateTime);
+        var (from, to) = DoctorDashboardPolicies.ResolveAnalyticsRange(
+            request.From,
+            request.To,
+            timeProvider.GetUtcNow().UtcDateTime);
         var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var toUtcExclusive = to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
@@ -30,16 +33,5 @@ public sealed class GetDoctorRevenueAnalyticsQueryHandler(
             ct);
 
         return analytics.ToRevenueAnalyticsDto(from, to);
-    }
-
-    private static (DateOnly From, DateOnly To) ResolveRange(
-        GetDoctorRevenueAnalyticsQuery request,
-        DateTime utcNow)
-    {
-        var today = DateOnly.FromDateTime(utcNow);
-        var to = request.To ?? today;
-        var from = request.From
-            ?? to.AddDays(-(DoctorDashboardPolicies.DefaultRevenueRangeDays - 1));
-        return (from, to);
     }
 }

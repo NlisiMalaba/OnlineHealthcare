@@ -14,7 +14,22 @@ public static class DoctorDashboardPolicies
 
     public const int PatientListLimit = 100;
 
-    public const int DefaultRevenueRangeDays = 30;
+    public const int DefaultAnalyticsRangeDays = 30;
 
-    public const int MaxRevenueRangeDays = 366;
+    public const int MaxAnalyticsRangeDays = 366;
+
+    public const int DefaultRevenueRangeDays = DefaultAnalyticsRangeDays;
+
+    public const int MaxRevenueRangeDays = MaxAnalyticsRangeDays;
+
+    public static (DateOnly From, DateOnly To) ResolveAnalyticsRange(
+        DateOnly? from,
+        DateOnly? to,
+        DateTime utcNow)
+    {
+        var today = DateOnly.FromDateTime(utcNow);
+        var resolvedTo = to ?? today;
+        var resolvedFrom = from ?? resolvedTo.AddDays(-(DefaultAnalyticsRangeDays - 1));
+        return (resolvedFrom, resolvedTo);
+    }
 }
