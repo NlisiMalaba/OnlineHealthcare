@@ -44,6 +44,17 @@ internal static class DoctorDashboardMappings
             generatedAtUtc,
             generatedAtUtc.Add(DoctorDashboardPolicies.CacheTtl));
 
+    public static DoctorRevenueAnalyticsDto ToRevenueAnalyticsDto(
+        this DoctorRevenueAnalyticsReadModel analytics,
+        DateOnly from,
+        DateOnly to) =>
+        new(
+            from,
+            to,
+            AggregateTotalEarnings(analytics.Payments),
+            AggregateEarningsByPeriod(analytics.Payments),
+            AggregateEarningsByConsultationType(analytics.Payments));
+
     private static IReadOnlyList<DoctorPatientListItemDto> BuildPatientList(DoctorDashboardReadModel dashboard)
     {
         var prescriptionsByPatient = dashboard.ActivePrescriptions
@@ -62,4 +73,49 @@ internal static class DoctorDashboardMappings
                 prescriptionsByPatient.GetValueOrDefault(patient.PatientId, [])))
             .ToList();
     }
+
+    private static IReadOnlyList<DoctorCurrencyEarningsDto> AggregateTotalEarnings(
+        IReadOnlyList<DoctorRevenuePaymentReadModel> payments) =>
+        payments
+            .GroupBy(payment => payment.Currency)
+            .OrderBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => new DoctorCurrencyEarningsDto(
+                group.Key,
+                group.Sum(payment => payment.AmountMinorUnits),
+                group.Count()))
+            .ToList();
+
+    private static IReadOnlyList<DoctorPeriodEarningsDto> AggregateEarningsByPeriod(
+        IReadOnlyList<DoctorRevenuePaymentReadModel> payments) =>
+        payments
+            .GroupBy(payment => new
+            {
+                PeriodDate = DateOnly.FromDateTime(payment.CompletedAtUtc),
+                payment.Currency
+            })
+            .OrderBy(group => group.Key.PeriodDate)
+            .ThenBy(group => group.Key.Currency, StringComparer.Ordinal)
+            .Select(group => new DoctorPeriodEarningsDto(
+                group.Key.PeriodDate,
+                group.Key.Currency,
+                group.Sum(payment => payment.AmountMinorUnits),
+                group.Count()))
+            .ToList();
+
+    private static IReadOnlyList<DoctorConsultationTypeEarningsDto> AggregateEarningsByConsultationType(
+        IReadOnlyList<DoctorRevenuePaymentReadModel> payments) =>
+        payments
+            .GroupBy(payment => new
+            {
+                ConsultationType = payment.ConsultationType.ToString().ToLowerInvariant(),
+                payment.Currency
+            })
+            .OrderBy(group => group.Key.ConsultationType, StringComparer.Ordinal)
+            .ThenBy(group => group.Key.Currency, StringComparer.Ordinal)
+            .Select(group => new DoctorConsultationTypeEarningsDto(
+                group.Key.ConsultationType,
+                group.Key.Currency,
+                group.Sum(payment => payment.AmountMinorUnits),
+                group.Count()))
+            .ToList();
 }

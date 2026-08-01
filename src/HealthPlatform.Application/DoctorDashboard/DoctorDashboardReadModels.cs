@@ -44,3 +44,12 @@ public sealed record DoctorDashboardReadModel(
     IReadOnlyList<DoctorPendingPrescriptionReadModel> PendingPrescriptions,
     IReadOnlyList<DoctorPatientListItemReadModel> Patients,
     IReadOnlyList<DoctorActivePrescriptionReadModel> ActivePrescriptions);
+
+public sealed record DoctorRevenuePaymentReadModel(
+    DateTime CompletedAtUtc,
+    string Currency,
+    long AmountMinorUnits,
+    ConsultationType ConsultationType);
+
+public sealed record DoctorRevenueAnalyticsReadModel(
+    IReadOnlyList<DoctorRevenuePaymentReadModel> Payments);

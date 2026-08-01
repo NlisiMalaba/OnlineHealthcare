@@ -13,4 +13,8 @@ public static class DoctorDashboardPolicies
     public const int PendingPrescriptionsLimit = 50;
 
     public const int PatientListLimit = 100;
+
+    public const int DefaultRevenueRangeDays = 30;
+
+    public const int MaxRevenueRangeDays = 366;
 }

@@ -1,5 +1,6 @@
 using HealthPlatform.Application.DoctorDashboard;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorDashboard;
+using HealthPlatform.Application.DoctorDashboard.GetDoctorRevenueAnalytics;
 using HealthPlatform.Application.Security;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -16,4 +17,12 @@ public sealed class DoctorDashboardController(ISender sender) : ControllerBase
     [ProducesResponseType(typeof(DoctorDashboardDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<DoctorDashboardDto>> GetDashboardAsync(CancellationToken ct) =>
         Ok(await sender.Send(new GetDoctorDashboardQuery(), ct));
+
+    [HttpGet("revenue")]
+    [ProducesResponseType(typeof(DoctorRevenueAnalyticsDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<DoctorRevenueAnalyticsDto>> GetRevenueAnalyticsAsync(
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        CancellationToken ct) =>
+        Ok(await sender.Send(new GetDoctorRevenueAnalyticsQuery(from, to), ct));
 }

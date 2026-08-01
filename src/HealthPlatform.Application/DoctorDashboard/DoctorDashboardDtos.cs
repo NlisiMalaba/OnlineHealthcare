@@ -43,3 +43,27 @@ public sealed record DoctorDashboardDto(
     IReadOnlyList<DoctorPatientListItemDto> Patients,
     DateTime GeneratedAtUtc,
     DateTime FreshUntilUtc);
+
+public sealed record DoctorCurrencyEarningsDto(
+    string Currency,
+    long TotalAmountMinorUnits,
+    int CompletedPaymentCount);
+
+public sealed record DoctorPeriodEarningsDto(
+    DateOnly PeriodDate,
+    string Currency,
+    long TotalAmountMinorUnits,
+    int CompletedPaymentCount);
+
+public sealed record DoctorConsultationTypeEarningsDto(
+    string ConsultationType,
+    string Currency,
+    long TotalAmountMinorUnits,
+    int CompletedPaymentCount);
+
+public sealed record DoctorRevenueAnalyticsDto(
+    DateOnly From,
+    DateOnly To,
+    IReadOnlyList<DoctorCurrencyEarningsDto> TotalEarnings,
+    IReadOnlyList<DoctorPeriodEarningsDto> EarningsByPeriod,
+    IReadOnlyList<DoctorConsultationTypeEarningsDto> EarningsByConsultationType);

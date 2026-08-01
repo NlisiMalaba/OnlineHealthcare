@@ -8,6 +8,7 @@ using HealthPlatform.Application.Identity.VerifyDoctorLicense;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Prescriptions.CreatePrescription;
 using HealthPlatform.Domain.Identity;
+using HealthPlatform.Domain.Payments;
 using HealthPlatform.Tests.Support;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -171,5 +172,88 @@ public sealed class DoctorDashboardControllerTests : IAsyncLifetime
 
         Assert.Single(dashboard.Patients);
         Assert.NotNull(dashboard.Patients[0].LastConsultationAtUtc);
+    }
+
+    [Fact]
+    public async Task GetRevenueAnalyticsAsync_returns_total_period_and_consultation_type_earnings()
+    {
+        var doctorRegistration = await _host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
+        await _host.Sender.Send(
+            new VerifyDoctorLicenseCommand(doctorRegistration.DoctorId),
+            CancellationToken.None);
+
+        var doctor = await _host.DbContext.Doctors
+            .Include(d => d.AvailabilitySlots)
+            .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
+
+        await _host.Sender.Send(
+            new RegisterPatientCommand(
+                PatientAuthProvider.Email,
+                "Revenue Patient",
+                null,
+                $"revenue-patient-{Guid.CreateVersion7():N}@example.com",
+                PatientRegistrationTestHost.ValidPassword,
+                null),
+            CancellationToken.None);
+
+        var patient = await _host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
+        _host.CurrentUser.UserId = patient.UserId;
+
+        var booking = await _host.Sender.Send(
+            new BookAppointmentCommand(
+                doctor.Id,
+                doctor.AvailabilitySlots.Single().Id,
+                DateTime.UtcNow.AddDays(1)),
+            CancellationToken.None);
+
+        await new ConfirmAppointmentOnPaymentCompletedNotificationHandler(
+            _host.GetRequiredService<Application.Appointments.IAppointmentRepository>(),
+            _host.GetRequiredService<IOutboxRepository>(),
+            _host.GetRequiredService<IDomainEventPublisher>())
+            .Handle(
+                new PaymentCompletedNotification(booking.AppointmentId, Guid.CreateVersion7(), DateTime.UtcNow),
+                CancellationToken.None);
+
+        var completedAtUtc = new DateTime(2026, 7, 15, 10, 0, 0, DateTimeKind.Utc);
+        var payment = Payment.RecordCompletion(
+            patient.Id,
+            7500,
+            "USD",
+            PaymentMethod.Card,
+            PaymentGatewayType.Stripe,
+            $"ref-{Guid.CreateVersion7():N}",
+            booking.AppointmentId,
+            null,
+            null,
+            completedAtUtc);
+        _host.DbContext.Payments.Add(payment);
+        await _host.DbContext.SaveChangesAsync();
+
+        _host.CurrentUser.UserId = doctor.UserId;
+        var controller = new DoctorDashboardController(_host.Sender);
+        var result = await controller.GetRevenueAnalyticsAsync(
+            new DateOnly(2026, 7, 1),
+            new DateOnly(2026, 7, 31),
+            CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var analytics = Assert.IsType<DoctorRevenueAnalyticsDto>(ok.Value);
+
+        Assert.Equal(new DateOnly(2026, 7, 1), analytics.From);
+        Assert.Equal(new DateOnly(2026, 7, 31), analytics.To);
+        Assert.Single(analytics.TotalEarnings);
+        Assert.Equal("USD", analytics.TotalEarnings[0].Currency);
+        Assert.Equal(7500, analytics.TotalEarnings[0].TotalAmountMinorUnits);
+        Assert.Equal(1, analytics.TotalEarnings[0].CompletedPaymentCount);
+
+        Assert.Single(analytics.EarningsByPeriod);
+        Assert.Equal(new DateOnly(2026, 7, 15), analytics.EarningsByPeriod[0].PeriodDate);
+        Assert.Equal(7500, analytics.EarningsByPeriod[0].TotalAmountMinorUnits);
+
+        Assert.Single(analytics.EarningsByConsultationType);
+        Assert.Equal("general", analytics.EarningsByConsultationType[0].ConsultationType);
+        Assert.Equal(7500, analytics.EarningsByConsultationType[0].TotalAmountMinorUnits);
     }
 }

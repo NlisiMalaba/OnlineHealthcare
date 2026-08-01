@@ -465,7 +465,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x] 30.1 Implement doctor dashboard data endpoints: upcoming appointments, recent consultations, pending prescriptions, patient list (name, last consultation, active prescriptions)
     - Update dashboard data within 5 minutes of new consultation, payment, or appointment event via domain event handlers
     - _Requirements: 12.1, 12.4, 12.6_
-  - [ ] 30.2 Implement revenue analytics endpoints: total earnings, earnings by period, earnings by consultation type
+  - [x] 30.2 Implement revenue analytics endpoints: total earnings, earnings by period, earnings by consultation type
     - _Requirements: 12.2_
   - [ ] 30.3 Implement patient analytics endpoints: total active patients, new patients per period, consultation frequency
     - _Requirements: 12.3_

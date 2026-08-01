@@ -190,6 +190,7 @@ public static class DependencyInjection
         services.AddScoped<IInventoryItemRepository, InventoryItemRepository>();
         services.AddScoped<IPharmacyDashboardRepository, PharmacyDashboardRepository>();
         services.AddScoped<IDoctorDashboardRepository, DoctorDashboardRepository>();
+        services.AddScoped<IDoctorRevenueAnalyticsRepository, DoctorRevenueAnalyticsRepository>();
         services.AddSingleton<IDoctorDashboardCache, RedisDoctorDashboardCache>();
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
         services.AddScoped<IAdminAnalyticsReportRepository, AdminAnalyticsReportRepository>();
