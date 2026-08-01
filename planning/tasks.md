@@ -461,7 +461,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 29.7 Write unit tests for account suspension, dispute closure notification, and config update propagation
     - _Requirements: 29.2, 29.6, 29.7_
 
-- [ ] 30. Doctor Dashboard Module (Next.js + Analytics)
+- [x] 30. Doctor Dashboard Module (Next.js + Analytics)
   - [x] 30.1 Implement doctor dashboard data endpoints: upcoming appointments, recent consultations, pending prescriptions, patient list (name, last consultation, active prescriptions)
     - Update dashboard data within 5 minutes of new consultation, payment, or appointment event via domain event handlers
     - _Requirements: 12.1, 12.4, 12.6_
@@ -469,9 +469,9 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 12.2_
   - [x] 30.3 Implement patient analytics endpoints: total active patients, new patients per period, consultation frequency
     - _Requirements: 12.3_
-  - [ ] 30.4 Implement CSV export for doctor analytics data
+  - [x] 30.4 Implement CSV export for doctor analytics data
     - _Requirements: 12.5_
-  - [ ]* 30.5 Write unit tests for dashboard staleness (>5 min), revenue aggregation, and CSV export format
+  - [x]* 30.5 Write unit tests for dashboard staleness (>5 min), revenue aggregation, and CSV export format
     - _Requirements: 12.5, 12.6_
 
 - [ ] 31. AI/ML Services (Python FastAPI — HealthPlatform.AI)

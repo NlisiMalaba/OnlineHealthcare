@@ -1,3 +1,4 @@
+using System.Text;
 using HealthPlatform.API.Controllers;
 using HealthPlatform.Application.Appointments.BookAppointment;
 using HealthPlatform.Application.Appointments.EventHandlers;
@@ -326,5 +327,97 @@ public sealed class DoctorDashboardControllerTests : IAsyncLifetime
         Assert.Single(analytics.ConsultationFrequency);
         Assert.Equal(DateOnly.FromDateTime(completedAtUtc), analytics.ConsultationFrequency[0].PeriodDate);
         Assert.Equal(1, analytics.ConsultationFrequency[0].ConsultationCount);
+    }
+
+    [Fact]
+    public async Task ExportAnalyticsAsync_returns_revenue_csv_for_doctor_payments()
+    {
+        var doctorRegistration = await _host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
+        await _host.Sender.Send(
+            new VerifyDoctorLicenseCommand(doctorRegistration.DoctorId),
+            CancellationToken.None);
+
+        var doctor = await _host.DbContext.Doctors
+            .Include(d => d.AvailabilitySlots)
+            .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
+
+        await _host.Sender.Send(
+            new RegisterPatientCommand(
+                PatientAuthProvider.Email,
+                "Export Patient",
+                null,
+                $"export-patient-{Guid.CreateVersion7():N}@example.com",
+                PatientRegistrationTestHost.ValidPassword,
+                null),
+            CancellationToken.None);
+
+        var patient = await _host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
+        _host.CurrentUser.UserId = patient.UserId;
+
+        var booking = await _host.Sender.Send(
+            new BookAppointmentCommand(
+                doctor.Id,
+                doctor.AvailabilitySlots.Single().Id,
+                DateTime.UtcNow.AddDays(1)),
+            CancellationToken.None);
+
+        await new ConfirmAppointmentOnPaymentCompletedNotificationHandler(
+            _host.GetRequiredService<Application.Appointments.IAppointmentRepository>(),
+            _host.GetRequiredService<IOutboxRepository>(),
+            _host.GetRequiredService<IDomainEventPublisher>())
+            .Handle(
+                new PaymentCompletedNotification(booking.AppointmentId, Guid.CreateVersion7(), DateTime.UtcNow),
+                CancellationToken.None);
+
+        var payment = Payment.RecordCompletion(
+            patient.Id,
+            4200,
+            "USD",
+            PaymentMethod.Card,
+            PaymentGatewayType.Stripe,
+            $"ref-{Guid.CreateVersion7():N}",
+            booking.AppointmentId,
+            null,
+            null,
+            new DateTime(2026, 7, 20, 9, 0, 0, DateTimeKind.Utc));
+        _host.DbContext.Payments.Add(payment);
+        await _host.DbContext.SaveChangesAsync();
+
+        _host.CurrentUser.UserId = doctor.UserId;
+        var controller = new DoctorDashboardController(_host.Sender);
+        var result = await controller.ExportAnalyticsAsync(
+            "revenue",
+            new DateOnly(2026, 7, 1),
+            new DateOnly(2026, 7, 31),
+            CancellationToken.None);
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal("text/csv", file.ContentType);
+        Assert.Equal("doctor-revenue-2026-07-01_2026-07-31.csv", file.FileDownloadName);
+
+        var csv = Encoding.UTF8.GetString(file.FileContents).TrimStart('\uFEFF');
+        Assert.Contains("period_date,currency,completed_payment_count,total_amount_minor_units", csv);
+        Assert.Contains("2026-07-20,USD,1,4200", csv);
+    }
+
+    [Fact]
+    public async Task ExportAnalyticsAsync_rejects_unknown_report_type()
+    {
+        var doctorRegistration = await _host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
+        var doctor = await _host.DbContext.Doctors.SingleAsync(d => d.Id == doctorRegistration.DoctorId);
+        _host.CurrentUser.UserId = doctor.UserId;
+
+        var controller = new DoctorDashboardController(_host.Sender);
+        var result = await controller.ExportAnalyticsAsync(
+            "not-a-report",
+            new DateOnly(2026, 7, 1),
+            new DateOnly(2026, 7, 31),
+            CancellationToken.None);
+
+        Assert.IsType<ObjectResult>(result);
     }
 }

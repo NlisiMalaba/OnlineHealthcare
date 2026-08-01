@@ -1,4 +1,5 @@
 using HealthPlatform.Application.DoctorDashboard;
+using HealthPlatform.Application.DoctorDashboard.ExportDoctorAnalyticsReport;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorDashboard;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorPatientAnalytics;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorRevenueAnalytics;
@@ -34,4 +35,51 @@ public sealed class DoctorDashboardController(ISender sender) : ControllerBase
         [FromQuery] DateOnly? to,
         CancellationToken ct) =>
         Ok(await sender.Send(new GetDoctorPatientAnalyticsQuery(from, to), ct));
+
+    [HttpGet("analytics/export")]
+    [Produces("text/csv")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExportAnalyticsAsync(
+        [FromQuery] string reportType,
+        [FromQuery] DateOnly from,
+        [FromQuery] DateOnly to,
+        CancellationToken ct)
+    {
+        if (!TryParseReportType(reportType, out var parsedType))
+        {
+            return ValidationProblem(
+                detail: "reportType must be revenue, revenueByConsultationType, newPatients, or consultationFrequency.");
+        }
+
+        var export = await sender.Send(new ExportDoctorAnalyticsReportQuery(parsedType, from, to), ct);
+        return File(export.Content, export.ContentType, export.FileName);
+    }
+
+    private static bool TryParseReportType(string? value, out DoctorAnalyticsReportType reportType)
+    {
+        switch (value?.Trim().ToLowerInvariant())
+        {
+            case "revenue":
+                reportType = DoctorAnalyticsReportType.Revenue;
+                return true;
+            case "revenuebyconsultationtype":
+            case "revenue_by_consultation_type":
+            case "revenue-by-consultation-type":
+                reportType = DoctorAnalyticsReportType.RevenueByConsultationType;
+                return true;
+            case "newpatients":
+            case "new_patients":
+            case "new-patients":
+                reportType = DoctorAnalyticsReportType.NewPatients;
+                return true;
+            case "consultationfrequency":
+            case "consultation_frequency":
+            case "consultation-frequency":
+                reportType = DoctorAnalyticsReportType.ConsultationFrequency;
+                return true;
+            default:
+                reportType = default;
+                return false;
+        }
+    }
 }

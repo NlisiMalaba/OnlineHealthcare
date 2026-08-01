@@ -22,6 +22,8 @@ public static class DoctorDashboardPolicies
 
     public const int MaxRevenueRangeDays = MaxAnalyticsRangeDays;
 
+    public const string CsvContentType = "text/csv";
+
     public static (DateOnly From, DateOnly To) ResolveAnalyticsRange(
         DateOnly? from,
         DateOnly? to,
