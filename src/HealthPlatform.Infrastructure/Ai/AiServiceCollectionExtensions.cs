@@ -1,5 +1,7 @@
 using HealthPlatform.Application.AiAssistant;
+using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.Payments.CreditScoring;
+using HealthPlatform.Infrastructure.Analytics;
 using HealthPlatform.Infrastructure.Payments;
 using HealthPlatform.Infrastructure.Payments.CreditScoring;
 using Microsoft.Extensions.Configuration;
@@ -32,11 +34,13 @@ public static class AiServiceCollectionExtensions
 
             services.AddSingleton<IAiServiceClient, RestAiServiceClient>();
             services.AddSingleton<ICreditScoringClient, RestCreditScoringClient>();
+            services.AddScoped<IAnalyticsClient, RestAnalyticsClient>();
         }
         else
         {
             services.AddSingleton<IAiServiceClient, FallbackAiServiceClient>();
             services.AddSingleton<ICreditScoringClient, FallbackCreditScoringClient>();
+            services.AddScoped<IAnalyticsClient, FallbackAnalyticsClient>();
         }
 
         return services;

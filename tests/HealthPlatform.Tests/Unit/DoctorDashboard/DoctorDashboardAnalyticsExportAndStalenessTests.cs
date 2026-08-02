@@ -1,5 +1,6 @@
 using System.Text;
 using FluentValidation.TestHelper;
+using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.DoctorDashboard;
 using HealthPlatform.Application.DoctorDashboard.ExportDoctorAnalyticsReport;
 using HealthPlatform.Application.Identity;
@@ -106,6 +107,33 @@ public sealed class DoctorRevenueAggregationTests
             .Single(row => row.ConsultationType == "therapy" && row.Currency == "USD")
             .TotalAmountMinorUnits);
     }
+
+    [Fact]
+    public void ToRevenueAnalyticsDto_zero_data_returns_empty_aggregates()
+    {
+        var result = new DoctorRevenueAnalyticsReadModel([])
+            .ToRevenueAnalyticsDto(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31));
+
+        Assert.Equal(new DateOnly(2026, 7, 1), result.From);
+        Assert.Equal(new DateOnly(2026, 7, 31), result.To);
+        Assert.Empty(result.TotalEarnings);
+        Assert.Empty(result.EarningsByPeriod);
+        Assert.Empty(result.EarningsByConsultationType);
+    }
+}
+
+public sealed class DoctorPatientAnalyticsZeroDataTests
+{
+    [Fact]
+    public void ToPatientAnalyticsDto_zero_data_returns_zero_active_and_empty_series()
+    {
+        var result = new DoctorPatientAnalyticsReadModel(0, [], [])
+            .ToPatientAnalyticsDto(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31));
+
+        Assert.Equal(0, result.TotalActivePatients);
+        Assert.Empty(result.NewPatientsByPeriod);
+        Assert.Empty(result.ConsultationFrequency);
+    }
 }
 
 public sealed class ExportDoctorAnalyticsReportQueryHandlerTests
@@ -114,6 +142,8 @@ public sealed class ExportDoctorAnalyticsReportQueryHandlerTests
     public async Task Handle_exports_revenue_csv_with_expected_headers_and_rows()
     {
         var doctor = CreateDoctor();
+        var from = new DateOnly(2026, 7, 1);
+        var to = new DateOnly(2026, 7, 31);
         var currentUser = new Mock<ICurrentUserAccessor>();
         currentUser.SetupGet(c => c.UserId).Returns(doctor.UserId);
 
@@ -122,38 +152,39 @@ public sealed class ExportDoctorAnalyticsReportQueryHandlerTests
             .Setup(r => r.GetByUserIdWithSlotsAsync(doctor.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(doctor);
 
-        var revenueRepository = new Mock<IDoctorRevenueAnalyticsRepository>();
-        revenueRepository
-            .Setup(r => r.GetRevenueAnalyticsAsync(
+        var revenueDto = new DoctorRevenueAnalyticsReadModel(
+        [
+            new DoctorRevenuePaymentReadModel(
+                new DateTime(2026, 7, 15, 10, 0, 0, DateTimeKind.Utc),
+                "USD",
+                5000,
+                ConsultationType.General),
+            new DoctorRevenuePaymentReadModel(
+                new DateTime(2026, 7, 16, 11, 0, 0, DateTimeKind.Utc),
+                "ZAR",
+                1200,
+                ConsultationType.Therapy)
+        ]).ToRevenueAnalyticsDto(from, to);
+
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetDoctorRevenueAsync(
                 doctor.Id,
-                new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc),
-                new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc),
+                from,
+                to,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DoctorRevenueAnalyticsReadModel(
-            [
-                new DoctorRevenuePaymentReadModel(
-                    new DateTime(2026, 7, 15, 10, 0, 0, DateTimeKind.Utc),
-                    "USD",
-                    5000,
-                    ConsultationType.General),
-                new DoctorRevenuePaymentReadModel(
-                    new DateTime(2026, 7, 16, 11, 0, 0, DateTimeKind.Utc),
-                    "ZAR",
-                    1200,
-                    ConsultationType.Therapy)
-            ]));
+            .ReturnsAsync(revenueDto);
 
         var handler = new ExportDoctorAnalyticsReportQueryHandler(
             currentUser.Object,
             doctorRepository.Object,
-            revenueRepository.Object,
-            Mock.Of<IDoctorPatientAnalyticsRepository>());
+            analyticsClient.Object);
 
         var result = await handler.Handle(
             new ExportDoctorAnalyticsReportQuery(
                 DoctorAnalyticsReportType.Revenue,
-                new DateOnly(2026, 7, 1),
-                new DateOnly(2026, 7, 31)),
+                from,
+                to),
             CancellationToken.None);
 
         Assert.Equal("text/csv", result.ContentType);
@@ -169,6 +200,8 @@ public sealed class ExportDoctorAnalyticsReportQueryHandlerTests
     public async Task Handle_exports_new_patients_csv()
     {
         var doctor = CreateDoctor();
+        var from = new DateOnly(2026, 7, 1);
+        var to = new DateOnly(2026, 7, 31);
         var currentUser = new Mock<ICurrentUserAccessor>();
         currentUser.SetupGet(c => c.UserId).Returns(doctor.UserId);
 
@@ -177,29 +210,30 @@ public sealed class ExportDoctorAnalyticsReportQueryHandlerTests
             .Setup(r => r.GetByUserIdWithSlotsAsync(doctor.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(doctor);
 
-        var patientRepository = new Mock<IDoctorPatientAnalyticsRepository>();
-        patientRepository
-            .Setup(r => r.GetPatientAnalyticsAsync(
+        var patientDto = new DoctorPatientAnalyticsReadModel(
+            3,
+            [new DoctorNewPatientsByPeriodReadModel(new DateOnly(2026, 7, 10), 2)],
+            []).ToPatientAnalyticsDto(from, to);
+
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetDoctorPatientsAsync(
                 doctor.Id,
-                It.IsAny<DateTime>(),
-                It.IsAny<DateTime>(),
+                from,
+                to,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DoctorPatientAnalyticsReadModel(
-                3,
-                [new DoctorNewPatientsByPeriodReadModel(new DateOnly(2026, 7, 10), 2)],
-                []));
+            .ReturnsAsync(patientDto);
 
         var handler = new ExportDoctorAnalyticsReportQueryHandler(
             currentUser.Object,
             doctorRepository.Object,
-            Mock.Of<IDoctorRevenueAnalyticsRepository>(),
-            patientRepository.Object);
+            analyticsClient.Object);
 
         var result = await handler.Handle(
             new ExportDoctorAnalyticsReportQuery(
                 DoctorAnalyticsReportType.NewPatients,
-                new DateOnly(2026, 7, 1),
-                new DateOnly(2026, 7, 31)),
+                from,
+                to),
             CancellationToken.None);
 
         var csv = Encoding.UTF8.GetString(result.Content).TrimStart('\uFEFF');

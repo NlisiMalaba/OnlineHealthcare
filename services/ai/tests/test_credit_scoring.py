@@ -30,6 +30,7 @@ def _history(**overrides: object) -> PaymentHistoryInput:
     return PaymentHistoryInput.model_validate(base)
 
 
+# Feature: online-healthcare-platform, Task 31.8: credit score with no payment history
 def test_empty_payment_history_returns_baseline_score() -> None:
     result = compute_credit_score(_history())
     assert result.credit_score == 500

@@ -12,6 +12,7 @@ using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Application.Admin.Accounts;
 using HealthPlatform.Application.Admin.Analytics;
 using HealthPlatform.Application.Admin.Configuration;
+using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.Admin.Dashboard;
 using HealthPlatform.Application.Admin.Disputes;
 using HealthPlatform.Application.Admin.LicenseVerifications;
@@ -449,6 +450,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<IDoctorDashboardCache, RedisDoctorDashboardCache>();
         services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
         services.AddScoped<IAdminAnalyticsReportRepository, AdminAnalyticsReportRepository>();
+        services.AddScoped<IAnalyticsClient, HealthPlatform.Infrastructure.Analytics.FallbackAnalyticsClient>();
         services.AddScoped<IAdminAccountReadRepository, AdminAccountReadRepository>();
         services.AddScoped<IAdminLicenseVerificationQueueReadRepository, AdminLicenseVerificationQueueReadRepository>();
         services.AddScoped<IDisputeRepository, DisputeRepository>();

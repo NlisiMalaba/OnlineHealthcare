@@ -15,12 +15,29 @@ def client() -> TestClient:
     return TestClient(app)
 
 
+# Feature: online-healthcare-platform, Task 31.8: symptom checker empty symptom list
 def test_empty_symptoms_returns_422(client: TestClient) -> None:
     response = client.post(
         "/v1/symptom-checker/analyze",
         json={
             "patient_id": str(uuid4()),
             "symptoms": [],
+            "language": "en",
+        },
+    )
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert detail["code"] == "EMPTY_SYMPTOMS"
+
+
+# Feature: online-healthcare-platform, Task 31.8: symptom checker empty symptom list
+def test_whitespace_only_symptoms_returns_422(client: TestClient) -> None:
+    response = client.post(
+        "/v1/symptom-checker/analyze",
+        json={
+            "patient_id": str(uuid4()),
+            "symptoms": ["  ", "\t"],
+            "symptom_text": "   ",
             "language": "en",
         },
     )

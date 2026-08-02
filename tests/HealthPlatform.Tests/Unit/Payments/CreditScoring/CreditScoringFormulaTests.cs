@@ -10,6 +10,7 @@ public sealed class CreditScoringFormulaTests
     [Fact]
     public void Empty_history_returns_baseline_score_and_limit()
     {
+        // Task 31.8: credit score with no payment history
         var result = CreditScoringFormula.Compute(new CreditScoreRequest(
             Guid.CreateVersion7(),
             0,
