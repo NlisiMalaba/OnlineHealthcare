@@ -3,6 +3,7 @@ using HealthPlatform.Application.Payments;
 using HealthPlatform.Application.Storage;
 using HealthPlatform.Domain.Events;
 using HealthPlatform.Domain.Payments;
+using MediatR;
 using Moq;
 using Xunit;
 
@@ -44,13 +45,15 @@ public sealed class PaymentCompletionServiceTests
         var domainEventPublisher = new Mock<IDomainEventPublisher>();
         var receiptGenerator = new Mock<IPaymentReceiptGenerator>();
         receiptGenerator.Setup(g => g.Generate(It.IsAny<Payment>())).Returns([1, 2, 3]);
+        var mediator = new Mock<IMediator>();
 
         var service = new PaymentCompletionService(
             paymentRepository.Object,
             receiptGenerator.Object,
             storageService.Object,
             outboxRepository.Object,
-            domainEventPublisher.Object);
+            domainEventPublisher.Object,
+            mediator.Object);
 
         var completedAtUtc = DateTime.UtcNow;
         var result = await service.CompleteAsync(
@@ -78,5 +81,8 @@ public sealed class PaymentCompletionServiceTests
         domainEventPublisher.Verify(
             p => p.PublishAsync(It.IsAny<IDomainEvent>(), It.IsAny<CancellationToken>()),
             Times.Once);
+        mediator.Verify(
+            m => m.Send(It.IsAny<IRequest<object>>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 }

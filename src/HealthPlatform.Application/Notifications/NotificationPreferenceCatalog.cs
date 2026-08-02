@@ -22,6 +22,7 @@ public static class NotificationPreferenceCatalog
               NotificationEventTypes.OrderStatusChanged,
               NotificationEventTypes.PaymentFailed,
               NotificationEventTypes.CreditBalanceWarning,
+              NotificationEventTypes.CreditLimitChanged,
               NotificationEventTypes.CreditRepaymentReminder,
               NotificationEventTypes.InstalmentDueReminder,
               NotificationEventTypes.InstalmentMissedPayment,

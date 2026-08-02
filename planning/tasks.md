@@ -485,9 +485,9 @@ The full task list below is the **complete platform** backlog. For a **working M
     - **Validates: Requirements 14.7, 22.6**
   - [x] 31.4 Implement informational disclaimer: when patient question requires clinical judgment, include disclaimer that response is informational only and recommend consulting a doctor
     - _Requirements: 14.4_
-  - [ ] 31.5 Implement Credit Scoring Engine: compute credit score from patient payment history (on-time payments, missed payments, outstanding balances); expose deterministic scoring endpoint called by the .NET Payments module; notify patient on credit limit change
+  - [x] 31.5 Implement Credit Scoring Engine: compute credit score from patient payment history (on-time payments, missed payments, outstanding balances); expose deterministic scoring endpoint called by the .NET Payments module; notify patient on credit limit change
     - _Requirements: 8.5, 8.6_
-  - [ ]* 31.6 Write property test for credit score determinism (Property 14)
+  - [x]* 31.6 Write property test for credit score determinism (Property 14)
     - **Property 14: Credit Score Determinism**
     - **Validates: Requirements 8.5**
   - [ ] 31.7 Implement Analytics Service: aggregate consultation volumes, revenue, user growth, and geographic distribution for admin and doctor dashboards; expose read-only endpoints backed by PostgreSQL read replica

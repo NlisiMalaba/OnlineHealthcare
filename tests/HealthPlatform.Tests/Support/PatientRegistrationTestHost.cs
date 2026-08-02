@@ -30,6 +30,7 @@ using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Payments;
 using HealthPlatform.Application.Insurance;
 using HealthPlatform.Application.Payments.CreditLine;
+using HealthPlatform.Application.Payments.CreditScoring;
 using HealthPlatform.Application.Payments.Instalments;
 using HealthPlatform.Application.Search;
 using HealthPlatform.Application.Security;
@@ -151,6 +152,10 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
     private readonly CapturingCreditRepaymentReminderNotifier _creditRepaymentReminderNotifier = new();
 
     public CapturingCreditRepaymentReminderNotifier CreditRepaymentReminderNotifier => _creditRepaymentReminderNotifier;
+
+    private readonly CapturingCreditLimitChangedNotifier _creditLimitChangedNotifier = new();
+
+    public CapturingCreditLimitChangedNotifier CreditLimitChangedNotifier => _creditLimitChangedNotifier;
 
     private readonly CapturingInstalmentDueReminderNotifier _instalmentDueReminderNotifier = new();
 
@@ -478,6 +483,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<IAiInteractionLogRepository>(sp =>
             sp.GetRequiredService<InMemoryAiInteractionLogRepository>());
         services.AddSingleton<IAiServiceClient, FallbackAiServiceClient>();
+        services.AddSingleton<ICreditScoringClient, HealthPlatform.Infrastructure.Payments.CreditScoring.FallbackCreditScoringClient>();
         services.Configure<HealthPlatform.Infrastructure.Ai.AiServiceOptions>(_ => { });
         services.AddSingleton<IPharmacyStockAvailabilityService>(_pharmacyStockAvailability);
         services.AddSingleton<IPharmacyOrderRealtimeNotifier>(_pharmacyOrderRealtimeNotifier);
@@ -549,7 +555,11 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<IHealthRecordPdfGenerator, HealthPlatform.Infrastructure.HealthRecords.QuestPdfHealthRecordPdfGenerator>();
         RegisterPaymentGateways(services);
         RegisterInsuranceServices(services);
-        RegisterCreditLineServices(services, _creditBalanceWarningNotifier, _creditRepaymentReminderNotifier);
+        RegisterCreditLineServices(
+            services,
+            _creditBalanceWarningNotifier,
+            _creditRepaymentReminderNotifier,
+            _creditLimitChangedNotifier);
         RegisterInstalmentServices(services, _instalmentDueReminderNotifier, _instalmentMissedPaymentNotifier);
         RegisterPaymentCompletionServices(services, _paymentFailedNotifier);
         services.AddDistributedMemoryCache();
@@ -647,13 +657,15 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
     private static void RegisterCreditLineServices(
         IServiceCollection services,
         CapturingCreditBalanceWarningNotifier balanceWarningNotifier,
-        CapturingCreditRepaymentReminderNotifier repaymentReminderNotifier)
+        CapturingCreditRepaymentReminderNotifier repaymentReminderNotifier,
+        CapturingCreditLimitChangedNotifier limitChangedNotifier)
     {
         services.AddScoped<IPatientCreditLineRepository, HealthPlatform.Infrastructure.Persistence.Repositories.PatientCreditLineRepository>();
         services.AddScoped<ICreditLineTransactionRepository, HealthPlatform.Infrastructure.Persistence.Repositories.CreditLineTransactionRepository>();
         services.AddScoped<ICreditRepaymentReminderDispatcher, CreditRepaymentReminderDispatcher>();
         services.AddSingleton<ICreditBalanceWarningNotifier>(balanceWarningNotifier);
         services.AddSingleton<ICreditRepaymentReminderNotifier>(repaymentReminderNotifier);
+        services.AddSingleton<ICreditLimitChangedNotifier>(limitChangedNotifier);
     }
 
     private static void RegisterInsuranceServices(IServiceCollection services)

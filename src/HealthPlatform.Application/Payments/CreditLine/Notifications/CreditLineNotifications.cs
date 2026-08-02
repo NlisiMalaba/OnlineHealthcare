@@ -19,3 +19,13 @@ public sealed record CreditBalanceWarningNotification(
     long CreditLimitMinorUnits,
     string Currency,
     DateTime OccurredAtUtc) : INotification;
+
+public sealed record CreditLimitChangedNotification(
+    Guid CreditLineId,
+    Guid PatientId,
+    long PreviousCreditLimitMinorUnits,
+    long NewCreditLimitMinorUnits,
+    decimal CreditScore,
+    string Currency,
+    DateTime ChangedAtUtc,
+    DateTime OccurredAtUtc) : INotification;

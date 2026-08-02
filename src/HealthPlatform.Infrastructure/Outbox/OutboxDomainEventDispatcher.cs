@@ -127,6 +127,8 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<InsuranceClaimStatusChangedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Payments.CreditLine.Events.CreditLineChargedDomainEvent" =>
                 JsonSerializer.Deserialize<CreditLineChargedDomainEvent>(payload, SerializerOptions),
+            "HealthPlatform.Domain.Payments.CreditLine.Events.CreditLimitChangedDomainEvent" =>
+                JsonSerializer.Deserialize<CreditLimitChangedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Payments.CreditLine.Events.CreditBalanceWarningTriggeredDomainEvent" =>
                 JsonSerializer.Deserialize<CreditBalanceWarningTriggeredDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Payments.Instalments.Events.InstalmentPlanCreatedDomainEvent" =>

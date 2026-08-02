@@ -6,6 +6,18 @@ public static class CreditLinePolicies
 
     public const int DefaultRepaymentDueDays = 30;
 
+    public const int MinCreditScore = 300;
+
+    public const int MaxCreditScore = 850;
+
+    public const long MinCreditLimitMinorUnits = 5_000;
+
+    public const long MaxCreditLimitMinorUnits = 50_000;
+
+    public const long DefaultNewLineLimitMinorUnits = 10_000;
+
+    public const decimal DefaultNewLineScore = 500m;
+
     public static bool ShouldEmitBalanceWarning(
         long outstandingBalanceMinorUnits,
         long creditLimitMinorUnits,
@@ -21,4 +33,10 @@ public static class CreditLinePolicies
         creditLimitMinorUnits > 0
         && chargeAmountMinorUnits > 0
         && outstandingBalanceMinorUnits + chargeAmountMinorUnits <= creditLimitMinorUnits;
+
+    public static decimal ClampScore(decimal score) =>
+        Math.Clamp(score, MinCreditScore, MaxCreditScore);
+
+    public static long ClampLimit(long limitMinorUnits) =>
+        Math.Clamp(limitMinorUnits, MinCreditLimitMinorUnits, MaxCreditLimitMinorUnits);
 }

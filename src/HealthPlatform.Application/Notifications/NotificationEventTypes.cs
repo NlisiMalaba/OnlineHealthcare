@@ -20,6 +20,7 @@ public static class NotificationEventTypes
     public const string LowStockAlert = "pharmacy.low_stock_alert";
     public const string PaymentFailed = "payment.failed";
     public const string CreditBalanceWarning = "payment.credit_balance_warning";
+    public const string CreditLimitChanged = "payment.credit_limit_changed";
     public const string CreditRepaymentReminder = "payment.credit_repayment_reminder";
     public const string InstalmentDueReminder = "payment.instalment_due_reminder";
     public const string InstalmentMissedPayment = "payment.instalment_missed_payment";

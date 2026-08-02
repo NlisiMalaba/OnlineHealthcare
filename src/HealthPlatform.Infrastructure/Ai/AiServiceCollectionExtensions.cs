@@ -1,5 +1,7 @@
 using HealthPlatform.Application.AiAssistant;
+using HealthPlatform.Application.Payments.CreditScoring;
 using HealthPlatform.Infrastructure.Payments;
+using HealthPlatform.Infrastructure.Payments.CreditScoring;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,10 +31,12 @@ public static class AiServiceCollectionExtensions
                 .AddPolicyHandler(PaymentGatewayHttpPolicies.CreateResiliencePolicy());
 
             services.AddSingleton<IAiServiceClient, RestAiServiceClient>();
+            services.AddSingleton<ICreditScoringClient, RestCreditScoringClient>();
         }
         else
         {
             services.AddSingleton<IAiServiceClient, FallbackAiServiceClient>();
+            services.AddSingleton<ICreditScoringClient, FallbackCreditScoringClient>();
         }
 
         return services;

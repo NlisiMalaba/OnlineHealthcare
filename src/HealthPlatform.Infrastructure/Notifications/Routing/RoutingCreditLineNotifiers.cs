@@ -1,5 +1,6 @@
 using HealthPlatform.Application.Notifications;
 using HealthPlatform.Application.Payments.CreditLine;
+using HealthPlatform.Application.Payments.CreditScoring;
 
 namespace HealthPlatform.Infrastructure.Notifications.Routing;
 
@@ -55,6 +56,36 @@ public sealed class RoutingCreditRepaymentReminderNotifier(INotificationDispatch
                 ["transaction_id"] = transactionId.ToString(),
                 ["currency"] = currency,
                 ["repayment_due_at_utc"] = repaymentDueAtUtc.ToString("O")
+            },
+            ct);
+}
+
+public sealed class RoutingCreditLimitChangedNotifier(INotificationDispatcher dispatcher)
+    : ICreditLimitChangedNotifier
+{
+    public Task NotifyLimitChangedAsync(
+        Guid patientUserId,
+        Guid patientId,
+        long previousCreditLimitMinorUnits,
+        long newCreditLimitMinorUnits,
+        decimal creditScore,
+        string currency,
+        CancellationToken ct) =>
+        NotificationRoutingSupport.DispatchToUserAsync(
+            dispatcher,
+            patientUserId,
+            NotificationRecipientType.Patient,
+            NotificationEventTypes.CreditLimitChanged,
+            NotificationCriticality.Standard,
+            "Credit limit updated",
+            "Your credit limit has been updated based on your payment history.",
+            new Dictionary<string, string>
+            {
+                ["patient_id"] = patientId.ToString(),
+                ["previous_limit_minor_units"] = previousCreditLimitMinorUnits.ToString(),
+                ["new_limit_minor_units"] = newCreditLimitMinorUnits.ToString(),
+                ["credit_score"] = creditScore.ToString("0.##"),
+                ["currency"] = currency
             },
             ct);
 }

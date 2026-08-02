@@ -5,6 +5,7 @@ using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Notifications;
 using HealthPlatform.Application.Payments;
 using HealthPlatform.Application.Payments.CreditLine;
+using HealthPlatform.Application.Payments.CreditScoring;
 using HealthPlatform.Application.Payments.Instalments;
 using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Application.Prescriptions;
@@ -84,6 +85,7 @@ public static class NotificationServiceCollectionExtensions
         services.AddScoped<IDisputeClosedNotifier, RoutingDisputeClosedNotifier>();
         services.AddScoped<IPaymentFailedNotifier, RoutingPaymentFailedNotifier>();
         services.AddScoped<ICreditBalanceWarningNotifier, RoutingCreditBalanceWarningNotifier>();
+        services.AddScoped<ICreditLimitChangedNotifier, RoutingCreditLimitChangedNotifier>();
         services.AddScoped<ICreditRepaymentReminderNotifier, RoutingCreditRepaymentReminderNotifier>();
         services.AddScoped<IInstalmentDueReminderNotifier, RoutingInstalmentDueReminderNotifier>();
         services.AddScoped<IInstalmentMissedPaymentNotifier, RoutingInstalmentMissedPaymentNotifier>();
