@@ -119,7 +119,17 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                 ct),
             AppointmentRefundRequestedDomainEvent => Task.CompletedTask,
             AppointmentLateCancellationPolicyAppliedDomainEvent => Task.CompletedTask,
-            AppointmentCancelledDomainEvent => Task.CompletedTask,
+            AppointmentCancelledDomainEvent e => mediator.Publish(
+                new AppointmentCancelledNotification(
+                    e.AppointmentId,
+                    e.PatientId,
+                    e.DoctorId,
+                    e.SlotId,
+                    e.ScheduledAtUtc,
+                    e.CancelledAtUtc,
+                    e.IsEarlyCancellation,
+                    e.OccurredAtUtc),
+                ct),
             DoctorProfileUpdatedDomainEvent e => mediator.Publish(
                 new DoctorProfileUpdatedNotification(e.DoctorId, e.OccurredAtUtc),
                 ct),
