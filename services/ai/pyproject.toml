@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115.6",
   "uvicorn[standard]>=0.34.0",
+  "pydantic>=2.10.0",
   "structlog>=24.4.0",
   "opentelemetry-api>=1.29.0",
   "opentelemetry-sdk>=1.29.0",
@@ -17,8 +18,18 @@ dependencies = [
   "opentelemetry-exporter-otlp>=1.29.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "httpx>=0.28.0",
+]
+
 [project.scripts]
 healthplatform-ai = "healthplatform_ai.main:run"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

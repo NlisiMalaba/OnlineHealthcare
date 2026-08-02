@@ -8,13 +8,17 @@ import sys
 
 import structlog
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+from healthplatform_ai.symptom_checker import router as symptom_checker_router
 
 
 def _configure_logging() -> None:
@@ -46,6 +50,28 @@ _configure_logging()
 _configure_otel(os.environ.get("OTEL_SERVICE_NAME", "healthplatform-ai"))
 
 app = FastAPI(title="HealthPlatform.AI", version="0.1.0")
+app.include_router(symptom_checker_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    _request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    # Map Pydantic/model validation failures (including empty symptoms) to 422 envelope.
+    message = "Request validation failed."
+    for error in exc.errors():
+        err_msg = str(error.get("msg", ""))
+        if "At least one symptom is required" in err_msg:
+            return JSONResponse(
+                status_code=422,
+                content={"detail": {"code": "EMPTY_SYMPTOMS", "message": "At least one symptom is required."}},
+            )
+        message = err_msg or message
+    return JSONResponse(
+        status_code=422,
+        content={"detail": {"code": "VALIDATION_ERROR", "message": message}},
+    )
 
 
 @app.get("/health")

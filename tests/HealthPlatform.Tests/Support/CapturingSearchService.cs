@@ -6,6 +6,8 @@ public sealed class CapturingSearchService : ISearchService
 {
     private IReadOnlyList<PharmacySearchMatchDto> _pharmacySearchResults = [];
 
+    private IReadOnlyList<DoctorSearchMatchDto> _doctorSearchResults = [];
+
     public List<Guid> DoctorUpserts { get; } = [];
 
     public List<Guid> DoctorRemovals { get; } = [];
@@ -18,8 +20,13 @@ public sealed class CapturingSearchService : ISearchService
 
     public LabPartnerSearchCriteria? LastLabPartnerSearchCriteria { get; private set; }
 
+    public DoctorSearchCriteria? LastDoctorSearchCriteria { get; private set; }
+
     public void SeedPharmacySearchResults(IReadOnlyList<PharmacySearchMatchDto> results) =>
         _pharmacySearchResults = results;
+
+    public void SeedDoctorSearchResults(IReadOnlyList<DoctorSearchMatchDto> results) =>
+        _doctorSearchResults = results;
 
     public Task UpsertDoctorAsync(Guid doctorId, CancellationToken ct)
     {
@@ -55,7 +62,22 @@ public sealed class CapturingSearchService : ISearchService
     public Task<DoctorSearchPageDto> SearchDoctorsAsync(DoctorSearchCriteria criteria, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        return Task.FromResult(new DoctorSearchPageDto([], 0));
+        LastDoctorSearchCriteria = criteria;
+
+        var matches = _doctorSearchResults.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(criteria.Specialty))
+        {
+            matches = matches.Where(match =>
+                string.Equals(match.Specialty, criteria.Specialty, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var results = matches.ToList();
+        var pageResults = results
+            .Skip((criteria.Page - 1) * criteria.PageSize)
+            .Take(criteria.PageSize)
+            .ToList();
+
+        return Task.FromResult(new DoctorSearchPageDto(pageResults, results.Count));
     }
 
     public Task<PharmacySearchPageDto> SearchPharmaciesAsync(PharmacySearchCriteria criteria, CancellationToken ct)

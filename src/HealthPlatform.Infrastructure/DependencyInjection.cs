@@ -38,6 +38,7 @@ using HealthPlatform.Application.Maternal.BirthPlans;
 using HealthPlatform.Application.Maternal.ChildProfiles;
 using HealthPlatform.Application.Maternal.GrowthEntries;
 using HealthPlatform.Application.Vaccinations;
+using HealthPlatform.Infrastructure.Ai;
 using HealthPlatform.Infrastructure.Audit;
 using HealthPlatform.Infrastructure.Auth;
 using HealthPlatform.Application.Telemedicine;
@@ -88,6 +89,7 @@ public static class DependencyInjection
             configuration.GetSection(Aes256AtRestEncryptionOptions.SectionName));
         services.AddSingleton<IAtRestEncryption, Aes256AtRestEncryption>();
         services.AddPaymentGateways(configuration);
+        services.AddAiServices(configuration);
         services.AddInsuranceServices(configuration);
         services.AddCreditLineServices();
         services.AddInstalmentServices(configuration);

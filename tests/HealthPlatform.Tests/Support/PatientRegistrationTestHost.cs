@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using HealthPlatform.Application;
+using HealthPlatform.Application.AiAssistant;
 using HealthPlatform.Application.Auth;
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Identity;
@@ -48,6 +49,7 @@ using HealthPlatform.Application.MentalHealth.MoodLogs;
 using HealthPlatform.Application.MentalHealth.CrisisProtocol;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Infrastructure.Admin;
+using HealthPlatform.Infrastructure.Ai;
 using HealthPlatform.Infrastructure.Auth;
 using HealthPlatform.Infrastructure.Appointments;
 using HealthPlatform.Infrastructure.Prescriptions;
@@ -469,9 +471,13 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<IConsecutiveLowMoodPromptNotifier>(_consecutiveLowMoodPromptNotifier);
         services.AddSingleton<InMemoryMoodLogRepository>();
         services.AddSingleton<InMemoryAntenatalCheckupEntryRepository>();
+        services.AddSingleton<InMemoryAiInteractionLogRepository>();
         services.AddSingleton<IMoodLogRepository>(sp => sp.GetRequiredService<InMemoryMoodLogRepository>());
         services.AddSingleton<IAntenatalCheckupEntryRepository>(sp =>
             sp.GetRequiredService<InMemoryAntenatalCheckupEntryRepository>());
+        services.AddSingleton<IAiInteractionLogRepository>(sp =>
+            sp.GetRequiredService<InMemoryAiInteractionLogRepository>());
+        services.AddSingleton<IAiServiceClient, FallbackAiServiceClient>();
         services.AddSingleton<IPharmacyStockAvailabilityService>(_pharmacyStockAvailability);
         services.AddSingleton<IPharmacyOrderRealtimeNotifier>(_pharmacyOrderRealtimeNotifier);
         services.AddSingleton<IQueueRealtimeNotifier>(_queueRealtimeNotifier);

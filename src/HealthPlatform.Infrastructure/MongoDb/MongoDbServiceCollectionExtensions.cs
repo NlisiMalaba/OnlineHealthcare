@@ -1,3 +1,4 @@
+using HealthPlatform.Application.AiAssistant;
 using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.MentalHealth;
 using HealthPlatform.Application.MentalHealth.MoodLogs;
@@ -30,6 +31,7 @@ public static class MongoDbServiceCollectionExtensions
             services.AddSingleton<IMoodLogRepository, MongoMoodLogRepository>();
             services.AddSingleton<IAntenatalCheckupEntryRepository, MongoAntenatalCheckupEntryRepository>();
             services.AddSingleton<IHealthRecordEntryRepository, MongoHealthRecordEntryRepository>();
+            services.AddSingleton<IAiInteractionLogRepository, MongoAiInteractionLogRepository>();
         }
         else
         {
@@ -38,6 +40,7 @@ public static class MongoDbServiceCollectionExtensions
             services.AddSingleton<InMemoryMoodLogRepository>();
             services.AddSingleton<InMemoryAntenatalCheckupEntryRepository>();
             services.AddSingleton<InMemoryHealthRecordEntryRepository>();
+            services.AddSingleton<InMemoryAiInteractionLogRepository>();
             services.AddSingleton<ITelemedicineSessionSummaryRepository>(sp =>
                 sp.GetRequiredService<InMemoryTelemedicineSessionSummaryRepository>());
             services.AddSingleton<ITherapySessionSummaryRepository>(sp =>
@@ -48,6 +51,8 @@ public static class MongoDbServiceCollectionExtensions
                 sp.GetRequiredService<InMemoryAntenatalCheckupEntryRepository>());
             services.AddSingleton<IHealthRecordEntryRepository>(sp =>
                 sp.GetRequiredService<InMemoryHealthRecordEntryRepository>());
+            services.AddSingleton<IAiInteractionLogRepository>(sp =>
+                sp.GetRequiredService<InMemoryAiInteractionLogRepository>());
         }
 
         return services;
