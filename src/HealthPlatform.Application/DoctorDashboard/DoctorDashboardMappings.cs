@@ -1,6 +1,6 @@
 namespace HealthPlatform.Application.DoctorDashboard;
 
-internal static class DoctorDashboardMappings
+public static class DoctorDashboardMappings
 {
     public static DoctorUpcomingAppointmentDto ToDto(this DoctorUpcomingAppointmentReadModel item) =>
         new(

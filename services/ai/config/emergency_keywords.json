@@ -1,0 +1,36 @@
+{
+  "keywords": [
+    "suicide",
+    "suicidal",
+    "kill myself",
+    "end my life",
+    "self-harm",
+    "self harm",
+    "want to die",
+    "hurt myself",
+    "can't go on",
+    "cannot go on",
+    "no reason to live"
+  ],
+  "emergency_services_prompt": {
+    "en": "If you are in immediate danger, contact your local emergency services now.",
+    "fr": "Si vous êtes en danger immédiat, contactez immédiatement les services d'urgence locaux."
+  },
+  "helplines": [
+    {
+      "name": { "en": "988 Suicide and Crisis Lifeline", "fr": "Ligne de crise 988" },
+      "phone_number": "988",
+      "website_url": "https://988lifeline.org"
+    },
+    {
+      "name": { "en": "Crisis Text Line", "fr": "Ligne de texto de crise" },
+      "phone_number": "741741",
+      "website_url": "https://www.crisistextline.org"
+    },
+    {
+      "name": { "en": "Emergency Services", "fr": "Services d'urgence" },
+      "phone_number": "112",
+      "website_url": null
+    }
+  ]
+}

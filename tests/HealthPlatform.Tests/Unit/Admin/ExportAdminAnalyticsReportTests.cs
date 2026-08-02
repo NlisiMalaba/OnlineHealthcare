@@ -2,6 +2,7 @@ using System.Text;
 using FluentValidation.TestHelper;
 using HealthPlatform.Application.Admin.Analytics;
 using HealthPlatform.Application.Admin.Analytics.ExportAdminAnalyticsReport;
+using HealthPlatform.Application.Analytics;
 using Moq;
 using Xunit;
 
@@ -12,11 +13,12 @@ public sealed class ExportAdminAnalyticsReportQueryHandlerTests
     [Fact]
     public async Task Handle_exports_revenue_csv_with_expected_headers_and_rows()
     {
-        var repository = new Mock<IAdminAnalyticsReportRepository>();
-        repository
-            .Setup(r => r.GetRevenueAsync(
-                new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc),
-                new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc),
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetRevenueAsync(
+                new DateOnly(2026, 7, 1),
+                new DateOnly(2026, 7, 31),
+                null,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
@@ -24,7 +26,7 @@ public sealed class ExportAdminAnalyticsReportQueryHandlerTests
                 new RevenueRow(new DateOnly(2026, 7, 16), "ZAR", 1, 1200)
             ]);
 
-        var handler = new ExportAdminAnalyticsReportQueryHandler(repository.Object);
+        var handler = new ExportAdminAnalyticsReportQueryHandler(analyticsClient.Object);
 
         var result = await handler.Handle(
             new ExportAdminAnalyticsReportQuery(
@@ -45,11 +47,11 @@ public sealed class ExportAdminAnalyticsReportQueryHandlerTests
     [Fact]
     public async Task Handle_exports_consultation_volumes_csv()
     {
-        var repository = new Mock<IAdminAnalyticsReportRepository>();
-        repository
-            .Setup(r => r.GetConsultationVolumesAsync(
-                It.IsAny<DateTime>(),
-                It.IsAny<DateTime>(),
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetConsultationVolumesAsync(
+                new DateOnly(2026, 7, 1),
+                new DateOnly(2026, 7, 31),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
@@ -61,7 +63,7 @@ public sealed class ExportAdminAnalyticsReportQueryHandlerTests
                     3)
             ]);
 
-        var handler = new ExportAdminAnalyticsReportQueryHandler(repository.Object);
+        var handler = new ExportAdminAnalyticsReportQueryHandler(analyticsClient.Object);
         var result = await handler.Handle(
             new ExportAdminAnalyticsReportQuery(
                 AdminAnalyticsReportType.ConsultationVolumes,
@@ -73,6 +75,30 @@ public sealed class ExportAdminAnalyticsReportQueryHandlerTests
         Assert.Contains("period_date,status,consultation_type,appointment_type,appointment_count", csv);
         Assert.Contains("2026-07-10,completed,general,virtual,3", csv);
         Assert.Equal("admin-consultation-volumes-2026-07-01_2026-07-31.csv", result.FileName);
+    }
+
+    [Fact]
+    public async Task Handle_exports_header_only_csv_when_analytics_are_zero_data()
+    {
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetRevenueAsync(
+                new DateOnly(2026, 7, 1),
+                new DateOnly(2026, 7, 31),
+                null,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+
+        var handler = new ExportAdminAnalyticsReportQueryHandler(analyticsClient.Object);
+        var result = await handler.Handle(
+            new ExportAdminAnalyticsReportQuery(
+                AdminAnalyticsReportType.Revenue,
+                new DateOnly(2026, 7, 1),
+                new DateOnly(2026, 7, 31)),
+            CancellationToken.None);
+
+        var csv = Encoding.UTF8.GetString(result.Content).TrimStart('\uFEFF');
+        Assert.Equal("period_date,currency,completed_transaction_count,total_amount_minor_units\r\n", csv);
     }
 }
 

@@ -82,7 +82,8 @@ public sealed class CreditLineControllerTests : IAsyncLifetime
 
         var summary = await _host.Sender.Send(new GetCreditLineQuery(), CancellationToken.None);
         Assert.Equal(8500, summary.OutstandingBalanceMinorUnits);
-        Assert.Equal(1500, summary.AvailableCreditMinorUnits);
+        Assert.True(summary.AvailableCreditMinorUnits >= 0);
+        Assert.Equal(summary.CreditLimitMinorUnits - 8500, summary.AvailableCreditMinorUnits);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using FluentValidation.TestHelper;
+using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.DoctorDashboard;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorPatientAnalytics;
 using HealthPlatform.Application.Identity;
@@ -16,6 +17,9 @@ public sealed class GetDoctorPatientAnalyticsQueryHandlerTests
     public async Task Handle_maps_active_patients_new_patients_and_consultation_frequency()
     {
         var doctor = CreateDoctor();
+        var from = new DateOnly(2026, 7, 1);
+        var to = new DateOnly(2026, 7, 31);
+
         var currentUser = new Mock<ICurrentUserAccessor>();
         currentUser.SetupGet(c => c.UserId).Returns(doctor.UserId);
 
@@ -24,38 +28,42 @@ public sealed class GetDoctorPatientAnalyticsQueryHandlerTests
             .Setup(r => r.GetByUserIdWithSlotsAsync(doctor.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(doctor);
 
-        var patientRepository = new Mock<IDoctorPatientAnalyticsRepository>();
-        patientRepository
-            .Setup(r => r.GetPatientAnalyticsAsync(
+        var expected = new DoctorPatientAnalyticsDto(
+            from,
+            to,
+            TotalActivePatients: 5,
+            NewPatientsByPeriod:
+            [
+                new DoctorNewPatientsByPeriodDto(new DateOnly(2026, 7, 10), 2),
+                new DoctorNewPatientsByPeriodDto(new DateOnly(2026, 7, 12), 1)
+            ],
+            ConsultationFrequency:
+            [
+                new DoctorConsultationFrequencyDto(new DateOnly(2026, 7, 11), 3),
+                new DoctorConsultationFrequencyDto(new DateOnly(2026, 7, 15), 1)
+            ]);
+
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetDoctorPatientsAsync(
                 doctor.Id,
-                new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc),
-                new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc),
+                from,
+                to,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DoctorPatientAnalyticsReadModel(
-                TotalActivePatients: 5,
-                NewPatientsByPeriod:
-                [
-                    new DoctorNewPatientsByPeriodReadModel(new DateOnly(2026, 7, 10), 2),
-                    new DoctorNewPatientsByPeriodReadModel(new DateOnly(2026, 7, 12), 1)
-                ],
-                ConsultationFrequency:
-                [
-                    new DoctorConsultationFrequencyReadModel(new DateOnly(2026, 7, 11), 3),
-                    new DoctorConsultationFrequencyReadModel(new DateOnly(2026, 7, 15), 1)
-                ]));
+            .ReturnsAsync(expected);
 
         var handler = new GetDoctorPatientAnalyticsQueryHandler(
             currentUser.Object,
             doctorRepository.Object,
-            patientRepository.Object,
+            analyticsClient.Object,
             new FakeTimeProvider(new DateTime(2026, 8, 1, 12, 0, 0, DateTimeKind.Utc)));
 
         var result = await handler.Handle(
-            new GetDoctorPatientAnalyticsQuery(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31)),
+            new GetDoctorPatientAnalyticsQuery(from, to),
             CancellationToken.None);
 
-        Assert.Equal(new DateOnly(2026, 7, 1), result.From);
-        Assert.Equal(new DateOnly(2026, 7, 31), result.To);
+        Assert.Equal(from, result.From);
+        Assert.Equal(to, result.To);
         Assert.Equal(5, result.TotalActivePatients);
         Assert.Equal(2, result.NewPatientsByPeriod.Count);
         Assert.Equal(2, result.NewPatientsByPeriod[0].NewPatientCount);
@@ -78,34 +86,34 @@ public sealed class GetDoctorPatientAnalyticsQueryHandlerTests
             .Setup(r => r.GetByUserIdWithSlotsAsync(doctor.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(doctor);
 
-        DateTime? capturedFrom = null;
-        DateTime? capturedToExclusive = null;
-        var patientRepository = new Mock<IDoctorPatientAnalyticsRepository>();
-        patientRepository
-            .Setup(r => r.GetPatientAnalyticsAsync(
+        DateOnly? capturedFrom = null;
+        DateOnly? capturedTo = null;
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetDoctorPatientsAsync(
                 doctor.Id,
-                It.IsAny<DateTime>(),
-                It.IsAny<DateTime>(),
+                It.IsAny<DateOnly>(),
+                It.IsAny<DateOnly>(),
                 It.IsAny<CancellationToken>()))
-            .Callback<Guid, DateTime, DateTime, CancellationToken>((_, from, toExclusive, _) =>
+            .Callback<Guid, DateOnly, DateOnly, CancellationToken>((_, from, to, _) =>
             {
                 capturedFrom = from;
-                capturedToExclusive = toExclusive;
+                capturedTo = to;
             })
-            .ReturnsAsync(new DoctorPatientAnalyticsReadModel(0, [], []));
+            .ReturnsAsync(new DoctorPatientAnalyticsDto(expectedFrom, today, 0, [], []));
 
         var handler = new GetDoctorPatientAnalyticsQueryHandler(
             currentUser.Object,
             doctorRepository.Object,
-            patientRepository.Object,
+            analyticsClient.Object,
             new FakeTimeProvider(new DateTime(2026, 8, 1, 15, 0, 0, DateTimeKind.Utc)));
 
         var result = await handler.Handle(new GetDoctorPatientAnalyticsQuery(), CancellationToken.None);
 
         Assert.Equal(expectedFrom, result.From);
         Assert.Equal(today, result.To);
-        Assert.Equal(expectedFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), capturedFrom);
-        Assert.Equal(today.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), capturedToExclusive);
+        Assert.Equal(expectedFrom, capturedFrom);
+        Assert.Equal(today, capturedTo);
     }
 
     private static Doctor CreateDoctor()

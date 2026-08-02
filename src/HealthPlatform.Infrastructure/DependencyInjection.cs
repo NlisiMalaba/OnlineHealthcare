@@ -40,6 +40,7 @@ using HealthPlatform.Application.Maternal.BirthPlans;
 using HealthPlatform.Application.Maternal.ChildProfiles;
 using HealthPlatform.Application.Maternal.GrowthEntries;
 using HealthPlatform.Application.Vaccinations;
+using HealthPlatform.Infrastructure.Ai;
 using HealthPlatform.Infrastructure.Audit;
 using HealthPlatform.Infrastructure.Auth;
 using HealthPlatform.Application.Telemedicine;
@@ -90,6 +91,7 @@ public static class DependencyInjection
             configuration.GetSection(Aes256AtRestEncryptionOptions.SectionName));
         services.AddSingleton<IAtRestEncryption, Aes256AtRestEncryption>();
         services.AddPaymentGateways(configuration);
+        services.AddAiServices(configuration);
         services.AddInsuranceServices(configuration);
         services.AddCreditLineServices();
         services.AddInstalmentServices(configuration);
@@ -228,7 +230,7 @@ public static class DependencyInjection
         services.AddScoped<IMoodChartSharingConsentRepository, MoodChartSharingConsentRepository>();
         services.AddScoped<IConsecutiveLowMoodPromptRepository, ConsecutiveLowMoodPromptRepository>();
         services.AddScoped<IConsecutiveLowMoodPromptService, ConsecutiveLowMoodPromptService>();
-        services.AddSingleton<ICrisisKeywordDetector, CrisisKeywordDetector>();
+        services.AddSingleton<ICrisisKeywordDetector, AiCrisisKeywordDetector>();
         services.AddScoped<ICrisisProtocolService, CrisisProtocolService>();
         services.AddScoped<IReferralTimeoutReminderDispatcher, ReferralTimeoutReminderDispatcher>();
         services.AddScoped<IAntenatalCheckupReminderDispatcher, AntenatalCheckupReminderDispatcher>();

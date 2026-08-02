@@ -2,5 +2,5 @@ namespace HealthPlatform.Application.MentalHealth.CrisisProtocol;
 
 public interface ICrisisKeywordDetector
 {
-    bool ContainsCrisisKeyword(string? input);
+    Task<bool> ContainsCrisisKeywordAsync(string? input, CancellationToken ct);
 }

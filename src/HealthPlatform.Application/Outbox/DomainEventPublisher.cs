@@ -243,7 +243,28 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.Currency,
                     e.OccurredAtUtc),
                 ct),
-            CreditLineChargedDomainEvent => Task.CompletedTask,
+            CreditLimitChangedDomainEvent e => mediator.Publish(
+                new CreditLimitChangedNotification(
+                    e.CreditLineId,
+                    e.PatientId,
+                    e.PreviousCreditLimitMinorUnits,
+                    e.NewCreditLimitMinorUnits,
+                    e.CreditScore,
+                    e.Currency,
+                    e.ChangedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
+            CreditLineChargedDomainEvent e => mediator.Publish(
+                new CreditLineChargedNotification(
+                    e.CreditLineId,
+                    e.PatientId,
+                    e.AmountMinorUnits,
+                    e.Currency,
+                    e.OutstandingBalanceMinorUnits,
+                    e.CreditLimitMinorUnits,
+                    e.ChargedAtUtc,
+                    e.OccurredAtUtc),
+                ct),
             InstalmentPlanCreatedDomainEvent => Task.CompletedTask,
             InstalmentPaymentMissedDomainEvent e => mediator.Publish(
                 new InstalmentPaymentMissedNotification(

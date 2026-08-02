@@ -1,8 +1,8 @@
 using FluentValidation.TestHelper;
+using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.DoctorDashboard;
 using HealthPlatform.Application.DoctorDashboard.GetDoctorRevenueAnalytics;
 using HealthPlatform.Application.Identity;
-using HealthPlatform.Domain.Appointments;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.ValueObjects;
 using HealthPlatform.Tests.Support;
@@ -17,8 +17,8 @@ public sealed class GetDoctorRevenueAnalyticsQueryHandlerTests
     public async Task Handle_aggregates_total_period_and_consultation_type_earnings()
     {
         var doctor = CreateDoctor();
-        var dayOne = new DateTime(2026, 7, 10, 8, 0, 0, DateTimeKind.Utc);
-        var dayTwo = new DateTime(2026, 7, 11, 9, 0, 0, DateTimeKind.Utc);
+        var from = new DateOnly(2026, 7, 1);
+        var to = new DateOnly(2026, 7, 31);
 
         var currentUser = new Mock<ICurrentUserAccessor>();
         currentUser.SetupGet(c => c.UserId).Returns(doctor.UserId);
@@ -28,33 +28,45 @@ public sealed class GetDoctorRevenueAnalyticsQueryHandlerTests
             .Setup(r => r.GetByUserIdWithSlotsAsync(doctor.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(doctor);
 
-        var revenueRepository = new Mock<IDoctorRevenueAnalyticsRepository>();
-        revenueRepository
-            .Setup(r => r.GetRevenueAnalyticsAsync(
-                doctor.Id,
-                new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc),
-                new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new DoctorRevenueAnalyticsReadModel(
+        var expected = new DoctorRevenueAnalyticsDto(
+            from,
+            to,
             [
-                new DoctorRevenuePaymentReadModel(dayOne, "USD", 5000, ConsultationType.General),
-                new DoctorRevenuePaymentReadModel(dayOne, "USD", 2500, ConsultationType.Therapy),
-                new DoctorRevenuePaymentReadModel(dayTwo, "USD", 5000, ConsultationType.General),
-                new DoctorRevenuePaymentReadModel(dayTwo, "ZAR", 1200, ConsultationType.Therapy)
-            ]));
+                new DoctorCurrencyEarningsDto("USD", 12500, 3),
+                new DoctorCurrencyEarningsDto("ZAR", 1200, 1)
+            ],
+            [
+                new DoctorPeriodEarningsDto(new DateOnly(2026, 7, 10), "USD", 7500, 2),
+                new DoctorPeriodEarningsDto(new DateOnly(2026, 7, 11), "USD", 5000, 1),
+                new DoctorPeriodEarningsDto(new DateOnly(2026, 7, 11), "ZAR", 1200, 1)
+            ],
+            [
+                new DoctorConsultationTypeEarningsDto("general", "USD", 10000, 2),
+                new DoctorConsultationTypeEarningsDto("therapy", "USD", 2500, 1),
+                new DoctorConsultationTypeEarningsDto("therapy", "ZAR", 1200, 1)
+            ]);
+
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetDoctorRevenueAsync(
+                doctor.Id,
+                from,
+                to,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(expected);
 
         var handler = new GetDoctorRevenueAnalyticsQueryHandler(
             currentUser.Object,
             doctorRepository.Object,
-            revenueRepository.Object,
+            analyticsClient.Object,
             new FakeTimeProvider(new DateTime(2026, 8, 1, 12, 0, 0, DateTimeKind.Utc)));
 
         var result = await handler.Handle(
-            new GetDoctorRevenueAnalyticsQuery(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31)),
+            new GetDoctorRevenueAnalyticsQuery(from, to),
             CancellationToken.None);
 
-        Assert.Equal(new DateOnly(2026, 7, 1), result.From);
-        Assert.Equal(new DateOnly(2026, 7, 31), result.To);
+        Assert.Equal(from, result.From);
+        Assert.Equal(to, result.To);
 
         Assert.Equal(2, result.TotalEarnings.Count);
         Assert.Equal("USD", result.TotalEarnings[0].Currency);
@@ -100,34 +112,39 @@ public sealed class GetDoctorRevenueAnalyticsQueryHandlerTests
             .Setup(r => r.GetByUserIdWithSlotsAsync(doctor.UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(doctor);
 
-        DateTime? capturedFrom = null;
-        DateTime? capturedToExclusive = null;
-        var revenueRepository = new Mock<IDoctorRevenueAnalyticsRepository>();
-        revenueRepository
-            .Setup(r => r.GetRevenueAnalyticsAsync(
+        DateOnly? capturedFrom = null;
+        DateOnly? capturedTo = null;
+        var analyticsClient = new Mock<IAnalyticsClient>();
+        analyticsClient
+            .Setup(c => c.GetDoctorRevenueAsync(
                 doctor.Id,
-                It.IsAny<DateTime>(),
-                It.IsAny<DateTime>(),
+                It.IsAny<DateOnly>(),
+                It.IsAny<DateOnly>(),
                 It.IsAny<CancellationToken>()))
-            .Callback<Guid, DateTime, DateTime, CancellationToken>((_, from, toExclusive, _) =>
+            .Callback<Guid, DateOnly, DateOnly, CancellationToken>((_, from, to, _) =>
             {
                 capturedFrom = from;
-                capturedToExclusive = toExclusive;
+                capturedTo = to;
             })
-            .ReturnsAsync(new DoctorRevenueAnalyticsReadModel([]));
+            .ReturnsAsync(new DoctorRevenueAnalyticsDto(
+                expectedFrom,
+                today,
+                [],
+                [],
+                []));
 
         var handler = new GetDoctorRevenueAnalyticsQueryHandler(
             currentUser.Object,
             doctorRepository.Object,
-            revenueRepository.Object,
+            analyticsClient.Object,
             new FakeTimeProvider(new DateTime(2026, 8, 1, 15, 0, 0, DateTimeKind.Utc)));
 
         var result = await handler.Handle(new GetDoctorRevenueAnalyticsQuery(), CancellationToken.None);
 
         Assert.Equal(expectedFrom, result.From);
         Assert.Equal(today, result.To);
-        Assert.Equal(expectedFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), capturedFrom);
-        Assert.Equal(today.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), capturedToExclusive);
+        Assert.Equal(expectedFrom, capturedFrom);
+        Assert.Equal(today, capturedTo);
     }
 
     private static Doctor CreateDoctor()

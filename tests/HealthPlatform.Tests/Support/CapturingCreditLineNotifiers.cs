@@ -1,4 +1,5 @@
 using HealthPlatform.Application.Payments.CreditLine;
+using HealthPlatform.Application.Payments.CreditScoring;
 
 namespace HealthPlatform.Tests.Support;
 
@@ -60,6 +61,37 @@ public sealed class CapturingCreditRepaymentReminderNotifier : ICreditRepaymentR
             outstandingBalanceMinorUnits,
             currency,
             repaymentDueAtUtc));
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class CapturingCreditLimitChangedNotifier : ICreditLimitChangedNotifier
+{
+    public List<(
+        Guid PatientUserId,
+        Guid PatientId,
+        long PreviousCreditLimitMinorUnits,
+        long NewCreditLimitMinorUnits,
+        decimal CreditScore,
+        string Currency)> Notifications { get; } = [];
+
+    public Task NotifyLimitChangedAsync(
+        Guid patientUserId,
+        Guid patientId,
+        long previousCreditLimitMinorUnits,
+        long newCreditLimitMinorUnits,
+        decimal creditScore,
+        string currency,
+        CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        Notifications.Add((
+            patientUserId,
+            patientId,
+            previousCreditLimitMinorUnits,
+            newCreditLimitMinorUnits,
+            creditScore,
+            currency));
         return Task.CompletedTask;
     }
 }

@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.Identity;
 using MediatR;
 
@@ -6,7 +7,7 @@ namespace HealthPlatform.Application.DoctorDashboard.GetDoctorPatientAnalytics;
 public sealed class GetDoctorPatientAnalyticsQueryHandler(
     ICurrentUserAccessor currentUser,
     IDoctorRepository doctorRepository,
-    IDoctorPatientAnalyticsRepository patientAnalyticsRepository,
+    IAnalyticsClient analyticsClient,
     TimeProvider timeProvider)
     : IRequestHandler<GetDoctorPatientAnalyticsQuery, DoctorPatientAnalyticsDto>
 {
@@ -23,15 +24,7 @@ public sealed class GetDoctorPatientAnalyticsQueryHandler(
             request.From,
             request.To,
             timeProvider.GetUtcNow().UtcDateTime);
-        var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var toUtcExclusive = to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-        var analytics = await patientAnalyticsRepository.GetPatientAnalyticsAsync(
-            doctor.Id,
-            fromUtc,
-            toUtcExclusive,
-            ct);
-
-        return analytics.ToPatientAnalyticsDto(from, to);
+        return await analyticsClient.GetDoctorPatientsAsync(doctor.Id, from, to, ct);
     }
 }
