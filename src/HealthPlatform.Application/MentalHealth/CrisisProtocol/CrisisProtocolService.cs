@@ -16,13 +16,21 @@ public sealed class CrisisProtocolService(
     IEmergencyAlertRepository emergencyAlertRepository,
     ILogger<CrisisProtocolService> logger) : ICrisisProtocolService
 {
+    public Task<CrisisProtocolDto> TryTriggerAsync(
+        Guid patientId,
+        string? inputText,
+        CrisisProtocolInputSource inputSource,
+        CancellationToken ct) =>
+        TryTriggerAsync(patientId, inputText, inputSource, forceTrigger: false, ct);
+
     public async Task<CrisisProtocolDto> TryTriggerAsync(
         Guid patientId,
         string? inputText,
         CrisisProtocolInputSource inputSource,
+        bool forceTrigger,
         CancellationToken ct)
     {
-        if (!crisisKeywordDetector.ContainsCrisisKeyword(inputText))
+        if (!forceTrigger && !await crisisKeywordDetector.ContainsCrisisKeywordAsync(inputText, ct))
         {
             return CrisisProtocolDto.NotTriggered();
         }

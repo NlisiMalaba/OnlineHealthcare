@@ -25,7 +25,8 @@ public sealed record SymptomCheckResultDto(
     IReadOnlyList<RecommendedSpecialistDto> RecommendedSpecialists,
     IReadOnlyList<RecommendedDoctorDto> RecommendedDoctors,
     string Disclaimer,
-    string Language);
+    string Language,
+    MentalHealth.CrisisProtocol.CrisisProtocolDto CrisisProtocol);
 
 public sealed record AiInteractionLogDto(
     string Id,
@@ -55,3 +56,23 @@ public sealed record AiSymptomCheckResponse(
     IReadOnlyList<RecommendedSpecialistDto> RecommendedSpecialists,
     string Disclaimer,
     string Language);
+
+public sealed record AiEmergencyKeywordDetectionRequest(
+    string Text,
+    Guid? PatientId,
+    string Source,
+    bool NotifyMentalHealth,
+    string Language);
+
+public sealed record AiEmergencyContactOptionDto(
+    string Name,
+    string PhoneNumber,
+    string? WebsiteUrl);
+
+public sealed record AiEmergencyKeywordDetectionResponse(
+    bool Detected,
+    IReadOnlyList<string> MatchedKeywords,
+    bool CrisisProtocolTrigger,
+    string EmergencyServicesPrompt,
+    IReadOnlyList<AiEmergencyContactOptionDto> EmergencyContactOptions,
+    bool CallbackDispatched);

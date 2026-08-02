@@ -1,5 +1,6 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
+using HealthPlatform.Application.MentalHealth.CrisisProtocol;
 using HealthPlatform.Application.Search;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -12,6 +13,7 @@ public sealed class RunSymptomCheckCommandHandler(
     IAiServiceClient aiServiceClient,
     ISearchService searchService,
     IAiInteractionLogRepository interactionLogRepository,
+    ICrisisProtocolService crisisProtocolService,
     TimeProvider timeProvider,
     ILogger<RunSymptomCheckCommandHandler> logger)
     : IRequestHandler<RunSymptomCheckCommand, SymptomCheckResultDto>
@@ -20,6 +22,12 @@ public sealed class RunSymptomCheckCommandHandler(
     {
         var patient = await ResolvePatientAsync(ct);
         var normalized = NormalizeInput(request);
+
+        var crisisProtocol = await crisisProtocolService.TryTriggerAsync(
+            patient.Id,
+            BuildCrisisInputText(normalized),
+            CrisisProtocolInputSource.AiAssistant,
+            ct);
 
         var analysis = await aiServiceClient.AnalyzeSymptomsAsync(
             new AiSymptomCheckRequest(
@@ -52,7 +60,8 @@ public sealed class RunSymptomCheckCommandHandler(
             analysis.RecommendedSpecialists,
             recommendedDoctors,
             analysis.Disclaimer,
-            analysis.Language);
+            analysis.Language,
+            crisisProtocol);
     }
 
     private async Task<AiInteractionLogDto> PersistInteractionAsync(
@@ -130,6 +139,23 @@ public sealed class RunSymptomCheckCommandHandler(
                 match.PhysicalFee,
                 match.DistanceKilometers));
         }
+    }
+
+    private static string BuildCrisisInputText(NormalizedSymptomInput normalized)
+    {
+        var parts = new List<string>();
+        parts.AddRange(normalized.Symptoms);
+        if (!string.IsNullOrWhiteSpace(normalized.SymptomText))
+        {
+            parts.Add(normalized.SymptomText);
+        }
+
+        if (!string.IsNullOrWhiteSpace(normalized.VoiceTranscript))
+        {
+            parts.Add(normalized.VoiceTranscript);
+        }
+
+        return string.Join(' ', parts);
     }
 
     private static NormalizedSymptomInput NormalizeInput(RunSymptomCheckCommand request)

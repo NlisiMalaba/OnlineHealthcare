@@ -466,7 +466,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<IMoodChartSharingConsentRepository, MoodChartSharingConsentRepository>();
         services.AddScoped<IConsecutiveLowMoodPromptRepository, ConsecutiveLowMoodPromptRepository>();
         services.AddScoped<IConsecutiveLowMoodPromptService, ConsecutiveLowMoodPromptService>();
-        services.AddSingleton<ICrisisKeywordDetector, CrisisKeywordDetector>();
+        services.AddSingleton<ICrisisKeywordDetector, AiCrisisKeywordDetector>();
         services.AddScoped<ICrisisProtocolService, CrisisProtocolService>();
         services.AddSingleton<IConsecutiveLowMoodPromptNotifier>(_consecutiveLowMoodPromptNotifier);
         services.AddSingleton<InMemoryMoodLogRepository>();
@@ -478,6 +478,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<IAiInteractionLogRepository>(sp =>
             sp.GetRequiredService<InMemoryAiInteractionLogRepository>());
         services.AddSingleton<IAiServiceClient, FallbackAiServiceClient>();
+        services.Configure<HealthPlatform.Infrastructure.Ai.AiServiceOptions>(_ => { });
         services.AddSingleton<IPharmacyStockAvailabilityService>(_pharmacyStockAvailability);
         services.AddSingleton<IPharmacyOrderRealtimeNotifier>(_pharmacyOrderRealtimeNotifier);
         services.AddSingleton<IQueueRealtimeNotifier>(_queueRealtimeNotifier);

@@ -76,6 +76,63 @@ public sealed class RestAiServiceClient(
             payload.Language);
     }
 
+    public async Task<AiEmergencyKeywordDetectionResponse> DetectEmergencyKeywordsAsync(
+        AiEmergencyKeywordDetectionRequest request,
+        CancellationToken ct)
+    {
+        var settings = options.Value;
+        var client = httpClientFactory.CreateClient(HttpClientName);
+
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "v1/nlp/emergency-keywords/detect")
+        {
+            Content = JsonContent.Create(
+                new EmergencyKeywordApiRequest(
+                    request.Text,
+                    request.PatientId,
+                    request.Source,
+                    request.NotifyMentalHealth,
+                    request.Language),
+                options: JsonOptions)
+        };
+
+        if (!string.IsNullOrWhiteSpace(settings.ApiKey))
+        {
+            httpRequest.Headers.TryAddWithoutValidation("X-Internal-Api-Key", settings.ApiKey);
+        }
+
+        using var response = await client.SendAsync(httpRequest, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning(
+                "AI emergency keyword detection failed with status {StatusCode}.",
+                (int)response.StatusCode);
+
+            throw new DomainException(
+                AiAssistantErrorCodes.AiServiceUnavailable,
+                "The AI emergency keyword detector is temporarily unavailable.");
+        }
+
+        var payload = JsonSerializer.Deserialize<EmergencyKeywordApiResponse>(body, JsonOptions)
+            ?? throw new DomainException(
+                AiAssistantErrorCodes.AiServiceUnavailable,
+                "The AI emergency keyword detector returned an empty response.");
+
+        return new AiEmergencyKeywordDetectionResponse(
+            payload.Detected,
+            payload.MatchedKeywords,
+            payload.CrisisProtocolTrigger,
+            payload.EmergencyServicesPrompt,
+            payload.EmergencyContactOptions
+                .Select(option => new AiEmergencyContactOptionDto(
+                    option.Name,
+                    option.PhoneNumber,
+                    option.WebsiteUrl))
+                .ToList(),
+            payload.CallbackDispatched);
+    }
+
     private sealed record SymptomCheckApiRequest(
         [property: JsonPropertyName("patient_id")] Guid PatientId,
         [property: JsonPropertyName("symptoms")] IReadOnlyList<string> Symptoms,
@@ -98,4 +155,24 @@ public sealed class RestAiServiceClient(
     private sealed record SpecialistApiDto(
         [property: JsonPropertyName("specialty")] string Specialty,
         [property: JsonPropertyName("reason")] string Reason);
+
+    private sealed record EmergencyKeywordApiRequest(
+        [property: JsonPropertyName("text")] string Text,
+        [property: JsonPropertyName("patient_id")] Guid? PatientId,
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("notify_mental_health")] bool NotifyMentalHealth,
+        [property: JsonPropertyName("language")] string Language);
+
+    private sealed record EmergencyKeywordApiResponse(
+        [property: JsonPropertyName("detected")] bool Detected,
+        [property: JsonPropertyName("matched_keywords")] IReadOnlyList<string> MatchedKeywords,
+        [property: JsonPropertyName("crisis_protocol_trigger")] bool CrisisProtocolTrigger,
+        [property: JsonPropertyName("emergency_services_prompt")] string EmergencyServicesPrompt,
+        [property: JsonPropertyName("emergency_contact_options")] IReadOnlyList<EmergencyContactApiDto> EmergencyContactOptions,
+        [property: JsonPropertyName("callback_dispatched")] bool CallbackDispatched);
+
+    private sealed record EmergencyContactApiDto(
+        [property: JsonPropertyName("name")] string Name,
+        [property: JsonPropertyName("phone_number")] string PhoneNumber,
+        [property: JsonPropertyName("website_url")] string? WebsiteUrl);
 }

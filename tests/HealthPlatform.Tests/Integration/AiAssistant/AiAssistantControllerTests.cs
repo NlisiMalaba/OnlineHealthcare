@@ -60,6 +60,7 @@ public sealed class AiAssistantControllerTests : IAsyncLifetime
         Assert.NotEmpty(result.RecommendedSpecialists);
         Assert.Contains(result.RecommendedDoctors, doctor => doctor.DoctorId == doctorId);
         Assert.Equal("en", result.Language);
+        Assert.False(result.CrisisProtocol.Triggered);
 
         var listResponse = await controller.ListInteractionsAsync(null, null, CancellationToken.None);
         var listPayload = Assert.IsType<OkObjectResult>(listResponse.Result);
@@ -88,6 +89,27 @@ public sealed class AiAssistantControllerTests : IAsyncLifetime
         var result = Assert.IsType<SymptomCheckResultDto>(payload.Value);
         Assert.Equal("fr", result.Language);
         Assert.Contains("éducatif", result.Disclaimer, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Symptom_check_with_crisis_keywords_returns_triggered_protocol()
+    {
+        var patient = await SeedPatientAsync();
+        _host.CurrentUser.UserId = patient.UserId;
+
+        var controller = new AiAssistantController(_host.Sender);
+        var response = await controller.RunSymptomCheckAsync(
+            new RunSymptomCheckRequest
+            {
+                Symptoms = ["I want to end my life"],
+                Language = "en"
+            },
+            CancellationToken.None);
+
+        var payload = Assert.IsType<OkObjectResult>(response.Result);
+        var result = Assert.IsType<SymptomCheckResultDto>(payload.Value);
+        Assert.True(result.CrisisProtocol.Triggered);
+        Assert.NotEmpty(result.CrisisProtocol.Helplines);
     }
 
     private async Task<Patient> SeedPatientAsync()

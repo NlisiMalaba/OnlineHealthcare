@@ -2,6 +2,7 @@ using HealthPlatform.Application.AiAssistant;
 using HealthPlatform.Application.AiAssistant.RunSymptomCheck;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
+using HealthPlatform.Application.MentalHealth.CrisisProtocol;
 using HealthPlatform.Application.Search;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Tests.Support;
@@ -73,6 +74,15 @@ public sealed class RunSymptomCheckCommandHandlerTests
                     entry.Disclaimer,
                     entry.CreatedAtUtc));
 
+        var crisis = new Mock<ICrisisProtocolService>();
+        crisis
+            .Setup(service => service.TryTriggerAsync(
+                patient.Id,
+                It.IsAny<string?>(),
+                CrisisProtocolInputSource.AiAssistant,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CrisisProtocolDto.NotTriggered());
+
         var time = new FakeTimeProvider(DateTime.Parse("2026-08-01T12:00:00Z").ToUniversalTime());
         var handler = new RunSymptomCheckCommandHandler(
             currentUser.Object,
@@ -80,6 +90,7 @@ public sealed class RunSymptomCheckCommandHandlerTests
             aiClient.Object,
             searchService.Object,
             logs.Object,
+            crisis.Object,
             time,
             NullLogger<RunSymptomCheckCommandHandler>.Instance);
 
@@ -91,6 +102,7 @@ public sealed class RunSymptomCheckCommandHandlerTests
         Assert.Equal("Cardiology", result.RecommendedSpecialists[0].Specialty);
         Assert.Single(result.RecommendedDoctors);
         Assert.Equal(doctorId, result.RecommendedDoctors[0].DoctorId);
+        Assert.False(result.CrisisProtocol.Triggered);
 
         logs.Verify(
             repository => repository.AddAsync(
@@ -99,6 +111,75 @@ public sealed class RunSymptomCheckCommandHandlerTests
                     entry.RecommendedDoctorIds.Contains(doctorId)),
                 It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_includes_crisis_protocol_when_keywords_detected()
+    {
+        var userId = Guid.CreateVersion7();
+        var patient = Patient.RegisterWithEmail(userId, "Crisis Patient", "ai-crisis@example.com");
+
+        var currentUser = new Mock<ICurrentUserAccessor>();
+        currentUser.SetupGet(accessor => accessor.UserId).Returns(userId);
+
+        var patientRepository = new Mock<IPatientRepository>();
+        patientRepository
+            .Setup(repository => repository.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(patient);
+
+        var aiClient = new Mock<IAiServiceClient>();
+        aiClient
+            .Setup(client => client.AnalyzeSymptomsAsync(It.IsAny<AiSymptomCheckRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AiSymptomCheckResponse([], [], "Informational only.", "en"));
+
+        var crisis = new Mock<ICrisisProtocolService>();
+        crisis
+            .Setup(service => service.TryTriggerAsync(
+                patient.Id,
+                It.Is<string?>(text => text != null && text.Contains("end my life", StringComparison.OrdinalIgnoreCase)),
+                CrisisProtocolInputSource.AiAssistant,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CrisisProtocolDto(
+                true,
+                "Call emergency services",
+                [new CrisisHelplineDto("Lifeline", "988", null)],
+                0));
+
+        var logs = new Mock<IAiInteractionLogRepository>();
+        logs
+            .Setup(repository => repository.AddAsync(It.IsAny<AiInteractionLogCreateModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((AiInteractionLogCreateModel entry, CancellationToken _) =>
+                new AiInteractionLogDto(
+                    "log-2",
+                    entry.PatientId,
+                    entry.InteractionType,
+                    entry.InputModality,
+                    entry.Language,
+                    entry.Symptoms,
+                    entry.SymptomText,
+                    entry.VoiceTranscript,
+                    entry.PossibleConditions,
+                    entry.RecommendedSpecialists,
+                    entry.RecommendedDoctorIds,
+                    entry.Disclaimer,
+                    entry.CreatedAtUtc));
+
+        var handler = new RunSymptomCheckCommandHandler(
+            currentUser.Object,
+            patientRepository.Object,
+            aiClient.Object,
+            Mock.Of<ISearchService>(),
+            logs.Object,
+            crisis.Object,
+            new FakeTimeProvider(DateTime.UtcNow),
+            NullLogger<RunSymptomCheckCommandHandler>.Instance);
+
+        var result = await handler.Handle(
+            new RunSymptomCheckCommand(["I want to end my life"], null, null, AiInputModality.Text, "en"),
+            CancellationToken.None);
+
+        Assert.True(result.CrisisProtocol.Triggered);
+        Assert.NotEmpty(result.CrisisProtocol.Helplines);
     }
 
     [Fact]
@@ -118,6 +199,7 @@ public sealed class RunSymptomCheckCommandHandlerTests
             Mock.Of<IAiServiceClient>(),
             Mock.Of<ISearchService>(),
             Mock.Of<IAiInteractionLogRepository>(),
+            Mock.Of<ICrisisProtocolService>(),
             new FakeTimeProvider(DateTime.UtcNow),
             NullLogger<RunSymptomCheckCommandHandler>.Instance);
 

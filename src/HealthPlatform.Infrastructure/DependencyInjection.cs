@@ -224,7 +224,7 @@ public static class DependencyInjection
         services.AddScoped<IMoodChartSharingConsentRepository, MoodChartSharingConsentRepository>();
         services.AddScoped<IConsecutiveLowMoodPromptRepository, ConsecutiveLowMoodPromptRepository>();
         services.AddScoped<IConsecutiveLowMoodPromptService, ConsecutiveLowMoodPromptService>();
-        services.AddSingleton<ICrisisKeywordDetector, CrisisKeywordDetector>();
+        services.AddSingleton<ICrisisKeywordDetector, AiCrisisKeywordDetector>();
         services.AddScoped<ICrisisProtocolService, CrisisProtocolService>();
         services.AddScoped<IReferralTimeoutReminderDispatcher, ReferralTimeoutReminderDispatcher>();
         services.AddScoped<IAntenatalCheckupReminderDispatcher, AntenatalCheckupReminderDispatcher>();

@@ -1,10 +1,10 @@
 using HealthPlatform.Application.AiAssistant;
+using HealthPlatform.Domain.MentalHealth;
 
 namespace HealthPlatform.Infrastructure.Ai;
 
 /// <summary>
 /// Local/dev fallback when AiService:BaseUrl is not configured.
-/// Returns a safe general-practice triage response.
 /// </summary>
 public sealed class FallbackAiServiceClient : IAiServiceClient
 {
@@ -40,5 +40,43 @@ public sealed class FallbackAiServiceClient : IAiServiceClient
             isFrench ? "fr" : "en");
 
         return Task.FromResult(response);
+    }
+
+    public Task<AiEmergencyKeywordDetectionResponse> DetectEmergencyKeywordsAsync(
+        AiEmergencyKeywordDetectionRequest request,
+        CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var detected = CrisisKeywordPolicies.ContainsCrisisKeyword(request.Text);
+        if (!detected)
+        {
+            return Task.FromResult(new AiEmergencyKeywordDetectionResponse(
+                false,
+                [],
+                false,
+                string.Empty,
+                [],
+                false));
+        }
+
+        var matched = CrisisKeywordPolicies.Keywords
+            .Where(keyword => request.Text.Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        var contacts = CrisisProtocolPolicies.DefaultHelplines
+            .Select(helpline => new AiEmergencyContactOptionDto(
+                helpline.Name,
+                helpline.PhoneNumber,
+                helpline.WebsiteUrl))
+            .ToList();
+
+        return Task.FromResult(new AiEmergencyKeywordDetectionResponse(
+            true,
+            matched,
+            true,
+            CrisisProtocolPolicies.EmergencyServicesPrompt,
+            contacts,
+            false));
     }
 }

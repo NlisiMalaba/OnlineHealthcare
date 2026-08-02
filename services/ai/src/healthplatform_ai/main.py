@@ -18,6 +18,7 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
+from healthplatform_ai.nlp import router as nlp_router
 from healthplatform_ai.symptom_checker import router as symptom_checker_router
 
 
@@ -51,6 +52,7 @@ _configure_otel(os.environ.get("OTEL_SERVICE_NAME", "healthplatform-ai"))
 
 app = FastAPI(title="HealthPlatform.AI", version="0.1.0")
 app.include_router(symptom_checker_router)
+app.include_router(nlp_router)
 
 
 @app.exception_handler(RequestValidationError)

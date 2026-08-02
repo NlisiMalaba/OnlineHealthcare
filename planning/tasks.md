@@ -478,7 +478,7 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x] 31.1 Implement Symptom Checker endpoint: accept patient-reported symptoms (text + voice); return possible conditions and recommended specialist types; recommend relevant doctors from platform; log all interactions in MongoDB
     - Respond in patient's selected platform language
     - _Requirements: 14.1, 14.2, 14.3, 14.6, 20.5_
-  - [ ] 31.2 Implement emergency keyword detection endpoint: on detection in AI Assistant or Mood Log inputs, return emergency contact options and crisis protocol trigger; integrate with Mental Health module via HTTP callback
+  - [x] 31.2 Implement emergency keyword detection endpoint: on detection in AI Assistant or Mood Log inputs, return emergency contact options and crisis protocol trigger; integrate with Mental Health module via HTTP callback
     - _Requirements: 14.7, 22.6_
   - [ ]* 31.3 Write property test for emergency keyword detection (Property 26)
     - **Property 26: Emergency Keyword Detection**
