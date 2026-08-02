@@ -1,5 +1,6 @@
 using HealthPlatform.API.Requests.AiAssistant;
 using HealthPlatform.Application.AiAssistant;
+using HealthPlatform.Application.AiAssistant.AskAiAssistant;
 using HealthPlatform.Application.AiAssistant.RunSymptomCheck;
 
 namespace HealthPlatform.API.Mapping;
@@ -16,6 +17,9 @@ public static class AiAssistantCommandMapper
             modality,
             request.Language);
     }
+
+    public static AskAiAssistantCommand ToAskAiAssistantCommand(AskAiAssistantRequest request) =>
+        new(request.Question, request.Language);
 
     private static AiInputModality ParseModality(string? value)
     {

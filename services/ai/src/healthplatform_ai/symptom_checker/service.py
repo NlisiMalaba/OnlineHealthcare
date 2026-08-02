@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from healthplatform_ai.disclaimer import informational_disclaimer
 from healthplatform_ai.symptom_checker import i18n
 from healthplatform_ai.symptom_checker.knowledge_base import match_rules
 from healthplatform_ai.symptom_checker.models import (
@@ -40,9 +41,12 @@ def analyze_symptoms(request: SymptomCheckRequest) -> SymptomCheckResponse:
         if len(specialists) >= 3:
             break
 
+    # Symptom triage always requires clinical judgment (req 14.4).
     return SymptomCheckResponse(
         possible_conditions=conditions,
         recommended_specialists=specialists,
-        disclaimer=i18n.disclaimer(language),
+        disclaimer=informational_disclaimer(language),
+        requires_clinical_judgment=True,
+        consult_doctor_recommended=True,
         language=language,
     )

@@ -17,6 +17,10 @@ public static class AiAssistantPolicies
     public const string DefaultLanguage = "en";
 
     public const string InteractionTypeSymptomCheck = "symptom_check";
+
+    public const string InteractionTypeAsk = "ask";
+
+    public const int MaxQuestionLength = 4000;
 }
 
 public static class AiAssistantErrorCodes
@@ -24,6 +28,8 @@ public static class AiAssistantErrorCodes
     public const string PatientNotFound = "PATIENT_NOT_FOUND";
 
     public const string EmptySymptoms = "EMPTY_SYMPTOMS";
+
+    public const string EmptyQuestion = "EMPTY_QUESTION";
 
     public const string AiServiceUnavailable = "AI_SERVICE_UNAVAILABLE";
 }

@@ -55,7 +55,30 @@ public sealed record AiSymptomCheckResponse(
     IReadOnlyList<PossibleConditionDto> PossibleConditions,
     IReadOnlyList<RecommendedSpecialistDto> RecommendedSpecialists,
     string Disclaimer,
+    string Language,
+    bool RequiresClinicalJudgment = true,
+    bool ConsultDoctorRecommended = true);
+
+public sealed record AiAskAssistantRequest(
+    Guid PatientId,
+    string Question,
     string Language);
+
+public sealed record AiAskAssistantResponse(
+    string Answer,
+    bool RequiresClinicalJudgment,
+    string? Disclaimer,
+    bool ConsultDoctorRecommended,
+    string Language);
+
+public sealed record AskAiAssistantResultDto(
+    string InteractionId,
+    string Answer,
+    bool RequiresClinicalJudgment,
+    string? Disclaimer,
+    bool ConsultDoctorRecommended,
+    string Language,
+    MentalHealth.CrisisProtocol.CrisisProtocolDto CrisisProtocol);
 
 public sealed record AiEmergencyKeywordDetectionRequest(
     string Text,

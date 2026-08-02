@@ -73,7 +73,9 @@ public sealed class RestAiServiceClient(
                 .Select(specialist => new RecommendedSpecialistDto(specialist.Specialty, specialist.Reason))
                 .ToList(),
             payload.Disclaimer,
-            payload.Language);
+            payload.Language,
+            payload.RequiresClinicalJudgment,
+            payload.ConsultDoctorRecommended);
     }
 
     public async Task<AiEmergencyKeywordDetectionResponse> DetectEmergencyKeywordsAsync(
@@ -133,6 +135,53 @@ public sealed class RestAiServiceClient(
             payload.CallbackDispatched);
     }
 
+    public async Task<AiAskAssistantResponse> AskAssistantAsync(
+        AiAskAssistantRequest request,
+        CancellationToken ct)
+    {
+        var settings = options.Value;
+        var client = httpClientFactory.CreateClient(HttpClientName);
+
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "v1/assistant/ask")
+        {
+            Content = JsonContent.Create(
+                new AskAssistantApiRequest(request.PatientId, request.Question, request.Language),
+                options: JsonOptions)
+        };
+
+        if (!string.IsNullOrWhiteSpace(settings.ApiKey))
+        {
+            httpRequest.Headers.TryAddWithoutValidation("X-Internal-Api-Key", settings.ApiKey);
+        }
+
+        using var response = await client.SendAsync(httpRequest, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning(
+                "AI assistant ask failed with status {StatusCode} for patient {PatientId}.",
+                (int)response.StatusCode,
+                request.PatientId);
+
+            throw new DomainException(
+                AiAssistantErrorCodes.AiServiceUnavailable,
+                "The AI assistant is temporarily unavailable.");
+        }
+
+        var payload = JsonSerializer.Deserialize<AskAssistantApiResponse>(body, JsonOptions)
+            ?? throw new DomainException(
+                AiAssistantErrorCodes.AiServiceUnavailable,
+                "The AI assistant returned an empty response.");
+
+        return new AiAskAssistantResponse(
+            payload.Answer,
+            payload.RequiresClinicalJudgment,
+            payload.Disclaimer,
+            payload.ConsultDoctorRecommended,
+            payload.Language);
+    }
+
     private sealed record SymptomCheckApiRequest(
         [property: JsonPropertyName("patient_id")] Guid PatientId,
         [property: JsonPropertyName("symptoms")] IReadOnlyList<string> Symptoms,
@@ -145,7 +194,9 @@ public sealed class RestAiServiceClient(
         [property: JsonPropertyName("possible_conditions")] IReadOnlyList<ConditionApiDto> PossibleConditions,
         [property: JsonPropertyName("recommended_specialists")] IReadOnlyList<SpecialistApiDto> RecommendedSpecialists,
         [property: JsonPropertyName("disclaimer")] string Disclaimer,
-        [property: JsonPropertyName("language")] string Language);
+        [property: JsonPropertyName("language")] string Language,
+        [property: JsonPropertyName("requires_clinical_judgment")] bool RequiresClinicalJudgment = true,
+        [property: JsonPropertyName("consult_doctor_recommended")] bool ConsultDoctorRecommended = true);
 
     private sealed record ConditionApiDto(
         [property: JsonPropertyName("code")] string Code,
@@ -175,4 +226,16 @@ public sealed class RestAiServiceClient(
         [property: JsonPropertyName("name")] string Name,
         [property: JsonPropertyName("phone_number")] string PhoneNumber,
         [property: JsonPropertyName("website_url")] string? WebsiteUrl);
+
+    private sealed record AskAssistantApiRequest(
+        [property: JsonPropertyName("patient_id")] Guid PatientId,
+        [property: JsonPropertyName("question")] string Question,
+        [property: JsonPropertyName("language")] string Language);
+
+    private sealed record AskAssistantApiResponse(
+        [property: JsonPropertyName("answer")] string Answer,
+        [property: JsonPropertyName("requires_clinical_judgment")] bool RequiresClinicalJudgment,
+        [property: JsonPropertyName("disclaimer")] string? Disclaimer,
+        [property: JsonPropertyName("consult_doctor_recommended")] bool ConsultDoctorRecommended,
+        [property: JsonPropertyName("language")] string Language);
 }

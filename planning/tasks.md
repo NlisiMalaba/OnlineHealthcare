@@ -480,10 +480,10 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 14.1, 14.2, 14.3, 14.6, 20.5_
   - [x] 31.2 Implement emergency keyword detection endpoint: on detection in AI Assistant or Mood Log inputs, return emergency contact options and crisis protocol trigger; integrate with Mental Health module via HTTP callback
     - _Requirements: 14.7, 22.6_
-  - [ ]* 31.3 Write property test for emergency keyword detection (Property 26)
+  - [x]* 31.3 Write property test for emergency keyword detection (Property 26)
     - **Property 26: Emergency Keyword Detection**
     - **Validates: Requirements 14.7, 22.6**
-  - [ ] 31.4 Implement informational disclaimer: when patient question requires clinical judgment, include disclaimer that response is informational only and recommend consulting a doctor
+  - [x] 31.4 Implement informational disclaimer: when patient question requires clinical judgment, include disclaimer that response is informational only and recommend consulting a doctor
     - _Requirements: 14.4_
   - [ ] 31.5 Implement Credit Scoring Engine: compute credit score from patient payment history (on-time payments, missed payments, outstanding balances); expose deterministic scoring endpoint called by the .NET Payments module; notify patient on credit limit change
     - _Requirements: 8.5, 8.6_

@@ -12,11 +12,8 @@ public sealed class FallbackAiServiceClient : IAiServiceClient
         AiSymptomCheckRequest request,
         CancellationToken ct)
     {
-        var language = string.IsNullOrWhiteSpace(request.Language)
-            ? AiAssistantPolicies.DefaultLanguage
-            : request.Language.Trim().ToLowerInvariant();
-
-        var isFrench = language.StartsWith("fr", StringComparison.Ordinal);
+        var language = NormalizeLanguage(request.Language);
+        var isFrench = language == "fr";
 
         var response = new AiSymptomCheckResponse(
             [
@@ -34,10 +31,10 @@ public sealed class FallbackAiServiceClient : IAiServiceClient
                         ? "Un médecin généraliste peut évaluer ces symptômes et orienter si nécessaire."
                         : "A general practitioner can assess these symptoms and refer if needed.")
             ],
-            isFrench
-                ? "Ces informations sont fournies à titre éducatif uniquement et ne constituent pas un diagnostic médical. Veuillez consulter un médecin qualifié pour un avis clinique."
-                : "This information is for educational purposes only and is not a medical diagnosis. Please consult a qualified doctor for clinical advice.",
-            isFrench ? "fr" : "en");
+            ClinicalJudgmentPolicies.DisclaimerFor(language),
+            language,
+            RequiresClinicalJudgment: true,
+            ConsultDoctorRecommended: true);
 
         return Task.FromResult(response);
     }
@@ -78,5 +75,60 @@ public sealed class FallbackAiServiceClient : IAiServiceClient
             CrisisProtocolPolicies.EmergencyServicesPrompt,
             contacts,
             false));
+    }
+
+    public Task<AiAskAssistantResponse> AskAssistantAsync(
+        AiAskAssistantRequest request,
+        CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var language = NormalizeLanguage(request.Language);
+        var clinical = ClinicalJudgmentPolicies.RequiresClinicalJudgment(request.Question);
+        var isFrench = language == "fr";
+
+        if (clinical)
+        {
+            return Task.FromResult(new AiAskAssistantResponse(
+                isFrench
+                    ? "Je peux partager des informations générales sur la santé provenant de sources éducatives vérifiées. Pour les décisions médicales personnelles, un clinicien agréé doit examiner votre situation."
+                    : "I can share general health information from verified educational sources. For personal medical decisions, a licensed clinician should review your situation.",
+                true,
+                ClinicalJudgmentPolicies.DisclaimerFor(language),
+                true,
+                language));
+        }
+
+        var lowered = request.Question.ToLowerInvariant();
+        var isPlatform = lowered.Contains("book", StringComparison.Ordinal)
+            || lowered.Contains("appointment", StringComparison.Ordinal)
+            || lowered.Contains("platform", StringComparison.Ordinal)
+            || lowered.Contains("app", StringComparison.Ordinal);
+
+        var answer = isPlatform
+            ? (isFrench
+                ? "Vous pouvez prendre rendez-vous, gérer vos ordonnances et contacter les équipes de soins via la plateforme."
+                : "You can book appointments, manage prescriptions, and message care teams through the platform.")
+            : (isFrench
+                ? "Je peux partager des informations générales sur la santé provenant de sources éducatives vérifiées."
+                : "I can share general health information from verified educational sources.");
+
+        return Task.FromResult(new AiAskAssistantResponse(
+            answer,
+            false,
+            null,
+            false,
+            language));
+    }
+
+    private static string NormalizeLanguage(string? language)
+    {
+        if (string.IsNullOrWhiteSpace(language))
+        {
+            return AiAssistantPolicies.DefaultLanguage;
+        }
+
+        var primary = language.Trim().ToLowerInvariant().Split('-', 2)[0];
+        return primary is "en" or "fr" ? primary : AiAssistantPolicies.DefaultLanguage;
     }
 }

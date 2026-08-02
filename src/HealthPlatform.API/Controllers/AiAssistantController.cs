@@ -24,6 +24,16 @@ public sealed class AiAssistantController(ISender sender) : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("ask")]
+    [ProducesResponseType(typeof(AskAiAssistantResultDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<AskAiAssistantResultDto>> AskAsync(
+        [FromBody] AskAiAssistantRequest request,
+        CancellationToken ct)
+    {
+        var result = await sender.Send(AiAssistantCommandMapper.ToAskAiAssistantCommand(request), ct);
+        return Ok(result);
+    }
+
     [HttpGet("interactions")]
     [ProducesResponseType(typeof(IReadOnlyList<AiInteractionLogDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<AiInteractionLogDto>>> ListInteractionsAsync(

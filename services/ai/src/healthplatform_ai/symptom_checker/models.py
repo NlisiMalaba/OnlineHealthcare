@@ -65,6 +65,8 @@ class SymptomCheckResponse(BaseModel):
     possible_conditions: list[PossibleCondition]
     recommended_specialists: list[RecommendedSpecialist]
     disclaimer: str
+    requires_clinical_judgment: bool = True
+    consult_doctor_recommended: bool = True
     language: str
 
 

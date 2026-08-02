@@ -7,4 +7,6 @@ public interface IAiServiceClient
     Task<AiEmergencyKeywordDetectionResponse> DetectEmergencyKeywordsAsync(
         AiEmergencyKeywordDetectionRequest request,
         CancellationToken ct);
+
+    Task<AiAskAssistantResponse> AskAssistantAsync(AiAskAssistantRequest request, CancellationToken ct);
 }
