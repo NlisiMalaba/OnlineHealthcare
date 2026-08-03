@@ -538,8 +538,8 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x]* 36.4 Write unit tests for SOS trigger with no GPS location and emergency alert audit log completeness
     - _Requirements: 19.3, 19.5_
 
-- [ ] 37. Flutter Mobile & Web Client
-  - [ ] 37.1 Implement patient-facing screens: registration/login (phone, email, social), profile management, doctor search with filters and map view, appointment booking flow, telemedicine session (video/audio/chat), prescription list, medication order flow, adherence tracking, health record viewer, next-of-kin management, SOS button
+- [x] 37. Flutter Mobile & Web Client
+  - [x] 37.1 Implement patient-facing screens: registration/login (phone, email, social), profile management, doctor search with filters and map view, appointment booking flow, telemedicine session (video/audio/chat), prescription list, medication order flow, adherence tracking, health record viewer, next-of-kin management, SOS button
     - _Requirements: 1.1, 3.1, 4.1, 5.1, 6.3, 7.1, 9.2, 11.3, 10.1, 19.3_
   - [ ] 37.2 Implement doctor-facing screens in Flutter mobile: appointment list, telemedicine session, prescription issuance, patient health record (with access control), referral creation, queue management
     - _Requirements: 2.1, 4.8, 5.3, 6.1, 11.2, 26.1, 31.5_

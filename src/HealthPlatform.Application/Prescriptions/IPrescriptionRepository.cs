@@ -16,5 +16,7 @@ public interface IPrescriptionRepository
 
     Task<IReadOnlyList<Prescription>> ListActiveByPatientIdAsync(Guid patientId, CancellationToken ct);
 
+    Task<IReadOnlyList<Prescription>> ListByPatientIdAsync(Guid patientId, CancellationToken ct);
+
     Task UpdateAsync(Prescription prescription, CancellationToken ct);
 }

@@ -12,6 +12,8 @@ public interface IAppointmentRepository
 
     Task<Appointment?> GetByIdForDoctorAsync(Guid appointmentId, Guid doctorId, CancellationToken ct);
 
+    Task<IReadOnlyList<Appointment>> ListByPatientIdAsync(Guid patientId, CancellationToken ct);
+
     Task<bool> ExistsConfirmedForSlotAtTimeAsync(
         Guid slotId,
         DateTime scheduledAtUtc,

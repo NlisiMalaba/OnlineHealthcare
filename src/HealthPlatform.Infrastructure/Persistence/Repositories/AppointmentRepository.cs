@@ -25,6 +25,13 @@ public sealed class AppointmentRepository(ApplicationDbContext db) : IAppointmen
             a => a.Id == appointmentId && a.DoctorId == doctorId,
             ct);
 
+    public async Task<IReadOnlyList<Appointment>> ListByPatientIdAsync(Guid patientId, CancellationToken ct) =>
+        await db.Appointments
+            .AsNoTracking()
+            .Where(a => a.PatientId == patientId)
+            .OrderByDescending(a => a.ScheduledAtUtc)
+            .ToListAsync(ct);
+
     public Task<bool> ExistsConfirmedForSlotAtTimeAsync(
         Guid slotId,
         DateTime scheduledAtUtc,

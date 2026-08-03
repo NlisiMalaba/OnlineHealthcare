@@ -38,6 +38,13 @@ public sealed class PrescriptionRepository(ApplicationDbContext db) : IPrescript
             .OrderByDescending(p => p.IssuedAtUtc)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Prescription>> ListByPatientIdAsync(Guid patientId, CancellationToken ct) =>
+        await db.Prescriptions
+            .AsNoTracking()
+            .Where(p => p.PatientId == patientId)
+            .OrderByDescending(p => p.IssuedAtUtc)
+            .ToListAsync(ct);
+
     public Task UpdateAsync(Prescription prescription, CancellationToken ct) =>
         db.SaveChangesAsync(ct);
 }
