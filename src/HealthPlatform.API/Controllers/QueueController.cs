@@ -2,6 +2,7 @@ using HealthPlatform.API.Mapping;
 using HealthPlatform.API.Requests.Queue;
 using HealthPlatform.Application.Security;
 using HealthPlatform.Application.Queue;
+using HealthPlatform.Application.Queue.Manage;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,12 @@ public sealed class QueueController(ISender sender) : ControllerBase
         var entry = await sender.Send(QueueCommandMapper.ToJoinCommand(request), ct);
         return Created($"/api/v1/queue/entries/{entry.Id}", entry);
     }
+
+    [HttpGet("me")]
+    [Authorize(Policy = AuthorizationPolicies.Doctor)]
+    [ProducesResponseType(typeof(IReadOnlyList<QueueEntryDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<QueueEntryDto>>> ListMineAsync(CancellationToken ct) =>
+        Ok(await sender.Send(new ListDoctorQueueQuery(), ct));
 
     [HttpPost("advance")]
     [Authorize(Roles = $"{ApplicationRoles.Doctor},{ApplicationRoles.Admin}")]

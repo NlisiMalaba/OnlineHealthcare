@@ -70,16 +70,17 @@ class _AdherencePageState extends State<AdherencePage> {
                               : TextButton(
                                   child: const Text('Confirm'),
                                   onPressed: () async {
-                                    await context.read<PatientRepository>().confirmDose(
-                                          scheduleId: schedule.scheduleId,
-                                          scheduledAtUtc: schedule.nextDoseAtUtc!,
-                                        );
-                                    if (mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Dose confirmed')),
-                                      );
-                                      _load();
-                                    }
+                                    final messenger = ScaffoldMessenger.of(context);
+                                    final repo = context.read<PatientRepository>();
+                                    await repo.confirmDose(
+                                      scheduleId: schedule.scheduleId,
+                                      scheduledAtUtc: schedule.nextDoseAtUtc!,
+                                    );
+                                    if (!mounted) return;
+                                    messenger.showSnackBar(
+                                      const SnackBar(content: Text('Dose confirmed')),
+                                    );
+                                    _load();
                                   },
                                 ),
                         ),

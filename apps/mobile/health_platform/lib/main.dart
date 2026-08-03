@@ -4,12 +4,16 @@ import 'package:provider/provider.dart';
 
 import 'core/app_config.dart';
 import 'core/session/auth_session.dart';
+import 'data/demo_doctor_repository.dart';
 import 'data/demo_patient_repository.dart';
+import 'data/doctor_repository.dart';
+import 'data/http_doctor_repository.dart';
 import 'data/http_patient_repository.dart';
 import 'data/patient_repository.dart';
 import 'features/auth/login_page.dart';
-import 'features/home/patient_shell.dart';
 import 'features/emergency/emergency_api_client.dart';
+import 'features/home/doctor_shell.dart';
+import 'features/home/patient_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,16 +29,20 @@ class HealthPlatformApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repository = AppConfig.useDemoData
+    final patientRepository = AppConfig.useDemoData
         ? DemoPatientRepository(session: session)
         : HttpPatientRepository(session: session);
+    final doctorRepository = AppConfig.useDemoData
+        ? DemoDoctorRepository(session: session)
+        : HttpDoctorRepository(session: session);
 
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthSession>.value(value: session),
-        Provider<PatientRepository>.value(value: repository),
+        Provider<PatientRepository>.value(value: patientRepository),
+        Provider<DoctorRepository>.value(value: doctorRepository),
         Provider<EmergencyApiClient>.value(
-          value: repository is DemoPatientRepository
+          value: patientRepository is DemoPatientRepository
               ? StubEmergencyApiClient()
               : HttpEmergencyApiClient(session: session),
         ),
@@ -48,7 +56,9 @@ class HealthPlatformApp extends StatelessWidget {
             if (!auth.isAuthenticated) {
               return const LoginPage();
             }
-            return const PatientShell();
+            return auth.role == AppRole.doctor
+                ? const DoctorShell()
+                : const PatientShell();
           },
         ),
       ),

@@ -5,10 +5,13 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:health_platform/core/session/auth_session.dart';
+import 'package:health_platform/data/demo_doctor_repository.dart';
 import 'package:health_platform/data/demo_patient_repository.dart';
+import 'package:health_platform/data/doctor_repository.dart';
 import 'package:health_platform/data/patient_repository.dart';
 import 'package:health_platform/features/auth/login_page.dart';
 import 'package:health_platform/features/emergency/emergency_api_client.dart';
+import 'package:health_platform/features/home/doctor_shell.dart';
 import 'package:health_platform/features/home/patient_shell.dart';
 import 'package:health_platform/main.dart';
 
@@ -25,6 +28,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: session),
           Provider<PatientRepository>.value(value: DemoPatientRepository(session: session)),
+          Provider<DoctorRepository>.value(value: DemoDoctorRepository(session: session)),
         ],
         child: const MaterialApp(home: LoginPage()),
       ),
@@ -32,6 +36,7 @@ void main() {
 
     expect(find.text('Health Platform'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Doctor'), findsOneWidget);
   });
 
   testWidgets('demo login opens patient shell with SOS', (tester) async {
@@ -43,13 +48,16 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: session),
           Provider<PatientRepository>.value(value: repo),
+          Provider<DoctorRepository>.value(value: DemoDoctorRepository(session: session)),
           Provider<EmergencyApiClient>.value(value: StubEmergencyApiClient()),
         ],
         child: MaterialApp(
           home: Consumer<AuthSession>(
             builder: (context, auth, _) {
               if (!auth.isAuthenticated) return const LoginPage();
-              return const PatientShell();
+              return auth.role == AppRole.doctor
+                  ? const DoctorShell()
+                  : const PatientShell();
             },
           ),
         ),
@@ -64,6 +72,44 @@ void main() {
     await tester.tap(find.text('SOS'));
     await tester.pumpAndSettle();
     expect(find.text('Hold for emergency help'), findsOneWidget);
+  });
+
+  testWidgets('doctor demo login opens appointments workspace', (tester) async {
+    final session = AuthSession();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: session),
+          Provider<PatientRepository>.value(value: DemoPatientRepository(session: session)),
+          Provider<DoctorRepository>.value(value: DemoDoctorRepository(session: session)),
+          Provider<EmergencyApiClient>.value(value: StubEmergencyApiClient()),
+        ],
+        child: MaterialApp(
+          home: Consumer<AuthSession>(
+            builder: (context, auth, _) {
+              if (!auth.isAuthenticated) return const LoginPage();
+              return auth.role == AppRole.doctor
+                  ? const DoctorShell()
+                  : const PatientShell();
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Doctor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tendai Moyo'), findsWidgets);
+    expect(find.text('Join session'), findsOneWidget);
+
+    await tester.tap(find.text('Queue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Advance'), findsOneWidget);
+    expect(find.textContaining('Rudo Ncube'), findsWidgets);
   });
 
   testWidgets('app boots', (tester) async {
