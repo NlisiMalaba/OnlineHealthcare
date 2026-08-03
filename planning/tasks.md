@@ -547,7 +547,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 5.7, 31.3_
   - [x] 37.4 Implement AI Assistant chat interface in Flutter: text and voice input, symptom checker flow, emergency keyword UI response
     - _Requirements: 14.1, 14.5, 14.7_
-  - [ ] 37.5 Implement wellness, maternal, pediatric, mental health, and second opinion screens in Flutter
+  - [x] 37.5 Implement wellness, maternal, pediatric, mental health, and second opinion screens in Flutter
     - _Requirements: 22.3, 24.1, 25.1, 27.1, 28.1_
 
 - [ ] 38. Next.js Dashboards

@@ -13,6 +13,7 @@ import '../pharmacy/medication_order_page.dart';
 import '../prescriptions/prescriptions_page.dart';
 import '../profile/profile_page.dart';
 import '../search/doctor_search_page.dart';
+import '../specialty/specialty_hub_page.dart';
 import '../telemedicine/telemedicine_page.dart';
 
 class PatientShell extends StatefulWidget {
@@ -91,6 +92,14 @@ class _HomeDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         _QuickAction(
+          title: 'Specialty care',
+          subtitle: 'Wellness, maternal, pediatric, mood, second opinion',
+          icon: Icons.spa_outlined,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SpecialtyHubPage()),
+          ),
+        ),
+        _QuickAction(
           title: 'AI Assistant',
           subtitle: 'Symptom check, chat, and emergency guidance',
           icon: Icons.smart_toy_outlined,
@@ -129,6 +138,13 @@ class _CareHubPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        ListTile(
+          leading: const Icon(Icons.spa_outlined),
+          title: const Text('Specialty care'),
+          subtitle: const Text('Wellness, maternal, pediatric, mental health'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SpecialtyHubPage())),
+        ),
         ListTile(
           leading: const Icon(Icons.smart_toy_outlined),
           title: const Text('AI Assistant'),
@@ -171,6 +187,11 @@ class _MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: [
+        ListTile(
+          leading: const Icon(Icons.spa_outlined),
+          title: const Text('Specialty care'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SpecialtyHubPage())),
+        ),
         ListTile(
           leading: const Icon(Icons.smart_toy_outlined),
           title: const Text('AI Assistant'),
