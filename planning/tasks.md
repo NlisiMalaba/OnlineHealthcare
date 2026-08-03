@@ -545,7 +545,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 2.1, 4.8, 5.3, 6.1, 11.2, 26.1, 31.5_
   - [x] 37.3 Implement real-time features in Flutter: SignalR subscription for queue position updates, session duration ticks, in-session chat, and notification delivery
     - _Requirements: 5.7, 31.3_
-  - [ ] 37.4 Implement AI Assistant chat interface in Flutter: text and voice input, symptom checker flow, emergency keyword UI response
+  - [x] 37.4 Implement AI Assistant chat interface in Flutter: text and voice input, symptom checker flow, emergency keyword UI response
     - _Requirements: 14.1, 14.5, 14.7_
   - [ ] 37.5 Implement wellness, maternal, pediatric, mental health, and second opinion screens in Flutter
     - _Requirements: 22.3, 24.1, 25.1, 27.1, 28.1_

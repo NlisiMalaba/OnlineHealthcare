@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/session/auth_session.dart';
 import '../adherence/adherence_page.dart';
+import '../ai_assistant/ai_assistant_page.dart';
 import '../appointments/appointments_page.dart';
 import '../emergency/sos_home_page.dart';
 import '../health_records/health_record_page.dart';
@@ -90,6 +91,14 @@ class _HomeDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         _QuickAction(
+          title: 'AI Assistant',
+          subtitle: 'Symptom check, chat, and emergency guidance',
+          icon: Icons.smart_toy_outlined,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AiAssistantPage()),
+          ),
+        ),
+        _QuickAction(
           title: 'Find a doctor',
           subtitle: 'Search by specialty and distance',
           icon: Icons.search,
@@ -120,6 +129,12 @@ class _CareHubPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        ListTile(
+          leading: const Icon(Icons.smart_toy_outlined),
+          title: const Text('AI Assistant'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiAssistantPage())),
+        ),
         ListTile(
           leading: const Icon(Icons.medication_outlined),
           title: const Text('Prescriptions'),
@@ -156,6 +171,11 @@ class _MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: [
+        ListTile(
+          leading: const Icon(Icons.smart_toy_outlined),
+          title: const Text('AI Assistant'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiAssistantPage())),
+        ),
         ListTile(
           leading: const Icon(Icons.person_outline),
           title: const Text('Profile'),

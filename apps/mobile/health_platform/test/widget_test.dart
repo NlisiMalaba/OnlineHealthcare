@@ -5,10 +5,14 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:health_platform/core/session/auth_session.dart';
+import 'package:health_platform/data/ai_assistant_repository.dart';
+import 'package:health_platform/data/demo_ai_assistant_repository.dart';
 import 'package:health_platform/data/demo_doctor_repository.dart';
 import 'package:health_platform/data/demo_patient_repository.dart';
 import 'package:health_platform/data/doctor_repository.dart';
 import 'package:health_platform/data/patient_repository.dart';
+import 'package:health_platform/features/ai_assistant/ai_assistant_page.dart';
+import 'package:health_platform/features/ai_assistant/voice_input_service.dart';
 import 'package:health_platform/features/auth/login_page.dart';
 import 'package:health_platform/features/emergency/emergency_api_client.dart';
 import 'package:health_platform/features/home/doctor_shell.dart';
@@ -43,6 +47,8 @@ void main() {
         Provider<DoctorRepository>.value(
           value: doctorRepo ?? DemoDoctorRepository(session: session),
         ),
+        Provider<AiAssistantRepository>.value(value: DemoAiAssistantRepository()),
+        Provider<VoiceInputService Function()>.value(value: DemoVoiceInputService.new),
         Provider<EmergencyApiClient>.value(value: StubEmergencyApiClient()),
         Provider<TelemedicineRealtimeClient Function()>.value(
           value: DemoTelemedicineRealtimeClient.new,
@@ -187,6 +193,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Appointment confirmed'), findsOneWidget);
     inbox.dispose();
+  });
+
+  testWidgets('AI chat shows emergency banner on crisis keywords', (tester) async {
+    final session = AuthSession();
+    await session.signIn(accessToken: 't', displayName: 'Tendai');
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: session),
+          Provider<AiAssistantRepository>.value(value: DemoAiAssistantRepository()),
+          Provider<VoiceInputService Function()>.value(value: DemoVoiceInputService.new),
+        ],
+        child: const MaterialApp(home: AiAssistantPage()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'I want to die');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Emergency support'), findsOneWidget);
+    expect(find.textContaining('emergency services'), findsWidgets);
+    expect(find.text('Open SOS'), findsOneWidget);
+  });
+
+  testWidgets('symptom check returns conditions and doctors', (tester) async {
+    final session = AuthSession();
+    await session.signIn(accessToken: 't', displayName: 'Tendai');
+    final repo = DemoAiAssistantRepository();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: session),
+          Provider<AiAssistantRepository>.value(value: repo),
+          Provider<VoiceInputService Function()>.value(value: DemoVoiceInputService.new),
+        ],
+        child: const MaterialApp(home: AiAssistantPage()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Symptom check'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Describe your symptoms'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Fever'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Additional details'), 'mild headache');
+    await tester.ensureVisible(find.text('Check symptoms'));
+    await tester.tap(find.text('Check symptoms'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Possible conditions'), findsOneWidget);
+    expect(find.textContaining('clinical review'), findsWidgets);
+    expect(find.text('Recommended specialists'), findsOneWidget);
+    expect(find.text('Doctors on the platform'), findsOneWidget);
+    expect(find.text('Dr. Chipo Ncube'), findsOneWidget);
+  });
+
+  testWidgets('voice input fills chat transcript in demo', (tester) async {
+    final session = AuthSession();
+    await session.signIn(accessToken: 't', displayName: 'Tendai');
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: session),
+          Provider<AiAssistantRepository>.value(value: DemoAiAssistantRepository()),
+          Provider<VoiceInputService Function()>.value(value: DemoVoiceInputService.new),
+        ],
+        child: const MaterialApp(home: AiAssistantPage()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Voice input'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('fever'), findsWidgets);
+    expect(find.text('Voice input ready'), findsOneWidget);
   });
 
   testWidgets('app boots', (tester) async {
