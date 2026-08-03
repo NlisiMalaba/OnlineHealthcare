@@ -1,4 +1,5 @@
 import '../core/session/auth_session.dart';
+import '../realtime/realtime_models.dart';
 import 'models.dart';
 import 'patient_repository.dart';
 
@@ -15,6 +16,28 @@ class DemoPatientRepository implements PatientRepository {
     knownAllergies: const ['Penicillin'],
     chronicConditions: const ['Hypertension'],
   );
+
+  final _appointments = <PatientAppointment>[
+    PatientAppointment(
+      appointmentId: 'appt-physical-1',
+      doctorId: 'doc-1',
+      doctorName: 'Dr. Chipo Ncube',
+      slotId: 'slot-physical-1',
+      scheduledAtUtc: DateTime.now().toUtc().add(const Duration(hours: 3)),
+      status: 'Confirmed',
+      consultationType: 'Physical',
+    ),
+    PatientAppointment(
+      appointmentId: 'appt-virtual-1',
+      doctorId: 'doc-1',
+      doctorName: 'Dr. Chipo Ncube',
+      slotId: 'slot-virtual-1',
+      scheduledAtUtc: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      status: 'Confirmed',
+      consultationType: 'Virtual',
+    ),
+  ];
+
 
   final _doctors = <DoctorSearchResult>[
     DoctorSearchResult(
@@ -55,7 +78,6 @@ class DemoPatientRepository implements PatientRepository {
     ),
   ];
 
-  final _appointments = <PatientAppointment>[];
   final _orders = <MedicationOrder>[];
   final _nextOfKin = <NextOfKinContact>[
     const NextOfKinContact(
@@ -205,6 +227,29 @@ class DemoPatientRepository implements PatientRepository {
       channelName: 'demo-channel',
       rtcToken: 'demo-rtc-token',
       mode: mode,
+    );
+  }
+
+  @override
+  Future<PatientQueueEntry> joinClinicQueue(String appointmentId) async {
+    final appointment = _appointments.firstWhere(
+      (a) => a.appointmentId == appointmentId,
+      orElse: () => throw StateError('Appointment not found.'),
+    );
+    if (!appointment.consultationType.toLowerCase().contains('physical')) {
+      throw StateError('Only physical appointments can join the clinic queue.');
+    }
+    return PatientQueueEntry(
+      id: 'queue-$appointmentId',
+      appointmentId: appointmentId,
+      patientId: _profile.patientId,
+      doctorId: appointment.doctorId,
+      patientName: _profile.fullName,
+      appointmentScheduledAtUtc: appointment.scheduledAtUtc,
+      queuePosition: 4,
+      estimatedWaitMinutes: 75,
+      arrivalStatus: 'arrived',
+      joinedAtUtc: DateTime.now().toUtc(),
     );
   }
 

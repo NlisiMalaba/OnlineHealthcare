@@ -13,7 +13,14 @@ import 'package:health_platform/features/auth/login_page.dart';
 import 'package:health_platform/features/emergency/emergency_api_client.dart';
 import 'package:health_platform/features/home/doctor_shell.dart';
 import 'package:health_platform/features/home/patient_shell.dart';
+import 'package:health_platform/features/notifications/notifications_page.dart';
+import 'package:health_platform/features/queue/patient_queue_page.dart';
+import 'package:health_platform/features/telemedicine/telemedicine_session_page.dart';
 import 'package:health_platform/main.dart';
+import 'package:health_platform/realtime/notification_inbox.dart';
+import 'package:health_platform/realtime/notification_realtime_client.dart';
+import 'package:health_platform/realtime/queue_realtime_client.dart';
+import 'package:health_platform/realtime/telemedicine_realtime_client.dart';
 
 void main() {
   setUpAll(() {
@@ -21,18 +28,46 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('login page shows sign in controls', (tester) async {
-    final session = AuthSession();
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: session),
-          Provider<PatientRepository>.value(value: DemoPatientRepository(session: session)),
-          Provider<DoctorRepository>.value(value: DemoDoctorRepository(session: session)),
-        ],
-        child: const MaterialApp(home: LoginPage()),
+  MultiProvider buildShellApp({
+    required AuthSession session,
+    PatientRepository? patientRepo,
+    DoctorRepository? doctorRepo,
+  }) {
+    final inbox = NotificationInbox(client: DemoNotificationRealtimeClient());
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: session),
+        Provider<PatientRepository>.value(
+          value: patientRepo ?? DemoPatientRepository(session: session),
+        ),
+        Provider<DoctorRepository>.value(
+          value: doctorRepo ?? DemoDoctorRepository(session: session),
+        ),
+        Provider<EmergencyApiClient>.value(value: StubEmergencyApiClient()),
+        Provider<TelemedicineRealtimeClient Function()>.value(
+          value: DemoTelemedicineRealtimeClient.new,
+        ),
+        Provider<QueueRealtimeClient Function()>.value(
+          value: DemoQueueRealtimeClient.new,
+        ),
+        ChangeNotifierProvider<NotificationInbox>.value(value: inbox),
+      ],
+      child: MaterialApp(
+        home: Consumer<AuthSession>(
+          builder: (context, auth, _) {
+            if (!auth.isAuthenticated) return const LoginPage();
+            return auth.role == AppRole.doctor
+                ? const DoctorShell()
+                : const PatientShell();
+          },
+        ),
       ),
     );
+  }
+
+  testWidgets('login page shows sign in controls', (tester) async {
+    final session = AuthSession();
+    await tester.pumpWidget(buildShellApp(session: session));
 
     expect(find.text('Health Platform'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
@@ -41,28 +76,7 @@ void main() {
 
   testWidgets('demo login opens patient shell with SOS', (tester) async {
     final session = AuthSession();
-    final repo = DemoPatientRepository(session: session);
-
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: session),
-          Provider<PatientRepository>.value(value: repo),
-          Provider<DoctorRepository>.value(value: DemoDoctorRepository(session: session)),
-          Provider<EmergencyApiClient>.value(value: StubEmergencyApiClient()),
-        ],
-        child: MaterialApp(
-          home: Consumer<AuthSession>(
-            builder: (context, auth, _) {
-              if (!auth.isAuthenticated) return const LoginPage();
-              return auth.role == AppRole.doctor
-                  ? const DoctorShell()
-                  : const PatientShell();
-            },
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(buildShellApp(session: session));
 
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
@@ -76,27 +90,7 @@ void main() {
 
   testWidgets('doctor demo login opens appointments workspace', (tester) async {
     final session = AuthSession();
-
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: session),
-          Provider<PatientRepository>.value(value: DemoPatientRepository(session: session)),
-          Provider<DoctorRepository>.value(value: DemoDoctorRepository(session: session)),
-          Provider<EmergencyApiClient>.value(value: StubEmergencyApiClient()),
-        ],
-        child: MaterialApp(
-          home: Consumer<AuthSession>(
-            builder: (context, auth, _) {
-              if (!auth.isAuthenticated) return const LoginPage();
-              return auth.role == AppRole.doctor
-                  ? const DoctorShell()
-                  : const PatientShell();
-            },
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(buildShellApp(session: session));
 
     await tester.tap(find.text('Doctor'));
     await tester.pumpAndSettle();
@@ -110,6 +104,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Advance'), findsOneWidget);
     expect(find.textContaining('Rudo Ncube'), findsWidgets);
+  });
+
+  testWidgets('realtime session duration and chat work in demo', (tester) async {
+    final session = AuthSession();
+    await session.signIn(accessToken: 't', displayName: 'Tendai');
+    final repo = DemoPatientRepository(session: session);
+    final appointments = await repo.listAppointments();
+    final virtual = appointments.firstWhere((a) => a.consultationType == 'Virtual');
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: session),
+          Provider<PatientRepository>.value(value: repo),
+          Provider<TelemedicineRealtimeClient Function()>.value(
+            value: DemoTelemedicineRealtimeClient.new,
+          ),
+        ],
+        child: MaterialApp(
+          home: TelemedicineSessionPage(appointment: virtual),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Duration'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Hello doctor');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pump();
+    expect(find.text('Hello doctor'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.textContaining('00:0'), findsWidgets);
+  });
+
+  testWidgets('queue page receives live position updates', (tester) async {
+    final session = AuthSession();
+    await session.signIn(accessToken: 't', displayName: 'Tendai');
+    final repo = DemoPatientRepository(session: session);
+    final appointments = await repo.listAppointments();
+    final physical = appointments.firstWhere((a) => a.consultationType == 'Physical');
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: session),
+          Provider<PatientRepository>.value(value: repo),
+          Provider<QueueRealtimeClient Function()>.value(
+            value: DemoQueueRealtimeClient.new,
+          ),
+        ],
+        child: MaterialApp(
+          home: PatientQueuePage(appointment: physical),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('Clinic queue'), findsOneWidget);
+    expect(find.textContaining('#'), findsWidgets);
+
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Estimated wait'), findsOneWidget);
+  });
+
+  testWidgets('notification inbox receives demo delivery', (tester) async {
+    final inbox = NotificationInbox(client: DemoNotificationRealtimeClient());
+    await inbox.start();
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: inbox,
+        child: const MaterialApp(home: Scaffold(body: NotificationBellButton())),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(Badge), findsOneWidget);
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Appointment confirmed'), findsOneWidget);
+    inbox.dispose();
   });
 
   testWidgets('app boots', (tester) async {

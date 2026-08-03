@@ -7,6 +7,7 @@ import '../appointments/appointments_page.dart';
 import '../emergency/sos_home_page.dart';
 import '../health_records/health_record_page.dart';
 import '../next_of_kin/next_of_kin_page.dart';
+import '../notifications/notifications_page.dart';
 import '../pharmacy/medication_order_page.dart';
 import '../prescriptions/prescriptions_page.dart';
 import '../profile/profile_page.dart';
@@ -45,6 +46,7 @@ class _PatientShellState extends State<PatientShell> {
       appBar: AppBar(
         title: Text(_titles[_index]),
         actions: [
+          const NotificationBellButton(),
           if (_index == 0)
             IconButton(
               tooltip: 'Sign out',

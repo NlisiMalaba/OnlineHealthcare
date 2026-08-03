@@ -1,3 +1,4 @@
+using HealthPlatform.Application.Notifications.Realtime;
 using Microsoft.Extensions.Logging;
 
 namespace HealthPlatform.Application.Notifications;
@@ -8,6 +9,7 @@ public sealed class NotificationDispatcher(
     INotificationChannelGatewayResolver gatewayResolver,
     INotificationLogWriter notificationLogWriter,
     ICriticalNotificationSmsFallbackService criticalSmsFallbackService,
+    INotificationRealtimeNotifier realtimeNotifier,
     ILogger<NotificationDispatcher> logger) : INotificationDispatcher
 {
     public async Task<NotificationDispatchResult> DispatchAsync(
@@ -44,8 +46,29 @@ public sealed class NotificationDispatcher(
             channelResults.Any(result => result.Succeeded));
 
         await notificationLogWriter.RecordDispatchAsync(request, recipient, channelResults, ct);
+        await PublishInAppAsync(request, ct);
 
         return new NotificationDispatchResult(channelResults);
+    }
+
+    private Task PublishInAppAsync(NotificationDispatchRequest request, CancellationToken ct)
+    {
+        if (!request.UserId.HasValue)
+        {
+            return Task.CompletedTask;
+        }
+
+        return realtimeNotifier.PublishAsync(
+            new InAppNotificationRealtimeDto(
+                Guid.CreateVersion7(),
+                request.UserId,
+                request.EventType,
+                request.Content.Title,
+                request.Content.Body,
+                request.Criticality.ToString(),
+                DateTime.UtcNow,
+                request.Content.Data),
+            ct);
     }
 
     private static bool ShouldScheduleCriticalSmsFallback(

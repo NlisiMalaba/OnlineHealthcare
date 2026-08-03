@@ -1,4 +1,5 @@
 using HealthPlatform.Application.Notifications;
+using HealthPlatform.Application.Notifications.Realtime;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
@@ -250,11 +251,59 @@ public sealed class NotificationDispatcherTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task DispatchAsync_PublishesInAppRealtimeNotification_WhenUserIdPresent()
+    {
+        var userId = Guid.CreateVersion7();
+        var realtime = new Mock<INotificationRealtimeNotifier>();
+        realtime
+            .Setup(notifier => notifier.PublishAsync(
+                It.IsAny<InAppNotificationRealtimeDto>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var emailGateway = new Mock<IEmailNotificationGateway>();
+        emailGateway.SetupGet(gateway => gateway.Provider).Returns(NotificationChannelProviders.Logging);
+        emailGateway.SetupGet(gateway => gateway.IsConfigured).Returns(true);
+        emailGateway
+            .Setup(gateway => gateway.TrySendAsync(It.IsAny<EmailNotificationDeliveryRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        var gatewayResolver = new Mock<INotificationChannelGatewayResolver>();
+        gatewayResolver.Setup(resolver => resolver.ResolveEmail()).Returns(emailGateway.Object);
+
+        var dispatcher = CreateDispatcher(
+            new DefaultNotificationPreferenceResolver(),
+            new FixedRecipientResolver(),
+            gatewayResolver.Object,
+            realtimeNotifier: realtime.Object);
+
+        await dispatcher.DispatchAsync(
+            new NotificationDispatchRequest(
+                userId,
+                NotificationRecipientType.Patient,
+                NotificationEventTypes.AppointmentConfirmed,
+                NotificationCriticality.Standard,
+                new NotificationContent("Title", "Body"),
+                Channels: [NotificationChannel.Email]),
+            CancellationToken.None);
+
+        realtime.Verify(
+            notifier => notifier.PublishAsync(
+                It.Is<InAppNotificationRealtimeDto>(dto =>
+                    dto.UserId == userId
+                    && dto.EventType == NotificationEventTypes.AppointmentConfirmed
+                    && dto.Title == "Title"),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
     private static NotificationDispatcher CreateDispatcher(
         INotificationPreferenceResolver preferenceResolver,
         INotificationRecipientResolver recipientResolver,
         INotificationChannelGatewayResolver gatewayResolver,
-        ICriticalNotificationSmsFallbackService? smsFallbackService = null)
+        ICriticalNotificationSmsFallbackService? smsFallbackService = null,
+        INotificationRealtimeNotifier? realtimeNotifier = null)
     {
         var logWriter = new Mock<INotificationLogWriter>();
         logWriter
@@ -266,6 +315,7 @@ public sealed class NotificationDispatcherTests
             .Returns(Task.CompletedTask);
 
         smsFallbackService ??= new Mock<ICriticalNotificationSmsFallbackService>().Object;
+        realtimeNotifier ??= new Mock<INotificationRealtimeNotifier>().Object;
 
         return new NotificationDispatcher(
             preferenceResolver,
@@ -273,6 +323,7 @@ public sealed class NotificationDispatcherTests
             gatewayResolver,
             logWriter.Object,
             smsFallbackService,
+            realtimeNotifier,
             NullLogger<NotificationDispatcher>.Instance);
     }
 

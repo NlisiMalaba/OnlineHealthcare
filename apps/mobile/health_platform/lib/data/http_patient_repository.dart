@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../core/api_exception.dart';
 import '../core/app_config.dart';
 import '../core/session/auth_session.dart';
+import '../realtime/realtime_models.dart';
 import 'models.dart';
 import 'patient_repository.dart';
 
@@ -271,6 +272,30 @@ class HttpPatientRepository implements PatientRepository {
       channelName: body['channelName'] as String,
       rtcToken: body['rtcToken'] as String,
       mode: body['mode'].toString(),
+    );
+  }
+
+  @override
+  Future<PatientQueueEntry> joinClinicQueue(String appointmentId) async {
+    final body = await _json(
+      await _client.post(
+        _uri('/api/v1/queue/join'),
+        headers: _headers,
+        body: jsonEncode({'appointmentId': appointmentId}),
+      ),
+    );
+    return PatientQueueEntry(
+      id: body['id']?.toString() ?? '',
+      appointmentId: body['appointmentId']?.toString() ?? appointmentId,
+      patientId: body['patientId']?.toString() ?? '',
+      doctorId: body['doctorId']?.toString() ?? '',
+      patientName: body['patientName']?.toString() ?? '',
+      appointmentScheduledAtUtc:
+          DateTime.tryParse(body['appointmentScheduledAtUtc']?.toString() ?? '') ?? DateTime.now().toUtc(),
+      queuePosition: body['queuePosition'] as int? ?? 0,
+      estimatedWaitMinutes: body['estimatedWaitMinutes'] as int? ?? 0,
+      arrivalStatus: body['arrivalStatus']?.toString() ?? '',
+      joinedAtUtc: DateTime.tryParse(body['joinedAtUtc']?.toString() ?? '') ?? DateTime.now().toUtc(),
     );
   }
 

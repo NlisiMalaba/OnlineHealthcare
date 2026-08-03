@@ -543,7 +543,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 1.1, 3.1, 4.1, 5.1, 6.3, 7.1, 9.2, 11.3, 10.1, 19.3_
   - [x] 37.2 Implement doctor-facing screens in Flutter mobile: appointment list, telemedicine session, prescription issuance, patient health record (with access control), referral creation, queue management
     - _Requirements: 2.1, 4.8, 5.3, 6.1, 11.2, 26.1, 31.5_
-  - [ ] 37.3 Implement real-time features in Flutter: SignalR subscription for queue position updates, session duration ticks, in-session chat, and notification delivery
+  - [x] 37.3 Implement real-time features in Flutter: SignalR subscription for queue position updates, session duration ticks, in-session chat, and notification delivery
     - _Requirements: 5.7, 31.3_
   - [ ] 37.4 Implement AI Assistant chat interface in Flutter: text and voice input, symptom checker flow, emergency keyword UI response
     - _Requirements: 14.1, 14.5, 14.7_

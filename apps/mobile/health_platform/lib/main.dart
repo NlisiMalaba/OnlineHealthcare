@@ -14,6 +14,10 @@ import 'features/auth/login_page.dart';
 import 'features/emergency/emergency_api_client.dart';
 import 'features/home/doctor_shell.dart';
 import 'features/home/patient_shell.dart';
+import 'realtime/notification_inbox.dart';
+import 'realtime/notification_realtime_client.dart';
+import 'realtime/queue_realtime_client.dart';
+import 'realtime/telemedicine_realtime_client.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +40,11 @@ class HealthPlatformApp extends StatelessWidget {
         ? DemoDoctorRepository(session: session)
         : HttpDoctorRepository(session: session);
 
+    final notificationClient = AppConfig.useDemoData
+        ? DemoNotificationRealtimeClient()
+        : SignalRNotificationRealtimeClient(session: session);
+    final inbox = NotificationInbox(client: notificationClient);
+
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthSession>.value(value: session),
@@ -46,6 +55,17 @@ class HealthPlatformApp extends StatelessWidget {
               ? StubEmergencyApiClient()
               : HttpEmergencyApiClient(session: session),
         ),
+        Provider<TelemedicineRealtimeClient Function()>.value(
+          value: () => AppConfig.useDemoData
+              ? DemoTelemedicineRealtimeClient()
+              : SignalRTelemedicineRealtimeClient(session: session),
+        ),
+        Provider<QueueRealtimeClient Function()>.value(
+          value: () => AppConfig.useDemoData
+              ? DemoQueueRealtimeClient()
+              : SignalRQueueRealtimeClient(session: session),
+        ),
+        ChangeNotifierProvider<NotificationInbox>.value(value: inbox),
       ],
       child: MaterialApp(
         title: 'Health Platform',
@@ -56,6 +76,9 @@ class HealthPlatformApp extends StatelessWidget {
             if (!auth.isAuthenticated) {
               return const LoginPage();
             }
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              context.read<NotificationInbox>().start();
+            });
             return auth.role == AppRole.doctor
                 ? const DoctorShell()
                 : const PatientShell();

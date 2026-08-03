@@ -9,6 +9,7 @@ import '../doctor_patients/doctor_patients_page.dart';
 import '../doctor_prescriptions/issue_prescription_page.dart';
 import '../doctor_queue/doctor_queue_page.dart';
 import '../doctor_referrals/create_referral_page.dart';
+import '../notifications/notifications_page.dart';
 
 class DoctorShell extends StatefulWidget {
   const DoctorShell({super.key});
@@ -42,6 +43,7 @@ class _DoctorShellState extends State<DoctorShell> {
       appBar: AppBar(
         title: Text(_titles[_index]),
         actions: [
+          const NotificationBellButton(),
           if (_index == 0)
             IconButton(
               tooltip: 'Sign out',

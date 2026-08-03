@@ -1,4 +1,5 @@
 import 'models.dart';
+import '../realtime/realtime_models.dart';
 
 abstract class PatientRepository {
   Future<void> register({
@@ -44,6 +45,8 @@ abstract class PatientRepository {
   Future<void> cancelAppointment(String appointmentId, {String? reason});
 
   Future<TelemedicineJoinResult> joinTelemedicine(String appointmentId, {String mode = 'Video'});
+
+  Future<PatientQueueEntry> joinClinicQueue(String appointmentId);
 
   Future<List<PrescriptionItem>> listPrescriptions();
 

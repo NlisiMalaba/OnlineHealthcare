@@ -150,6 +150,7 @@ builder.Services.AddTelemedicineRealtime(builder.Configuration);
 builder.Services.AddPharmacyRealtime();
 builder.Services.AddQueueRealtime();
 builder.Services.AddEmergencySosRealtime();
+builder.Services.AddNotificationRealtime();
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -194,6 +195,7 @@ app.MapHub<HealthPlatform.API.Hubs.TelemedicineHub>("/hubs/telemedicine");
 app.MapHub<HealthPlatform.API.Hubs.PharmacyHub>("/hubs/pharmacy");
 app.MapHub<HealthPlatform.API.Hubs.QueueHub>("/hubs/queue");
 app.MapHub<HealthPlatform.API.Hubs.EmergencySosHub>("/hubs/emergency-sos");
+app.MapHub<HealthPlatform.API.Hubs.NotificationsHub>("/hubs/notifications");
 
 if (app.Environment.IsDevelopment())
 {

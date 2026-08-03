@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/models.dart';
 import '../../data/patient_repository.dart';
+import '../queue/patient_queue_page.dart';
 import '../telemedicine/telemedicine_session_page.dart';
 
 class AppointmentsPage extends StatefulWidget {
@@ -53,6 +54,8 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
               final appointment = items[index];
               final canJoin = appointment.status == 'Confirmed' &&
                   appointment.consultationType.toLowerCase().contains('virtual');
+              final canJoinQueue = appointment.status == 'Confirmed' &&
+                  appointment.consultationType.toLowerCase().contains('physical');
               return Material(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -74,6 +77,18 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => TelemedicineSessionPage(appointment: appointment),
+                              ),
+                            );
+                          },
+                        ),
+                      if (canJoinQueue)
+                        IconButton(
+                          tooltip: 'Clinic queue',
+                          icon: const Icon(Icons.queue),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => PatientQueuePage(appointment: appointment),
                               ),
                             );
                           },

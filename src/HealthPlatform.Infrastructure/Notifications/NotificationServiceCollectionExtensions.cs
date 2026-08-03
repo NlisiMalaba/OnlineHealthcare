@@ -3,6 +3,7 @@ using HealthPlatform.Application.Admin.Disputes;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Notifications;
+using HealthPlatform.Application.Notifications.Realtime;
 using HealthPlatform.Application.Payments;
 using HealthPlatform.Application.Payments.CreditLine;
 using HealthPlatform.Application.Payments.CreditScoring;
@@ -45,6 +46,7 @@ public static class NotificationServiceCollectionExtensions
         services.AddSingleton<IEmailNotificationGateway, SendGridEmailNotificationGateway>();
         services.AddSingleton<IEmailNotificationGateway, SesEmailNotificationGateway>();
         services.AddSingleton<INotificationChannelGatewayResolver, NotificationChannelGatewayResolver>();
+        services.AddSingleton<INotificationRealtimeNotifier, NoOpNotificationRealtimeNotifier>();
         services.AddScoped<INotificationRecipientResolver, IdentityNotificationRecipientResolver>();
         services.AddScoped<IUserRoleResolver, IdentityUserRoleResolver>();
         services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
