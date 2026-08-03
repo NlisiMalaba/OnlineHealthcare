@@ -257,6 +257,11 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
 
     public CapturingChildGrowthOutOfRangeNotifier ChildGrowthOutOfRangeNotifier => _childGrowthOutOfRangeNotifier;
 
+    private readonly CapturingEmergencyServicesDispatchClient _emergencyServicesDispatchClient = new();
+
+    public CapturingEmergencyServicesDispatchClient EmergencyServicesDispatchClient =>
+        _emergencyServicesDispatchClient;
+
     public PatientRegistrationTestHost(
         IAppointmentConfirmationNotifier? appointmentConfirmationNotifier = null,
         IAppointmentRescheduleNotifier? appointmentRescheduleNotifier = null,
@@ -358,6 +363,14 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<INextOfKinEmergencyAlertDeliveryCoordinator, NextOfKinEmergencyAlertDeliveryCoordinator>();
         services.AddScoped<INextOfKinNotificationRetryService, NextOfKinNotificationRetryService>();
         services.AddScoped<IEmergencyAlertDispatchService, EmergencyAlertDispatchService>();
+        services.AddScoped<HealthPlatform.Application.EmergencyResponse.IEmergencySosPayloadBuilder,
+            HealthPlatform.Application.EmergencyResponse.EmergencySosPayloadBuilder>();
+        services.AddScoped<HealthPlatform.Application.EmergencyResponse.IEmergencyResponseOrchestrator,
+            HealthPlatform.Application.EmergencyResponse.EmergencyResponseOrchestrator>();
+        services.AddSingleton<HealthPlatform.Application.EmergencyResponse.IEmergencyServicesDispatchClient>(
+            _emergencyServicesDispatchClient);
+        services.AddSingleton<HealthPlatform.Application.EmergencyResponse.IEmergencySosLocationBroadcaster,
+            HealthPlatform.Infrastructure.EmergencyResponse.NoOpEmergencySosLocationBroadcaster>();
         services.AddScoped<IMissedDoseDetectionDispatcher, MissedDoseDetectionDispatcher>();
         services.AddSingleton<IDrugInteractionChecker, StaticDrugInteractionChecker>();
         if (prescriptionIssuedNotifier is not null)

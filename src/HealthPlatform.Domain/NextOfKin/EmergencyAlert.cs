@@ -1,4 +1,5 @@
 using HealthPlatform.Domain.Common;
+using HealthPlatform.Domain.ValueObjects;
 
 namespace HealthPlatform.Domain.NextOfKin;
 
@@ -23,6 +24,22 @@ public sealed class EmergencyAlert : Entity
 
     public DateTime TriggeredAtUtc { get; private set; }
 
+    public double? Latitude { get; private set; }
+
+    public double? Longitude { get; private set; }
+
+    public bool HasLocation => Latitude.HasValue && Longitude.HasValue;
+
+    public DateTime? ResolvedAtUtc { get; private set; }
+
+    public string? RespondingParty { get; private set; }
+
+    public string? Outcome { get; private set; }
+
+    public Guid? ResolvedByActorId { get; private set; }
+
+    public bool IsResolved => ResolvedAtUtc.HasValue;
+
     public EmergencyAlertOverallStatus OverallStatus { get; private set; }
 
     public IReadOnlyCollection<EmergencyAlertContactDelivery> ContactDeliveries => _contactDeliveries;
@@ -33,7 +50,9 @@ public sealed class EmergencyAlert : Entity
         string triggerReason,
         DateTime triggeredAtUtc,
         Guid? triggeredByDoctorId = null,
-        Guid? appointmentId = null)
+        Guid? appointmentId = null,
+        double? latitude = null,
+        double? longitude = null)
     {
         if (patientId == Guid.Empty)
         {
@@ -55,6 +74,20 @@ public sealed class EmergencyAlert : Entity
             throw new ArgumentException("Doctor-triggered alerts require a doctor id.", nameof(triggeredByDoctorId));
         }
 
+        if (latitude.HasValue != longitude.HasValue)
+        {
+            throw new ArgumentException("Latitude and longitude must both be provided or both omitted.");
+        }
+
+        double? normalizedLatitude = null;
+        double? normalizedLongitude = null;
+        if (latitude.HasValue && longitude.HasValue)
+        {
+            var point = new GeoPoint(latitude.Value, longitude.Value);
+            normalizedLatitude = point.Latitude;
+            normalizedLongitude = point.Longitude;
+        }
+
         return new EmergencyAlert
         {
             Id = Guid.CreateVersion7(),
@@ -64,8 +97,18 @@ public sealed class EmergencyAlert : Entity
             AppointmentId = appointmentId,
             TriggerReason = triggerReason.Trim(),
             TriggeredAtUtc = triggeredAtUtc,
+            Latitude = normalizedLatitude,
+            Longitude = normalizedLongitude,
             OverallStatus = EmergencyAlertOverallStatus.NoContacts
         };
+    }
+
+    public void RecordLocation(double latitude, double longitude)
+    {
+        var point = new GeoPoint(latitude, longitude);
+        Latitude = point.Latitude;
+        Longitude = point.Longitude;
+        Touch();
     }
 
     public void MarkNoContactsAvailable()
@@ -86,6 +129,39 @@ public sealed class EmergencyAlert : Entity
     public void RefreshOverallStatus()
     {
         OverallStatus = ComputeOverallStatus(_contactDeliveries);
+        Touch();
+    }
+
+    public void Resolve(
+        DateTime resolvedAtUtc,
+        string respondingParty,
+        string outcome,
+        Guid? resolvedByActorId = null)
+    {
+        if (IsResolved)
+        {
+            throw new EmergencyAlertAlreadyResolvedException(Id);
+        }
+
+        if (resolvedAtUtc.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("Resolved time must be UTC.", nameof(resolvedAtUtc));
+        }
+
+        if (string.IsNullOrWhiteSpace(respondingParty))
+        {
+            throw new ArgumentException("Responding party is required.", nameof(respondingParty));
+        }
+
+        if (string.IsNullOrWhiteSpace(outcome))
+        {
+            throw new ArgumentException("Outcome is required.", nameof(outcome));
+        }
+
+        ResolvedAtUtc = resolvedAtUtc;
+        RespondingParty = respondingParty.Trim();
+        Outcome = outcome.Trim();
+        ResolvedByActorId = resolvedByActorId;
         Touch();
     }
 

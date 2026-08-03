@@ -7,4 +7,6 @@ public sealed record EmergencyAlertDispatchRequest(
     EmergencyAlertTriggerSource TriggerSource,
     string TriggerReason,
     Guid? TriggeredByDoctorId = null,
-    Guid? AppointmentId = null);
+    Guid? AppointmentId = null,
+    double? Latitude = null,
+    double? Longitude = null);

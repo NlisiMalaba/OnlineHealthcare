@@ -31,6 +31,13 @@ public sealed class PrescriptionRepository(ApplicationDbContext db) : IPrescript
             .Where(p => p.DoctorId == doctorId)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Prescription>> ListActiveByPatientIdAsync(Guid patientId, CancellationToken ct) =>
+        await db.Prescriptions
+            .AsNoTracking()
+            .Where(p => p.PatientId == patientId && p.Status == PrescriptionStatus.Active)
+            .OrderByDescending(p => p.IssuedAtUtc)
+            .ToListAsync(ct);
+
     public Task UpdateAsync(Prescription prescription, CancellationToken ct) =>
         db.SaveChangesAsync(ct);
 }

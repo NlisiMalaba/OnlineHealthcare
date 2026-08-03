@@ -11,4 +11,8 @@ public static class AuditActions
     public const string HealthRecordAccessed = "health_record_accessed";
 
     public const string SecondOpinionRestrictionViolation = "second_opinion_restriction_violation";
+
+    public const string EmergencySosTriggered = "emergency_sos_triggered";
+
+    public const string EmergencyAlertResolved = "emergency_alert_resolved";
 }

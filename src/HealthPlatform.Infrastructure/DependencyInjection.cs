@@ -183,6 +183,14 @@ public static class DependencyInjection
         services.AddScoped<INextOfKinEmergencyAlertDeliveryCoordinator, NextOfKinEmergencyAlertDeliveryCoordinator>();
         services.AddScoped<INextOfKinNotificationDeliveryRepository, NextOfKinNotificationDeliveryRepository>();
         services.AddScoped<INextOfKinNotificationRetryService, NextOfKinNotificationRetryService>();
+        services.AddScoped<HealthPlatform.Application.EmergencyResponse.IEmergencySosPayloadBuilder,
+            HealthPlatform.Application.EmergencyResponse.EmergencySosPayloadBuilder>();
+        services.AddScoped<HealthPlatform.Application.EmergencyResponse.IEmergencyResponseOrchestrator,
+            HealthPlatform.Application.EmergencyResponse.EmergencyResponseOrchestrator>();
+        services.AddScoped<HealthPlatform.Application.EmergencyResponse.IEmergencyServicesDispatchClient,
+            HealthPlatform.Infrastructure.EmergencyResponse.LoggingEmergencyServicesDispatchClient>();
+        services.AddScoped<HealthPlatform.Application.EmergencyResponse.IEmergencySosLocationBroadcaster,
+            HealthPlatform.Infrastructure.EmergencyResponse.NoOpEmergencySosLocationBroadcaster>();
         services.AddScoped<IMissedDoseDetectionDispatcher, MissedDoseDetectionDispatcher>();
         services.AddScoped<IMedicationOrderRepository, MedicationOrderRepository>();
         services.AddScoped<ILabOrderRepository, LabOrderRepository>();

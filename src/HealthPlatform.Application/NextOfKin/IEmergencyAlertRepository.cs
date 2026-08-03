@@ -19,6 +19,8 @@ public interface IEmergencyAlertRepository
 
     Task UpdateContactDeliveryAsync(EmergencyAlertContactDelivery delivery, CancellationToken ct);
 
+    Task UpdateAsync(EmergencyAlert alert, CancellationToken ct);
+
     Task UpdateOverallStatusAsync(Guid alertId, CancellationToken ct);
 
     Task SaveChangesAsync(CancellationToken ct);

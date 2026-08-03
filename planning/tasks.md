@@ -528,14 +528,14 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [ ]* 35.4 Write unit tests for reading normalization and out-of-range threshold evaluation
     - _Requirements: 18.3_
 
-- [ ] 36. Emergency Response Integration (Future Phase — Scaffold Only)
-  - [ ] 36.1 Implement manual SOS button in Flutter app: on activation, trigger emergency alert to next-of-kin and local emergency services webhook; transmit patient GPS location, health record summary, and active prescriptions
+- [x] 36. Emergency Response Integration (Future Phase — Scaffold Only)
+  - [x] 36.1 Implement manual SOS button in Flutter app: on activation, trigger emergency alert to next-of-kin and local emergency services webhook; transmit patient GPS location, health record summary, and active prescriptions
     - _Requirements: 19.3, 19.4_
-  - [ ] 36.2 Scaffold IoT-triggered collapse detection handler: on critical biometric reading indicating collapse, trigger same emergency alert flow as manual SOS
+  - [x] 36.2 Scaffold IoT-triggered collapse detection handler: on critical biometric reading indicating collapse, trigger same emergency alert flow as manual SOS
     - _Requirements: 19.1, 19.2_
-  - [ ] 36.3 Implement emergency alert resolution logging: record resolution time, responding party, and outcome in AuditLog
+  - [x] 36.3 Implement emergency alert resolution logging: record resolution time, responding party, and outcome in AuditLog
     - _Requirements: 19.5_
-  - [ ]* 36.4 Write unit tests for SOS trigger with no GPS location and emergency alert audit log completeness
+  - [x]* 36.4 Write unit tests for SOS trigger with no GPS location and emergency alert audit log completeness
     - _Requirements: 19.3, 19.5_
 
 - [ ] 37. Flutter Mobile & Web Client

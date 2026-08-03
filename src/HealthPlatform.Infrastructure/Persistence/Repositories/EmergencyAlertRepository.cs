@@ -40,6 +40,12 @@ public sealed class EmergencyAlertRepository(ApplicationDbContext db) : IEmergen
         return Task.CompletedTask;
     }
 
+    public Task UpdateAsync(EmergencyAlert alert, CancellationToken ct)
+    {
+        db.EmergencyAlerts.Update(alert);
+        return Task.CompletedTask;
+    }
+
     public async Task UpdateOverallStatusAsync(Guid alertId, CancellationToken ct)
     {
         var alert = await db.EmergencyAlerts.FirstOrDefaultAsync(record => record.Id == alertId, ct);

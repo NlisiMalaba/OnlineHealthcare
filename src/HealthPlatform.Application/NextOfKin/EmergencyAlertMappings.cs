@@ -16,7 +16,15 @@ public static class EmergencyAlertMappings
             alert.OverallStatus,
             alert.ContactDeliveries
                 .Select(delivery => delivery.ToDto())
-                .ToList());
+                .ToList(),
+            alert.Latitude,
+            alert.Longitude,
+            alert.HasLocation,
+            alert.IsResolved,
+            alert.ResolvedAtUtc,
+            alert.RespondingParty,
+            alert.Outcome,
+            alert.ResolvedByActorId);
 
     public static EmergencyAlertContactDeliveryDto ToDto(this EmergencyAlertContactDelivery delivery) =>
         new(

@@ -1481,6 +1481,16 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("OverallStatus")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -1488,6 +1498,16 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedByActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RespondingParty")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("TriggerReason")
                         .IsRequired()
@@ -1511,6 +1531,8 @@ namespace HealthPlatform.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("ResolvedAtUtc");
 
                     b.HasIndex("TriggeredAtUtc");
 

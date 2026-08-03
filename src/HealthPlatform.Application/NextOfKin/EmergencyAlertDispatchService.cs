@@ -26,7 +26,9 @@ public sealed class EmergencyAlertDispatchService(
             request.TriggerReason,
             triggeredAtUtc,
             request.TriggeredByDoctorId,
-            request.AppointmentId);
+            request.AppointmentId,
+            request.Latitude,
+            request.Longitude);
 
         var contacts = await nextOfKinRepository.ListByPatientIdAsync(request.PatientId, ct);
         if (contacts.Count == 0)
