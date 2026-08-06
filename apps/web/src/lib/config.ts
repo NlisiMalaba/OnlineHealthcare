@@ -1,0 +1,11 @@
+/** Runtime configuration for Next.js dashboards. */
+export const AppConfig = {
+  /** When true, screens use in-memory demo data (no live API required). */
+  useDemoData: process.env.NEXT_PUBLIC_USE_DEMO_DATA !== "false",
+
+  apiBaseUrl:
+    process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
+    "http://localhost:5080",
+
+  deviceFingerprint: "nextjs-doctor-dashboard",
+} as const;

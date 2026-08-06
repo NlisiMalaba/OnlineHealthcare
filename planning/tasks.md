@@ -551,7 +551,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 22.3, 24.1, 25.1, 27.1, 28.1_
 
 - [ ] 38. Next.js Dashboards
-  - [ ] 38.1 Implement Doctor Dashboard (Next.js): upcoming appointments, recent consultations, pending prescriptions, patient list, revenue analytics, patient analytics, CSV export
+  - [x] 38.1 Implement Doctor Dashboard (Next.js): upcoming appointments, recent consultations, pending prescriptions, patient list, revenue analytics, patient analytics, CSV export
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
   - [ ] 38.2 Implement Pharmacy Dashboard (Next.js): real-time incoming orders, order status management, inventory management, daily summary report
     - _Requirements: 13.1, 13.2, 13.3, 13.5, 13.7_
