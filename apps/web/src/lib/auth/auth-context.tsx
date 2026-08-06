@@ -14,7 +14,7 @@ const TOKEN_KEY = "hp_dashboard_access_token";
 const NAME_KEY = "hp_dashboard_display_name";
 const ROLE_KEY = "hp_dashboard_role";
 
-export type DashboardRole = "doctor" | "pharmacy";
+export type DashboardRole = "doctor" | "pharmacy" | "admin";
 
 type AuthState = {
   accessToken: string | null;
@@ -29,7 +29,7 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null);
 
 function parseRole(value: string | null): DashboardRole | null {
-  if (value === "doctor" || value === "pharmacy") return value;
+  if (value === "doctor" || value === "pharmacy" || value === "admin") return value;
   return null;
 }
 
@@ -95,6 +95,7 @@ export function useAuth(): AuthState {
 }
 
 export function homePathForRole(role: DashboardRole | null): string {
+  if (role === "admin") return "/admin";
   if (role === "pharmacy") return "/pharmacy";
   if (role === "doctor") return "/doctor";
   return "/login";

@@ -14,16 +14,28 @@ import {
 import { AppConfig } from "@/lib/config";
 import { ErrorBanner } from "@/components/shared/ui";
 
+const ROLE_DEFAULTS: Record<
+  DashboardRole,
+  { email: string; displayName: string }
+> = {
+  admin: { email: "ops.admin@example.com", displayName: "Admin" },
+  pharmacy: {
+    email: "harare.pharmacy@example.com",
+    displayName: "Pharmacy",
+  },
+  doctor: { email: "tendai.doctor@example.com", displayName: "Doctor" },
+};
+
 export default function LoginPage() {
   const auth = useAuth();
   const router = useRouter();
-  const [role, setRole] = useState<DashboardRole>("pharmacy");
-  const [email, setEmail] = useState("harare.pharmacy@example.com");
+  const [role, setRole] = useState<DashboardRole>("admin");
+  const [email, setEmail] = useState(ROLE_DEFAULTS.admin.email);
   const [password, setPassword] = useState("Password1!");
   const [mfaCode, setMfaCode] = useState("");
   const [awaitingMfa, setAwaitingMfa] = useState(false);
   const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState("Pharmacy");
+  const [displayName, setDisplayName] = useState(ROLE_DEFAULTS.admin.displayName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,13 +46,9 @@ export default function LoginPage() {
   }, [auth.ready, auth.isAuthenticated, auth.role, router]);
 
   useEffect(() => {
-    if (role === "pharmacy") {
-      setEmail("harare.pharmacy@example.com");
-      setDisplayName("Pharmacy");
-    } else {
-      setEmail("tendai.doctor@example.com");
-      setDisplayName("Doctor");
-    }
+    const defaults = ROLE_DEFAULTS[role];
+    setEmail(defaults.email);
+    setDisplayName(defaults.displayName);
   }, [role]);
 
   async function onSubmit(event: FormEvent) {
@@ -88,7 +96,7 @@ export default function LoginPage() {
       <div className="auth-card">
         <p className="auth-card__brand">HealthPlatform</p>
         <p className="auth-card__lead">
-          Sign in to the doctor or pharmacy web dashboard.
+          Sign in to the doctor, pharmacy, or admin web dashboard.
         </p>
 
         {error ? <ErrorBanner message={error} /> : null}
@@ -96,28 +104,20 @@ export default function LoginPage() {
         <form className="auth-form" onSubmit={onSubmit}>
           {!awaitingMfa ? (
             <>
-              <fieldset className="role-toggle">
+              <fieldset className="role-toggle role-toggle--3">
                 <legend className="sr-only">Dashboard role</legend>
-                <label className={role === "pharmacy" ? "is-active" : ""}>
-                  <input
-                    type="radio"
-                    name="role"
-                    value="pharmacy"
-                    checked={role === "pharmacy"}
-                    onChange={() => setRole("pharmacy")}
-                  />
-                  Pharmacy
-                </label>
-                <label className={role === "doctor" ? "is-active" : ""}>
-                  <input
-                    type="radio"
-                    name="role"
-                    value="doctor"
-                    checked={role === "doctor"}
-                    onChange={() => setRole("doctor")}
-                  />
-                  Doctor
-                </label>
+                {(["admin", "pharmacy", "doctor"] as const).map((value) => (
+                  <label key={value} className={role === value ? "is-active" : ""}>
+                    <input
+                      type="radio"
+                      name="role"
+                      value={value}
+                      checked={role === value}
+                      onChange={() => setRole(value)}
+                    />
+                    {value[0]!.toUpperCase() + value.slice(1)}
+                  </label>
+                ))}
               </fieldset>
               <label>
                 Email

@@ -6,7 +6,9 @@ import type { DashboardRole } from "@/lib/auth/auth-context";
 function displayNameFromEmail(email: string, role: DashboardRole): string {
   const local = email.split("@")[0]?.trim();
   if (local && local.length > 0) return local;
-  return role === "pharmacy" ? "Pharmacy" : "Doctor";
+  if (role === "pharmacy") return "Pharmacy";
+  if (role === "admin") return "Admin";
+  return "Doctor";
 }
 
 export async function loginDashboardUser(
