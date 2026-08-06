@@ -12,7 +12,7 @@ import {
   LoadingBlock,
   Panel,
   StatCard,
-} from "@/components/doctor/ui";
+} from "@/components/shared/ui";
 
 export function DoctorOverview() {
   const { accessToken } = useAuth();

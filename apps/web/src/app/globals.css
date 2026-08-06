@@ -353,9 +353,172 @@ select {
   color: var(--warning);
 }
 
-.badge--info {
-  background: var(--info-soft);
-  color: var(--info);
+.badge--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.muted-line {
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  margin-top: 0.15rem;
+}
+
+.live-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #b9d5cc;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+}
+
+.live-banner__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgb(15 107 92 / 18%);
+  animation: pulse-dot 1.4s ease infinite;
+}
+
+@keyframes pulse-dot {
+  50% {
+    transform: scale(1.15);
+    opacity: 0.7;
+  }
+}
+
+.order-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  background: #fbfdfc;
+}
+
+.order-card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.order-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.order-card__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0.9rem 0 0;
+}
+
+.order-card__meta dt {
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.order-card__meta dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+}
+
+.order-card__actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}
+
+.inventory-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.inventory-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.inventory-form input {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  background: #fff;
+  color: var(--fg);
+}
+
+.stat-grid--compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.role-toggle label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+
+.role-toggle label.is-active {
+  background: var(--accent-soft);
+  border-color: #b9d5cc;
+  color: var(--accent-strong);
+}
+
+.role-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pharmacy-shell .doctor-shell__nav-link.is-active {
+  background: #1f4e79;
+}
+
+.pharmacy-shell .btn--primary {
+  background: #1f4e79;
+}
+
+.pharmacy-shell .btn--primary:hover:not(:disabled) {
+  background: #163a5a;
 }
 
 .empty-state,

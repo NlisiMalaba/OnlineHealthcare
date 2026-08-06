@@ -10,7 +10,7 @@ import {
   ErrorBanner,
   LoadingBlock,
   Panel,
-} from "@/components/doctor/ui";
+} from "@/components/shared/ui";
 
 export function DoctorPatientsView() {
   const { accessToken } = useAuth();

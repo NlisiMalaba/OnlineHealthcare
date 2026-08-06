@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { AppConfig } from "@/lib/config";
-import { useAuth } from "@/lib/auth/auth-context";
-import { LoadingBlock } from "@/components/doctor/ui";
+import { homePathForRole, useAuth } from "@/lib/auth/auth-context";
+import { LoadingBlock } from "@/components/shared/ui";
 
 const NAV = [
   { href: "/doctor", label: "Overview" },
@@ -19,23 +19,20 @@ export function DoctorShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (auth.ready && !auth.isAuthenticated) {
+    if (!auth.ready) return;
+    if (!auth.isAuthenticated) {
       router.replace("/login");
+      return;
     }
-  }, [auth.ready, auth.isAuthenticated, router]);
+    if (auth.role !== "doctor") {
+      router.replace(homePathForRole(auth.role));
+    }
+  }, [auth.ready, auth.isAuthenticated, auth.role, router]);
 
-  if (!auth.ready) {
+  if (!auth.ready || !auth.isAuthenticated || auth.role !== "doctor") {
     return (
       <div className="shell-loading">
-        <LoadingBlock label="Restoring session…" />
-      </div>
-    );
-  }
-
-  if (!auth.isAuthenticated) {
-    return (
-      <div className="shell-loading">
-        <LoadingBlock label="Redirecting to sign in…" />
+        <LoadingBlock label="Loading doctor dashboard…" />
       </div>
     );
   }

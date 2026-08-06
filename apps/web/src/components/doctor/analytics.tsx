@@ -19,7 +19,7 @@ import {
   Panel,
   SimpleBarList,
   StatCard,
-} from "@/components/doctor/ui";
+} from "@/components/shared/ui";
 
 const REPORT_OPTIONS: { value: DoctorAnalyticsReportType; label: string }[] = [
   { value: "revenue", label: "Revenue by period" },

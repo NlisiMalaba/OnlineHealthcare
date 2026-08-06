@@ -1,33 +1,35 @@
 import { AppConfig } from "@/lib/config";
 import { apiJson } from "@/lib/api/client";
 import type { LoginOutcome, LoginResponse } from "@/lib/types/auth";
+import type { DashboardRole } from "@/lib/auth/auth-context";
 
-function displayNameFromEmail(email: string): string {
+function displayNameFromEmail(email: string, role: DashboardRole): string {
   const local = email.split("@")[0]?.trim();
-  return local && local.length > 0 ? local : "Doctor";
+  if (local && local.length > 0) return local;
+  return role === "pharmacy" ? "Pharmacy" : "Doctor";
 }
 
-export async function loginDoctor(
+export async function loginDashboardUser(
   email: string,
   password: string,
+  role: DashboardRole,
 ): Promise<LoginOutcome> {
   if (AppConfig.useDemoData) {
     await delay(350);
     if (!email.trim() || !password) {
       throw new Error("Email and password are required.");
     }
-    // Simulate MFA for emails containing "mfa"
     if (email.toLowerCase().includes("mfa")) {
       return {
         kind: "mfaRequired",
         mfaChallengeToken: "demo-mfa-challenge",
-        displayName: displayNameFromEmail(email),
+        displayName: displayNameFromEmail(email, role),
       };
     }
     return {
       kind: "authenticated",
-      accessToken: "demo-doctor-token",
-      displayName: displayNameFromEmail(email),
+      accessToken: `demo-${role}-token`,
+      displayName: displayNameFromEmail(email, role),
     };
   }
 
@@ -40,7 +42,7 @@ export async function loginDoctor(
     },
   });
 
-  const displayName = displayNameFromEmail(email);
+  const displayName = displayNameFromEmail(email, role);
 
   if (body.result === "TwoFactorRequired") {
     if (!body.mfaChallengeToken) {
@@ -64,10 +66,11 @@ export async function loginDoctor(
   };
 }
 
-export async function completeDoctorMfa(
+export async function completeDashboardMfa(
   mfaChallengeToken: string,
   twoFactorCode: string,
   displayName: string,
+  role: DashboardRole,
   twoFactorProvider = "Authenticator",
 ): Promise<LoginOutcome> {
   if (AppConfig.useDemoData) {
@@ -77,7 +80,7 @@ export async function completeDoctorMfa(
     }
     return {
       kind: "authenticated",
-      accessToken: "demo-doctor-token",
+      accessToken: `demo-${role}-token`,
       displayName,
     };
   }
@@ -102,6 +105,25 @@ export async function completeDoctorMfa(
     displayName,
   };
 }
+
+/** @deprecated Prefer loginDashboardUser */
+export const loginDoctor = (email: string, password: string) =>
+  loginDashboardUser(email, password, "doctor");
+
+/** @deprecated Prefer completeDashboardMfa */
+export const completeDoctorMfa = (
+  mfaChallengeToken: string,
+  twoFactorCode: string,
+  displayName: string,
+  twoFactorProvider = "Authenticator",
+) =>
+  completeDashboardMfa(
+    mfaChallengeToken,
+    twoFactorCode,
+    displayName,
+    "doctor",
+    twoFactorProvider,
+  );
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

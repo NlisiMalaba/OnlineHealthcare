@@ -15,9 +15,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HealthPlatform · Doctor Dashboard",
+  title: "HealthPlatform · Dashboards",
   description:
-    "Doctor practice dashboard: appointments, prescriptions, patients, and analytics.",
+    "Doctor and pharmacy web dashboards for appointments, orders, inventory, and analytics.",
 };
 
 export default function RootLayout({

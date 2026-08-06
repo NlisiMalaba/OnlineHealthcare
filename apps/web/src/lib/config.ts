@@ -7,5 +7,8 @@ export const AppConfig = {
     process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
     "http://localhost:5080",
 
-  deviceFingerprint: "nextjs-doctor-dashboard",
+  deviceFingerprint: "nextjs-web-dashboard",
+
+  /** Poll interval for pharmacy incoming-order refresh (ms). */
+  pharmacyPollIntervalMs: 12_000,
 } as const;
