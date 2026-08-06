@@ -488,6 +488,10 @@ select {
   grid-template-columns: 1fr 1fr 1fr;
 }
 
+.role-toggle--4 {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
 .role-toggle label {
   display: flex;
   align-items: center;
@@ -535,6 +539,18 @@ select {
 
 .admin-shell .btn--primary:hover:not(:disabled) {
   background: #2b1f1d;
+}
+
+.lab-shell .doctor-shell__nav-link.is-active {
+  background: #2f4f4f;
+}
+
+.lab-shell .btn--primary {
+  background: #2f4f4f;
+}
+
+.lab-shell .btn--primary:hover:not(:disabled) {
+  background: #243d3d;
 }
 
 .checkbox-field {
@@ -603,8 +619,9 @@ select {
 }
 
 @media (max-width: 640px) {
-  .role-toggle--3 {
-    grid-template-columns: 1fr;
+  .role-toggle--3,
+  .role-toggle--4 {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

@@ -550,14 +550,14 @@ The full task list below is the **complete platform** backlog. For a **working M
   - [x] 37.5 Implement wellness, maternal, pediatric, mental health, and second opinion screens in Flutter
     - _Requirements: 22.3, 24.1, 25.1, 27.1, 28.1_
 
-- [ ] 38. Next.js Dashboards
+- [x] 38. Next.js Dashboards
   - [x] 38.1 Implement Doctor Dashboard (Next.js): upcoming appointments, recent consultations, pending prescriptions, patient list, revenue analytics, patient analytics, CSV export
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
   - [x] 38.2 Implement Pharmacy Dashboard (Next.js): real-time incoming orders, order status management, inventory management, daily summary report
     - _Requirements: 13.1, 13.2, 13.3, 13.5, 13.7_
   - [x] 38.3 Implement Admin Panel (Next.js): platform metrics, user management, license verification queue, dispute management, platform configuration, exportable analytics
     - _Requirements: 29.1, 29.2, 29.3, 29.5, 29.7, 29.8_
-  - [ ] 38.4 Implement Lab Partner Dashboard (Next.js): order queue, result upload interface, radiology report upload
+  - [x] 38.4 Implement Lab Partner Dashboard (Next.js): order queue, result upload interface, radiology report upload
     - _Requirements: 21.4, 21.7_
 
 - [ ] 39. Security Hardening and Compliance

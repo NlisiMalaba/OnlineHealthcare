@@ -11,4 +11,8 @@ export const AppConfig = {
 
   /** Poll interval for pharmacy incoming-order refresh (ms). */
   pharmacyPollIntervalMs: 12_000,
+
+  /** Default lab partner code used for demo and webhook uploads. */
+  defaultLabPartnerCode:
+    process.env.NEXT_PUBLIC_LAB_PARTNER_CODE?.trim() || "HARARE-LAB",
 } as const;

@@ -8,6 +8,7 @@ function displayNameFromEmail(email: string, role: DashboardRole): string {
   if (local && local.length > 0) return local;
   if (role === "pharmacy") return "Pharmacy";
   if (role === "admin") return "Admin";
+  if (role === "labPartner") return "Lab Partner";
   return "Doctor";
 }
 

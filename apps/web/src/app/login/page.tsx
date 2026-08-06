@@ -24,18 +24,34 @@ const ROLE_DEFAULTS: Record<
     displayName: "Pharmacy",
   },
   doctor: { email: "tendai.doctor@example.com", displayName: "Doctor" },
+  labPartner: {
+    email: "diagnolab@example.com",
+    displayName: "Lab Partner",
+  },
 };
+
+const ROLE_ORDER: DashboardRole[] = [
+  "labPartner",
+  "admin",
+  "pharmacy",
+  "doctor",
+];
 
 export default function LoginPage() {
   const auth = useAuth();
   const router = useRouter();
-  const [role, setRole] = useState<DashboardRole>("admin");
-  const [email, setEmail] = useState(ROLE_DEFAULTS.admin.email);
+  const [role, setRole] = useState<DashboardRole>("labPartner");
+  const [email, setEmail] = useState(ROLE_DEFAULTS.labPartner.email);
   const [password, setPassword] = useState("Password1!");
+  const [labPartnerCode, setLabPartnerCode] = useState(
+    AppConfig.defaultLabPartnerCode,
+  );
   const [mfaCode, setMfaCode] = useState("");
   const [awaitingMfa, setAwaitingMfa] = useState(false);
   const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState(ROLE_DEFAULTS.admin.displayName);
+  const [displayName, setDisplayName] = useState(
+    ROLE_DEFAULTS.labPartner.displayName,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +66,14 @@ export default function LoginPage() {
     setEmail(defaults.email);
     setDisplayName(defaults.displayName);
   }, [role]);
+
+  function finishSignIn(accessToken: string, name: string) {
+    auth.signIn(accessToken, name, role, {
+      labPartnerCode:
+        role === "labPartner" ? labPartnerCode : undefined,
+    });
+    router.replace(homePathForRole(role));
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -69,8 +93,7 @@ export default function LoginPage() {
         if (outcome.kind !== "authenticated") {
           throw new Error("Unexpected MFA response.");
         }
-        auth.signIn(outcome.accessToken, outcome.displayName, role);
-        router.replace(homePathForRole(role));
+        finishSignIn(outcome.accessToken, outcome.displayName);
         return;
       }
 
@@ -82,8 +105,7 @@ export default function LoginPage() {
         return;
       }
 
-      auth.signIn(outcome.accessToken, outcome.displayName, role);
-      router.replace(homePathForRole(role));
+      finishSignIn(outcome.accessToken, outcome.displayName);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in failed.");
     } finally {
@@ -96,7 +118,7 @@ export default function LoginPage() {
       <div className="auth-card">
         <p className="auth-card__brand">HealthPlatform</p>
         <p className="auth-card__lead">
-          Sign in to the doctor, pharmacy, or admin web dashboard.
+          Sign in to a doctor, pharmacy, lab partner, or admin dashboard.
         </p>
 
         {error ? <ErrorBanner message={error} /> : null}
@@ -104,9 +126,9 @@ export default function LoginPage() {
         <form className="auth-form" onSubmit={onSubmit}>
           {!awaitingMfa ? (
             <>
-              <fieldset className="role-toggle role-toggle--3">
+              <fieldset className="role-toggle role-toggle--4">
                 <legend className="sr-only">Dashboard role</legend>
-                {(["admin", "pharmacy", "doctor"] as const).map((value) => (
+                {ROLE_ORDER.map((value) => (
                   <label key={value} className={role === value ? "is-active" : ""}>
                     <input
                       type="radio"
@@ -115,7 +137,9 @@ export default function LoginPage() {
                       checked={role === value}
                       onChange={() => setRole(value)}
                     />
-                    {value[0]!.toUpperCase() + value.slice(1)}
+                    {value === "labPartner"
+                      ? "Lab"
+                      : value[0]!.toUpperCase() + value.slice(1)}
                   </label>
                 ))}
               </fieldset>
@@ -139,6 +163,18 @@ export default function LoginPage() {
                   required
                 />
               </label>
+              {role === "labPartner" ? (
+                <label>
+                  Lab partner code
+                  <input
+                    type="text"
+                    value={labPartnerCode}
+                    onChange={(e) => setLabPartnerCode(e.target.value)}
+                    required
+                    aria-describedby="lab-code-hint"
+                  />
+                </label>
+              ) : null}
             </>
           ) : (
             <label>
@@ -180,6 +216,11 @@ export default function LoginPage() {
             ? "Demo mode is on — any credentials work. Use an email containing “mfa” to exercise MFA."
             : `API: ${AppConfig.apiBaseUrl}`}
         </p>
+        {role === "labPartner" ? (
+          <p className="auth-hint" id="lab-code-hint">
+            Partner code is used for result and radiology webhook uploads.
+          </p>
+        ) : null}
       </div>
     </div>
   );

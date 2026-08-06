@@ -83,6 +83,34 @@ export async function apiBlob(
   return { blob, fileName };
 }
 
+export async function apiFormJson<T>(
+  path: string,
+  formData: FormData,
+  options: Omit<ApiRequestOptions, "body"> = {},
+): Promise<T> {
+  const headers: Record<string, string> = {
+    Accept: options.accept ?? "application/json",
+  };
+  if (options.accessToken) {
+    headers.Authorization = `Bearer ${options.accessToken}`;
+  }
+
+  const response = await fetch(buildUrl(path, options.query), {
+    method: options.method ?? "POST",
+    headers,
+    body: formData,
+  });
+
+  const text = await response.text();
+  if (!response.ok) {
+    throw parseApiError(response.status, text);
+  }
+  if (!text) {
+    return {} as T;
+  }
+  return JSON.parse(text) as T;
+}
+
 export function ensureAuthenticated(token: string | null | undefined): string {
   if (!token) {
     throw new ApiError("You must sign in to continue.", 401, "UNAUTHORIZED");
