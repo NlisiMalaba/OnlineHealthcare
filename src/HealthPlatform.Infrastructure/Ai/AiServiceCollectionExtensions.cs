@@ -2,7 +2,7 @@ using HealthPlatform.Application.AiAssistant;
 using HealthPlatform.Application.Analytics;
 using HealthPlatform.Application.Payments.CreditScoring;
 using HealthPlatform.Infrastructure.Analytics;
-using HealthPlatform.Infrastructure.Payments;
+using HealthPlatform.Infrastructure.Http;
 using HealthPlatform.Infrastructure.Payments.CreditScoring;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +30,7 @@ public static class AiServiceCollectionExtensions
                         client.Timeout = TimeSpan.FromSeconds(
                             options.TimeoutSeconds <= 0 ? 15 : options.TimeoutSeconds);
                     })
-                .AddPolicyHandler(PaymentGatewayHttpPolicies.CreateResiliencePolicy());
+                .AddExternalResilienceHandler();
 
             services.AddSingleton<IAiServiceClient, RestAiServiceClient>();
             services.AddSingleton<ICreditScoringClient, RestCreditScoringClient>();

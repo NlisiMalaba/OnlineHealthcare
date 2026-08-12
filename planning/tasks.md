@@ -567,7 +567,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 17.7_
   - [x] 39.3 Implement data residency configuration: make database region and encryption key region configurable per platform operator deployment
     - _Requirements: 17.6_
-  - [ ] 39.4 Implement circuit breaker pattern on all external HTTP calls (payment gateways, Agora/Twilio, insurer APIs, AI service) using Polly (.NET)
+  - [x] 39.4 Implement circuit breaker pattern on all external HTTP calls (payment gateways, Agora/Twilio, insurer APIs, AI service) using Polly (.NET)
     - _Requirements: 17.2_
   - [ ] 39.5 Implement outbox-based compensating transactions for multi-step workflows (appointment booking + payment + notification): on payment failure, outbox processor triggers slot release and notification
     - _Requirements: 4.1, 8.14_

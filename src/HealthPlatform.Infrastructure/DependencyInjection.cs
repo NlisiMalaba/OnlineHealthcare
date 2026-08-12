@@ -54,6 +54,7 @@ using HealthPlatform.Infrastructure.Queue;
 using HealthPlatform.Infrastructure.Labs;
 using HealthPlatform.Infrastructure.HealthRecords;
 using HealthPlatform.Infrastructure.Hosting;
+using HealthPlatform.Infrastructure.Http;
 using HealthPlatform.Infrastructure.Admin;
 using HealthPlatform.Infrastructure.Identity;
 using HealthPlatform.Infrastructure.MongoDb;
@@ -90,6 +91,7 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDataResidency(configuration);
+        services.AddExternalHttpResilience(configuration);
         services.Configure<PatientErasureOptions>(
             configuration.GetSection(PatientErasureOptions.SectionName));
         services.AddSingleton<IAtRestEncryption, Aes256AtRestEncryption>();

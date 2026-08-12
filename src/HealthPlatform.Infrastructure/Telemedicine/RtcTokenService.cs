@@ -9,6 +9,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace HealthPlatform.Infrastructure.Telemedicine;
 
+/// <summary>
+/// Issues Agora / Twilio Video access tokens locally (HMAC/JWT). No outbound HTTP —
+/// Polly circuit breakers apply to Twilio SMS and other REST providers instead.
+/// </summary>
 public sealed class RtcTokenService(
     IOptions<RtcOptions> options,
     ILogger<RtcTokenService> logger) : IRtcTokenService

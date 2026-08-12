@@ -37,6 +37,8 @@ public static class NotificationServiceCollectionExtensions
         services.Configure<NotificationChannelsOptions>(
             configuration.GetSection(NotificationChannelsOptions.SectionName));
 
+        services.AddNotificationHttpClients();
+
         services.AddSingleton<IPushNotificationGateway, LoggingPushNotificationGateway>();
         services.AddSingleton<IPushNotificationGateway, FcmPushNotificationGateway>();
         services.AddSingleton<ISmsNotificationGateway, LoggingSmsNotificationGateway>();

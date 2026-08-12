@@ -1,5 +1,5 @@
 using HealthPlatform.Application.Insurance;
-using HealthPlatform.Infrastructure.Payments;
+using HealthPlatform.Infrastructure.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -70,7 +70,7 @@ public static class InsuranceServiceCollectionExtensions
                         client.BaseAddress = new Uri(insurerEndpoint.BaseUrl!);
                         client.Timeout = TimeSpan.FromSeconds(insurerEndpoint.TimeoutSeconds);
                     })
-                    .AddPolicyHandler(PaymentGatewayHttpPolicies.CreateResiliencePolicy());
+                    .AddExternalResilienceHandler();
             }
         }
     }

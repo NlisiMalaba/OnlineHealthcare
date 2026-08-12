@@ -1,4 +1,5 @@
 using HealthPlatform.Application.Payments;
+using HealthPlatform.Infrastructure.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -48,7 +49,7 @@ public static class PaymentGatewayServiceCollectionExtensions
                 client.BaseAddress = new Uri(baseAddress);
                 client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
             })
-            .AddPolicyHandler(PaymentGatewayHttpPolicies.CreateResiliencePolicy());
+            .AddExternalResilienceHandler();
     }
 
     private static int ResolveTimeoutSeconds(PaymentGatewaysOptions options) =>
