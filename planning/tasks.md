@@ -569,7 +569,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 17.6_
   - [x] 39.4 Implement circuit breaker pattern on all external HTTP calls (payment gateways, Agora/Twilio, insurer APIs, AI service) using Polly (.NET)
     - _Requirements: 17.2_
-  - [ ] 39.5 Implement outbox-based compensating transactions for multi-step workflows (appointment booking + payment + notification): on payment failure, outbox processor triggers slot release and notification
+  - [x] 39.5 Implement outbox-based compensating transactions for multi-step workflows (appointment booking + payment + notification): on payment failure, outbox processor triggers slot release and notification
     - _Requirements: 4.1, 8.14_
   - [ ]* 39.6 Write integration tests for health record access control matrix across all role combinations (patient, doctor, pharmacy, lab_partner, insurer, admin)
     - _Requirements: 17.5, 11.4, 11.7_

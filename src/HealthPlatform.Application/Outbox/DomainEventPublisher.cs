@@ -99,6 +99,7 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.RetentionExpiresAtUtc,
                     e.OccurredAtUtc),
                 ct),
+            AppointmentPaymentRetentionExpiredDomainEvent => Task.CompletedTask,
             AppointmentConfirmedDomainEvent e => mediator.Publish(
                 new AppointmentConfirmedNotification(
                     e.AppointmentId,

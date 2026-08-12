@@ -673,6 +673,10 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddSingleton<IPaymentReceiptGenerator, HealthPlatform.Infrastructure.Payments.TextPaymentReceiptGenerator>();
         services.AddScoped<IPaymentCompletionService, PaymentCompletionService>();
         services.AddScoped<IPaymentFailureService, PaymentFailureService>();
+        services.AddScoped<IPaymentFailureCompensationService, PaymentFailureCompensationService>();
+        services.AddSingleton<CapturingPaymentFailureCompensationScheduler>();
+        services.AddSingleton<IPaymentFailureCompensationScheduler>(sp =>
+            sp.GetRequiredService<CapturingPaymentFailureCompensationScheduler>());
         services.AddSingleton<IPaymentFailedNotifier>(paymentFailedNotifier);
     }
 

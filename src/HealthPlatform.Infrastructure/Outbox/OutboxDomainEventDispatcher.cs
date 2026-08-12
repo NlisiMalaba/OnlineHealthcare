@@ -89,6 +89,8 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<PaymentCompletedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Payments.Events.PaymentFailedDomainEvent" =>
                 JsonSerializer.Deserialize<PaymentFailedDomainEvent>(payload, SerializerOptions),
+            "HealthPlatform.Domain.Appointments.Events.AppointmentPaymentRetentionExpiredDomainEvent" =>
+                JsonSerializer.Deserialize<AppointmentPaymentRetentionExpiredDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Appointments.Events.AppointmentConfirmedDomainEvent" =>
                 JsonSerializer.Deserialize<AppointmentConfirmedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Appointments.Events.AppointmentCompletedDomainEvent" =>

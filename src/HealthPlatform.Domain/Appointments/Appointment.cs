@@ -198,6 +198,37 @@ public sealed class Appointment : Entity
         return SlotHoldExpiresAtUtc;
     }
 
+    /// <summary>
+    /// Compensating transaction after failed payment retention: cancel pending booking and free the slot.
+    /// </summary>
+    public bool TryExpireAfterFailedPaymentRetention(DateTime expiredAtUtc, Guid? paymentId)
+    {
+        if (expiredAtUtc.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("Expiry time must be UTC.", nameof(expiredAtUtc));
+        }
+
+        if (Status != AppointmentStatus.PendingPayment)
+        {
+            return false;
+        }
+
+        Status = AppointmentStatus.Cancelled;
+        CancelledAtUtc = expiredAtUtc;
+        CancellationReason = "payment_failure_retention_expired";
+        Touch();
+
+        RaiseDomainEvent(new AppointmentPaymentRetentionExpiredDomainEvent(
+            Id,
+            PatientId,
+            DoctorId,
+            SlotId,
+            paymentId,
+            expiredAtUtc));
+
+        return true;
+    }
+
     public void Reschedule(
         Guid newSlotId,
         DateTime newScheduledAtUtc,

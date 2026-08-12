@@ -291,6 +291,27 @@ public sealed class MedicationOrder : Entity
         return PaymentRetryExpiresAtUtc.Value;
     }
 
+    /// <summary>
+    /// Compensating transaction after failed payment retention: reject pending order.
+    /// </summary>
+    public bool TryExpireAfterFailedPaymentRetention(DateTime expiredAtUtc)
+    {
+        if (Status != MedicationOrderStatus.Pending)
+        {
+            return false;
+        }
+
+        EnsureUtc(expiredAtUtc, nameof(expiredAtUtc));
+
+        var previousStatus = Status;
+        RejectionReason = "payment_failure_retention_expired";
+        Status = MedicationOrderStatus.Rejected;
+        PaymentRetryExpiresAtUtc = expiredAtUtc;
+        Touch();
+        RaiseStatusChanged(previousStatus);
+        return true;
+    }
+
     private void EnsurePharmacyCanRespond()
     {
         if (Status is not (MedicationOrderStatus.Pending or MedicationOrderStatus.ClarificationRequested))
