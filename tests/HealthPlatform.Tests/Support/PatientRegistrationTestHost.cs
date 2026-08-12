@@ -64,6 +64,7 @@ using HealthPlatform.Infrastructure.Notifications.Routing;
 using HealthPlatform.Infrastructure.Persistence.Repositories;
 using HealthPlatform.Infrastructure.Outbox;
 using HealthPlatform.Infrastructure.Persistence;
+using HealthPlatform.Infrastructure.Persistence.Interceptors;
 using HealthPlatform.Application.Audit;
 using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.Telemedicine;
@@ -283,8 +284,12 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddAuthentication();
         services.AddApplication();
 
-        services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseInMemoryDatabase(_databaseName));
+        services.AddSingleton<AuditLogImmutabilityInterceptor>();
+        services.AddDbContext<ApplicationDbContext>((sp, options) =>
+        {
+            options.UseInMemoryDatabase(_databaseName);
+            options.AddInterceptors(sp.GetRequiredService<AuditLogImmutabilityInterceptor>());
+        });
 
         services
             .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -319,6 +324,12 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<ISecondOpinionAccessRevocationService, SecondOpinionAccessRevocationService>();
         services.AddScoped<IHealthRecordAccessAuditService, HealthRecordAccessAuditService>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddSingleton<CapturingAuditLogShippingScheduler>();
+        services.AddSingleton<IAuditLogShippingScheduler>(sp =>
+            sp.GetRequiredService<CapturingAuditLogShippingScheduler>());
+        services.AddSingleton<CapturingAuditLogCentralStore>();
+        services.AddSingleton<IAuditLogCentralStore>(sp =>
+            sp.GetRequiredService<CapturingAuditLogCentralStore>());
         services.AddSingleton<IAuditContextAccessor>(new TestAuditContextAccessor());
         services.AddScoped<IHealthRecordProfileChangeRepository, HealthRecordProfileChangeRepository>();
         services.AddScoped<ISocialIdentityVerifier, SocialIdentityVerifier>();

@@ -88,4 +88,21 @@ internal static class SearchIndexMappings
           }
         }
         """;
+
+    internal const string AuditLog = """
+        {
+          "properties": {
+            "id": { "type": "keyword" },
+            "actorId": { "type": "keyword" },
+            "actorType": { "type": "keyword" },
+            "action": { "type": "keyword" },
+            "resourceType": { "type": "keyword" },
+            "resourceId": { "type": "keyword" },
+            "ipAddress": { "type": "keyword" },
+            "userAgent": { "type": "text", "index": false },
+            "timestampUtc": { "type": "date" },
+            "metadataJson": { "type": "text", "index": false }
+          }
+        }
+        """;
 }

@@ -65,6 +65,7 @@ using HealthPlatform.Infrastructure.Payments.CreditLine;
 using HealthPlatform.Infrastructure.Payments.Instalments;
 using HealthPlatform.Infrastructure.Payments;
 using HealthPlatform.Infrastructure.Persistence;
+using HealthPlatform.Infrastructure.Persistence.Interceptors;
 using HealthPlatform.Infrastructure.Persistence.Repositories;
 using HealthPlatform.Infrastructure.Search;
 using HealthPlatform.Infrastructure.Security;
@@ -103,6 +104,7 @@ public static class DependencyInjection
         services.AddScoped<IAccountLockoutService, AccountLockoutService>();
         services.AddNotificationServices(configuration);
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<AuditLogImmutabilityInterceptor>();
 
         var redis = configuration.GetConnectionString("Redis");
         if (!string.IsNullOrWhiteSpace(redis))
@@ -124,8 +126,10 @@ public static class DependencyInjection
             throw new InvalidOperationException("Connection string 'DefaultConnection' is required for Identity.");
         }
 
-        services.AddDbContext<ApplicationDbContext>(options =>
+        services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
+            options.AddInterceptors(sp.GetRequiredService<AuditLogImmutabilityInterceptor>());
+
             if (useInMemoryDatabase)
             {
                 options.UseInMemoryDatabase(
@@ -155,6 +159,8 @@ public static class DependencyInjection
         services.AddScoped<IHealthRecordAccessAuditService, HealthRecordAccessAuditService>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddScoped<IAuditContextAccessor, HttpAuditContextAccessor>();
+        services.AddSingleton<IAuditLogShippingScheduler, HangfireAuditLogShippingScheduler>();
+        services.AddTransient<AuditLogShippingJob>();
         services.AddScoped<IPatientRegistrationWorkflow, PatientRegistrationWorkflow>();
         services.AddScoped<IPatientProfileUpdateWorkflow, PatientProfileUpdateWorkflow>();
         services.AddScoped<IDoctorRepository, DoctorRepository>();
@@ -295,11 +301,13 @@ public static class DependencyInjection
             services.AddScoped<PharmacyElasticsearchSearcher>();
             services.AddScoped<LabPartnerElasticsearchSearcher>();
             services.AddScoped<IPharmacyStockAvailabilityService, PharmacyStockAvailabilityService>();
+            services.AddScoped<IAuditLogCentralStore, ElasticsearchAuditLogCentralStore>();
         }
         else
         {
             services.AddSingleton<ISearchService, LoggingSearchService>();
             services.AddSingleton<IPharmacyStockAvailabilityService, LoggingPharmacyStockAvailabilityService>();
+            services.AddSingleton<IAuditLogCentralStore, LoggingAuditLogCentralStore>();
         }
         services.AddScoped<ISocialIdentityVerifier, SocialIdentityVerifier>();
         services.AddScoped<ICurrentUserAccessor, HttpCurrentUserAccessor>();

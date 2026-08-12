@@ -17,6 +17,7 @@ public sealed class ElasticsearchIndexManager(
         await EnsureIndexAsync(options.Value.DoctorsIndex, SearchIndexMappings.Doctor, ct);
         await EnsureIndexAsync(options.Value.PharmaciesIndex, SearchIndexMappings.Pharmacy, ct);
         await EnsureIndexAsync(options.Value.LabPartnersIndex, SearchIndexMappings.LabPartner, ct);
+        await EnsureIndexAsync(options.Value.AuditLogsIndex, SearchIndexMappings.AuditLog, ct);
     }
 
     private async Task EnsureIndexAsync(string indexName, string mappingJson, CancellationToken ct)

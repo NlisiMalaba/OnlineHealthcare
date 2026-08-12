@@ -255,6 +255,11 @@ app.Lifetime.ApplicationStarted.Register(() =>
             "instalment-missed-payments",
             job => job.Run(),
             Cron.Hourly);
+
+        RecurringJob.AddOrUpdate<AuditLogShippingJob>(
+            "audit-log-shipping",
+            job => job.Run(),
+            Cron.MinuteInterval(5));
     }
     catch (Exception ex)
     {

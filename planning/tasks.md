@@ -561,7 +561,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 21.4, 21.7_
 
 - [ ] 39. Security Hardening and Compliance
-  - [ ] 39.1 Implement AuditLog immutability enforcement: configure PostgreSQL append-only permissions on `audit_log` table; ship logs to centralized log store
+  - [x] 39.1 Implement AuditLog immutability enforcement: configure PostgreSQL append-only permissions on `audit_log` table; ship logs to centralized log store
     - _Requirements: 17.5_
   - [ ] 39.2 Implement GDPR right-to-erasure pipeline: soft-delete + anonymization of patient PII on account deletion request, subject to legal retention requirements
     - _Requirements: 17.7_

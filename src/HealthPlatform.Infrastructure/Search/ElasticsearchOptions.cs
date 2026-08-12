@@ -12,5 +12,7 @@ public sealed class ElasticsearchOptions
 
     public string LabPartnersIndex { get; set; } = "hp-lab-partners";
 
+    public string AuditLogsIndex { get; set; } = "hp-audit-logs";
+
     public bool EnsureIndicesOnStartup { get; set; } = true;
 }
