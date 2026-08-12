@@ -565,7 +565,7 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 17.5_
   - [x] 39.2 Implement GDPR right-to-erasure pipeline: soft-delete + anonymization of patient PII on account deletion request, subject to legal retention requirements
     - _Requirements: 17.7_
-  - [ ] 39.3 Implement data residency configuration: make database region and encryption key region configurable per platform operator deployment
+  - [x] 39.3 Implement data residency configuration: make database region and encryption key region configurable per platform operator deployment
     - _Requirements: 17.6_
   - [ ] 39.4 Implement circuit breaker pattern on all external HTTP calls (payment gateways, Agora/Twilio, insurer APIs, AI service) using Polly (.NET)
     - _Requirements: 17.2_

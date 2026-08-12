@@ -13,6 +13,12 @@ public sealed class StorageOptions
     public string LocalRootPath { get; set; } = "uploads";
 
     public int SignedUrlTtlMinutes { get; set; } = 60;
+
+    /// <summary>
+    /// Object storage region for data residency. Prefer aligning with
+    /// <c>Compliance:DataResidency:ObjectStorageRegion</c> / database region.
+    /// </summary>
+    public string? Region { get; set; }
 }
 
 public sealed class LocalFileStorageService(

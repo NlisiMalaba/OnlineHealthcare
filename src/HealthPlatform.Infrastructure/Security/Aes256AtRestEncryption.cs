@@ -14,6 +14,12 @@ public sealed class Aes256AtRestEncryptionOptions
     /// 32-byte key encoded as base64 (AES-256).
     /// </summary>
     public string? KeyBase64 { get; set; }
+
+    /// <summary>
+    /// Region where the encryption key material / KMS key resides.
+    /// Should align with <c>Compliance:DataResidency:EncryptionKeyRegion</c>.
+    /// </summary>
+    public string? KeyRegion { get; set; }
 }
 
 /// <summary>
@@ -24,7 +30,6 @@ public sealed class Aes256AtRestEncryption : IAtRestEncryption, IDisposable
     private const int NonceSize = 12;
     private const int TagSize = 16;
     private readonly byte[] _key;
-    private readonly IHostEnvironment _environment;
     private readonly ILogger<Aes256AtRestEncryption> _logger;
     private readonly AesGcm _aes;
 
@@ -33,7 +38,6 @@ public sealed class Aes256AtRestEncryption : IAtRestEncryption, IDisposable
         IHostEnvironment environment,
         ILogger<Aes256AtRestEncryption> logger)
     {
-        _environment = environment;
         _logger = logger;
         var keyBase64 = options.Value.KeyBase64;
         if (string.IsNullOrWhiteSpace(keyBase64))
@@ -56,6 +60,14 @@ public sealed class Aes256AtRestEncryption : IAtRestEncryption, IDisposable
             {
                 throw new InvalidOperationException("At-rest encryption key must decode to exactly 32 bytes (AES-256).");
             }
+        }
+
+        var keyRegion = options.Value.KeyRegion?.Trim();
+        if (!string.IsNullOrWhiteSpace(keyRegion))
+        {
+            _logger.LogInformation(
+                "At-rest encryption initialized with key material region {EncryptionKeyRegion}.",
+                keyRegion);
         }
 
         _aes = new AesGcm(_key, TagSize);

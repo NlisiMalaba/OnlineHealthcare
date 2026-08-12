@@ -89,8 +89,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<Aes256AtRestEncryptionOptions>(
-            configuration.GetSection(Aes256AtRestEncryptionOptions.SectionName));
+        services.AddDataResidency(configuration);
         services.Configure<PatientErasureOptions>(
             configuration.GetSection(PatientErasureOptions.SectionName));
         services.AddSingleton<IAtRestEncryption, Aes256AtRestEncryption>();
