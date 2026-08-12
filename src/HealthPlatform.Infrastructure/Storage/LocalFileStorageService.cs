@@ -241,6 +241,25 @@ public sealed class LocalFileStorageService(
         return await StoreAsync(storageKey, content, contentType, ct);
     }
 
+    public Task DeleteAsync(string storageKey, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(storageKey);
+        ct.ThrowIfCancellationRequested();
+
+        var absolutePath = GetAbsolutePath(storageKey);
+        if (File.Exists(absolutePath))
+        {
+            File.Delete(absolutePath);
+            logger.LogInformation("Deleted file at key {StorageKey}.", storageKey);
+        }
+        else
+        {
+            logger.LogDebug("Storage key {StorageKey} was already absent.", storageKey);
+        }
+
+        return Task.CompletedTask;
+    }
+
     private async Task<StorageUploadResult> StoreAsync(
         string storageKey,
         Stream content,

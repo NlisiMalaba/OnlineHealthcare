@@ -15,4 +15,6 @@ public static class AuditActions
     public const string EmergencySosTriggered = "emergency_sos_triggered";
 
     public const string EmergencyAlertResolved = "emergency_alert_resolved";
+
+    public const string PatientAccountErasureRequested = "patient_account_erasure_requested";
 }

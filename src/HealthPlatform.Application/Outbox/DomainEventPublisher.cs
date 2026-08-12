@@ -51,6 +51,14 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
             PatientRegisteredDomainEvent e => mediator.Publish(
                 new PatientRegisteredNotification(e.PatientId, e.OccurredAtUtc),
                 ct),
+            PatientAccountErasureRequestedDomainEvent e => mediator.Publish(
+                new PatientAccountErasureRequestedNotification(
+                    e.PatientId,
+                    e.UserId,
+                    e.ErasedAtUtc,
+                    e.ProfilePhotoStorageKey,
+                    e.OccurredAtUtc),
+                ct),
             DoctorRegisteredDomainEvent e => mediator.Publish(
                 new DoctorRegisteredNotification(
                     e.DoctorId,

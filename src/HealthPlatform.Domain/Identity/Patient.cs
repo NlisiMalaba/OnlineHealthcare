@@ -168,6 +168,45 @@ public sealed class Patient : Entity
         return changes;
     }
 
+    /// <summary>
+    /// GDPR right-to-erasure: soft-delete the patient and anonymize direct identifiers.
+    /// Clinical/financial records linked by patient id are retained for legal retention.
+    /// </summary>
+    public void RequestErasure(DateTime erasedAtUtc)
+    {
+        if (IsDeleted)
+        {
+            throw new AccountAlreadyDeactivatedException("Patient", Id);
+        }
+
+        if (erasedAtUtc == default || erasedAtUtc.Kind != DateTimeKind.Utc)
+        {
+            throw new ArgumentException("Erasure timestamp must be UTC.", nameof(erasedAtUtc));
+        }
+
+        var previousPhotoStorageKey = ProfilePhotoStorageKey;
+
+        FullName = AnonymizedFullName;
+        PhoneNumber = null;
+        Email = null;
+        DateOfBirth = null;
+        BloodType = null;
+        KnownAllergies = [];
+        ChronicConditions = [];
+        ProfilePhotoStorageKey = null;
+        IsDeleted = true;
+        DeletedAt = erasedAtUtc;
+        Touch();
+
+        RaiseDomainEvent(new PatientAccountErasureRequestedDomainEvent(
+            Id,
+            UserId,
+            erasedAtUtc,
+            previousPhotoStorageKey));
+    }
+
+    public const string AnonymizedFullName = "Deleted User";
+
     private static void RecordChange(
         List<ProfileFieldChange> changes,
         string fieldName,

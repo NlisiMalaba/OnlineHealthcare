@@ -92,4 +92,17 @@ public sealed class NextOfKinContact : Entity
         IsMentalHealthContact = isMentalHealthContact;
         Touch();
     }
+
+    /// <summary>
+    /// Clears contact PII when the owning patient account is erased.
+    /// </summary>
+    public void Anonymize()
+    {
+        FullName = "Deleted Contact";
+        Relationship = "anonymized";
+        PhoneNumber = "erased";
+        Email = null;
+        IsMentalHealthContact = false;
+        Touch();
+    }
 }

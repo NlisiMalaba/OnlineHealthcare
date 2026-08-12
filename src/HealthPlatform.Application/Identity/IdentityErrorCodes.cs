@@ -9,4 +9,7 @@ public static class IdentityErrorCodes
     public const string InvalidVerificationState = "INVALID_VERIFICATION_STATE";
     public const string PharmacyNotFound = "PHARMACY_NOT_FOUND";
     public const string LabPartnerNotFound = "LAB_PARTNER_NOT_FOUND";
+    public const string PatientNotFound = "PATIENT_NOT_FOUND";
+    public const string PatientAlreadyErased = "PATIENT_ALREADY_ERASED";
+    public const string PatientErasureBlockedByRetention = "PATIENT_ERASURE_BLOCKED_BY_RETENTION";
 }

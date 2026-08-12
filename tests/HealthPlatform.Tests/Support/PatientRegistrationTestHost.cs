@@ -6,6 +6,7 @@ using HealthPlatform.Application.AiAssistant;
 using HealthPlatform.Application.Auth;
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Identity;
+using HealthPlatform.Application.Identity.Erasure;
 using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Labs;
 using HealthPlatform.Application.PharmacyOrders;
@@ -316,6 +317,9 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
 
         services.AddScoped<IOutboxRepository, OutboxRepository>();
         services.AddScoped<IPatientRepository, PatientRepository>();
+        services.AddScoped<IPatientErasureRetentionEvaluator, PatientErasureRetentionEvaluator>();
+        services.AddScoped<IPatientIdentityAnonymizer, PatientIdentityAnonymizer>();
+        services.Configure<PatientErasureOptions>(_ => { });
         services.AddScoped<IHealthRecordRepository, HealthRecordRepository>();
         services.AddScoped<IHealthRecordAccessRepository, HealthRecordAccessRepository>();
         services.AddScoped<IHealthRecordAccessGuard, HealthRecordAccessGuard>();

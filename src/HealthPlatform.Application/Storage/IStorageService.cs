@@ -76,4 +76,6 @@ public interface IStorageService
         string contentType,
         string fileName,
         CancellationToken ct);
+
+    Task DeleteAsync(string storageKey, CancellationToken ct);
 }

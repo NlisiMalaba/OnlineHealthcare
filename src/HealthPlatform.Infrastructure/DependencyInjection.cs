@@ -3,6 +3,7 @@ using HealthPlatform.Application.Auth;
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.Identity;
+using HealthPlatform.Application.Identity.Erasure;
 using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Labs;
 using HealthPlatform.Application.MentalHealth;
@@ -90,6 +91,8 @@ public static class DependencyInjection
     {
         services.Configure<Aes256AtRestEncryptionOptions>(
             configuration.GetSection(Aes256AtRestEncryptionOptions.SectionName));
+        services.Configure<PatientErasureOptions>(
+            configuration.GetSection(PatientErasureOptions.SectionName));
         services.AddSingleton<IAtRestEncryption, Aes256AtRestEncryption>();
         services.AddPaymentGateways(configuration);
         services.AddAiServices(configuration);
@@ -153,6 +156,8 @@ public static class DependencyInjection
         services.AddScoped<IAuthLoginWorkflow, AuthLoginWorkflow>();
         services.AddSingleton<IMfaSmsSender, LoggingMfaSmsSender>();
         services.AddScoped<IPatientRepository, PatientRepository>();
+        services.AddScoped<IPatientErasureRetentionEvaluator, PatientErasureRetentionEvaluator>();
+        services.AddScoped<IPatientIdentityAnonymizer, PatientIdentityAnonymizer>();
         services.AddScoped<IHealthRecordRepository, HealthRecordRepository>();
         services.AddScoped<IHealthRecordAccessRepository, HealthRecordAccessRepository>();
         services.AddScoped<IHealthRecordAccessGuard, HealthRecordAccessGuard>();

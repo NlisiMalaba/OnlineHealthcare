@@ -1,6 +1,7 @@
 using HealthPlatform.API.Mapping;
 using HealthPlatform.API.Requests.Identity;
 using HealthPlatform.Application.Identity.GetPatientProfile;
+using HealthPlatform.Application.Identity.RequestPatientAccountErasure;
 using HealthPlatform.Application.Identity.UpdatePatientProfile;
 using HealthPlatform.Application.Security;
 using MediatR;
@@ -29,4 +30,16 @@ public sealed class PatientProfileController(ISender sender) : ControllerBase
         var command = UpdatePatientProfileCommandMapper.ToCommand(request);
         return Ok(await sender.Send(command, ct));
     }
+
+    /// <summary>
+    /// GDPR right-to-erasure: soft-deletes the patient account and anonymizes PII,
+    /// subject to legal retention holds (e.g. future appointments, pending payments).
+    /// </summary>
+    [HttpDelete]
+    [ProducesResponseType(typeof(PatientAccountErasureDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<PatientAccountErasureDto>> RequestAccountErasureAsync(
+        CancellationToken ct) =>
+        Ok(await sender.Send(new RequestPatientAccountErasureCommand(), ct));
 }
