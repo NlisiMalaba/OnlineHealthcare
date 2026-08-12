@@ -59,6 +59,7 @@ using HealthPlatform.Infrastructure.Appointments;
 using HealthPlatform.Infrastructure.DoctorDashboard;
 using HealthPlatform.Infrastructure.Prescriptions;
 using HealthPlatform.Application.Notifications;
+using HealthPlatform.Application.Notifications.Realtime;
 using HealthPlatform.Infrastructure.Identity;
 using HealthPlatform.Infrastructure.Notifications;
 using HealthPlatform.Infrastructure.Notifications.Routing;
@@ -608,6 +609,7 @@ public sealed class PatientRegistrationTestHost : IAsyncDisposable
         services.AddScoped<INotificationLogWriter, NotificationLogWriter>();
         services.AddScoped<ICriticalNotificationSmsFallbackRepository, CriticalNotificationSmsFallbackRepository>();
         services.AddSingleton<ICriticalNotificationSmsFallbackScheduler, CapturingCriticalNotificationSmsFallbackScheduler>();
+        services.AddSingleton<INotificationRealtimeNotifier, NoOpNotificationRealtimeNotifier>();
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
         services.AddScoped<INotificationChannelGatewayResolver, NotificationChannelGatewayResolver>();
         services.AddSingleton<IPushNotificationGateway, Infrastructure.Notifications.Gateways.LoggingPushNotificationGateway>();

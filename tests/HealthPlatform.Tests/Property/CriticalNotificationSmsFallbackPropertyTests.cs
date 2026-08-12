@@ -1,6 +1,8 @@
 using FsCheck.Xunit;
 using HealthPlatform.Application.Notifications;
+using HealthPlatform.Application.Notifications.Realtime;
 using HealthPlatform.Domain.Notifications;
+using HealthPlatform.Infrastructure.Notifications;
 using HealthPlatform.Infrastructure.Persistence;
 using HealthPlatform.Infrastructure.Persistence.Repositories;
 using HealthPlatform.Tests.Arbitraries;
@@ -51,6 +53,7 @@ public sealed class CriticalNotificationSmsFallbackPropertyTests
         services.AddScoped<ICriticalNotificationSmsFallbackRepository, CriticalNotificationSmsFallbackRepository>();
         services.AddScoped<ICriticalNotificationSmsFallbackService, CriticalNotificationSmsFallbackService>();
         services.AddSingleton<ICriticalNotificationSmsFallbackScheduler>(capturingScheduler);
+        services.AddSingleton<INotificationRealtimeNotifier, NoOpNotificationRealtimeNotifier>();
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
 
         await using var provider = services.BuildServiceProvider();

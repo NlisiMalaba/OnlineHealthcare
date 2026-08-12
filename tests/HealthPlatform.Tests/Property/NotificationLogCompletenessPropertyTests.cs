@@ -1,5 +1,7 @@
 using FsCheck.Xunit;
 using HealthPlatform.Application.Notifications;
+using HealthPlatform.Application.Notifications.Realtime;
+using HealthPlatform.Infrastructure.Notifications;
 using HealthPlatform.Infrastructure.Persistence;
 using HealthPlatform.Infrastructure.Persistence.Repositories;
 using HealthPlatform.Tests.Arbitraries;
@@ -43,6 +45,7 @@ public sealed class NotificationLogCompletenessPropertyTests
         services.AddScoped<INotificationLogRepository, NotificationLogRepository>();
         services.AddScoped<INotificationLogWriter, NotificationLogWriter>();
         services.AddSingleton<ICriticalNotificationSmsFallbackService>(new Mock<ICriticalNotificationSmsFallbackService>().Object);
+        services.AddSingleton<INotificationRealtimeNotifier, NoOpNotificationRealtimeNotifier>();
         services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
 
         await using var provider = services.BuildServiceProvider();

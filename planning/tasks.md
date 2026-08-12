@@ -571,12 +571,12 @@ The full task list below is the **complete platform** backlog. For a **working M
     - _Requirements: 17.2_
   - [x] 39.5 Implement outbox-based compensating transactions for multi-step workflows (appointment booking + payment + notification): on payment failure, outbox processor triggers slot release and notification
     - _Requirements: 4.1, 8.14_
-  - [ ]* 39.6 Write integration tests for health record access control matrix across all role combinations (patient, doctor, pharmacy, lab_partner, insurer, admin)
+  - [x]* 39.6 Write integration tests for health record access control matrix across all role combinations (patient, doctor, pharmacy, lab_partner, insurer, admin)
     - _Requirements: 17.5, 11.4, 11.7_
-  - [ ]* 39.7 Write integration tests for end-to-end flow: appointment booking → payment failure → compensating transaction releases slot
+  - [x]* 39.7 Write integration tests for end-to-end flow: appointment booking → payment failure → compensating transaction releases slot
     - _Requirements: 4.1, 8.14_
 
-- [ ] 40. Final Checkpoint — Full platform integration
+- [x] 40. Final Checkpoint — Full platform integration
   - Ensure all tests pass, ask the user if questions arise.
 
 ---
