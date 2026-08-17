@@ -41,19 +41,22 @@ public sealed class ElasticsearchIndexManager(
 
         var createResponse = await client.Transport.RequestAsync<StringResponse>(
             Elastic.Transport.HttpMethod.PUT,
-            indexName,
+            $"/{indexName}",
             PostData.String(requestBody),
             cancellationToken: ct);
 
-        if (!createResponse.ApiCallDetails.HasSuccessfulStatusCode)
+        var statusCode = createResponse.ApiCallDetails.HttpStatusCode;
+        if (!ElasticsearchIndexCreateResult.IsSuccessful(statusCode, createResponse.Body))
         {
             logger.LogError(
-                "Failed to create Elasticsearch index {IndexName}: {Error}",
+                "Failed to create Elasticsearch index {IndexName} (HTTP {StatusCode}): {Error}",
                 indexName,
+                statusCode,
                 createResponse.Body);
-            throw new InvalidOperationException($"Failed to create Elasticsearch index '{indexName}'.");
+            throw new InvalidOperationException(
+                $"Failed to create Elasticsearch index '{indexName}' (HTTP {statusCode}): {createResponse.Body}");
         }
 
-        logger.LogInformation("Created Elasticsearch index {IndexName}.", indexName);
+        logger.LogInformation("Elasticsearch index {IndexName} is ready.", indexName);
     }
 }

@@ -1,16 +1,17 @@
 # Local development dependencies for HealthPlatform (PostgreSQL, MongoDB, Redis, Elasticsearch).
-# Start: docker compose up -d
-# API connection strings for this stack are in appsettings.Development.json.
+# Start: copy .env.example to .env, set POSTGRES_PASSWORD, then `docker compose up -d`.
+# API secrets: gitignored appsettings.Development.json or ConnectionStrings__DefaultConnection.
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: health
-      POSTGRES_PASSWORD: health_dev_password
-      POSTGRES_DB: healthplatform
+      POSTGRES_USER: ${POSTGRES_USER:-health}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-healthplatform}
     ports:
-      - "5432:5432"
+      # 5433 avoids clashing with a local Windows PostgreSQL on 5432.
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -127,7 +127,10 @@ public static class DependencyInjection
         var useInMemoryDatabase = configuration.GetValue("Testing:UseInMemoryDatabase", false);
         if (!useInMemoryDatabase && string.IsNullOrWhiteSpace(postgres))
         {
-            throw new InvalidOperationException("Connection string 'DefaultConnection' is required for Identity.");
+            throw new InvalidOperationException(
+                "Connection string 'DefaultConnection' is required for Identity. " +
+                "Copy src/HealthPlatform.API/appsettings.Development.json.example to appsettings.Development.json " +
+                "and start the local stack with `docker compose up -d`.");
         }
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>

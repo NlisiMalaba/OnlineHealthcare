@@ -6,8 +6,10 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using HealthPlatform.API.Authorization;
 using HealthPlatform.API.Diagnostics;
+using HealthPlatform.API.OpenApi;
 using HealthPlatform.API.Realtime;
 using HealthPlatform.API.Middleware;
+using Scalar.AspNetCore;
 using HealthPlatform.Application;
 using HealthPlatform.Infrastructure;
 using HealthPlatform.Infrastructure.Auth;
@@ -154,6 +156,7 @@ builder.Services.AddNotificationRealtime();
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -199,6 +202,8 @@ app.MapHub<HealthPlatform.API.Hubs.NotificationsHub>("/hubs/notifications");
 
 if (app.Environment.IsDevelopment())
 {
+    app.MapOpenApi();
+    app.MapScalarApiReference(options => options.WithTitle("HealthPlatform API"));
     app.UseHangfireDashboard("/hangfire");
 }
 

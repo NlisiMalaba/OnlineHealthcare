@@ -34,8 +34,10 @@ public sealed class ElasticsearchIndexInitializerHostedService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Elasticsearch index initialization failed.");
-            throw;
+            // Search is derived, not the system of record — do not block API startup (Scalar, bookings, auth).
+            logger.LogError(
+                ex,
+                "Elasticsearch index initialization failed; search will be degraded until Elasticsearch is healthy.");
         }
     }
 
