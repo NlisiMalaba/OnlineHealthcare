@@ -1,0 +1,6626 @@
+{
+  "info": {
+    "_postman_id": "792da7d8-3e69-501f-b5a4-30425671d0d3",
+    "name": "HealthPlatform API",
+    "description": "Generated from API controllers. Set `baseUrl` (http://localhost:5245) and run Auth / Login to store `accessToken`. You can also import OpenAPI from http://localhost:5245/openapi/v1.json or browse Scalar at /scalar while the API is running in Development.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5245"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "patient@example.com"
+    },
+    {
+      "key": "password",
+      "value": "ChangeMe123!"
+    },
+    {
+      "key": "deviceFingerprint",
+      "value": "postman-dev-device"
+    },
+    {
+      "key": "mfaChallengeToken",
+      "value": ""
+    },
+    {
+      "key": "deviceChallengeToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List - GET /admin/accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/accounts?accountType=&status=&includeDeactivated=false&page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "accounts"
+              ],
+              "query": [
+                {
+                  "key": "accountType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "includeDeactivated",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "AdminAccountsController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /admin/accounts/{accountType}/{accountId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/accounts/{{accountType}}/{{accountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "accounts",
+                "{{accountType}}",
+                "{{accountId}}"
+              ],
+              "variable": [
+                {
+                  "key": "accountType",
+                  "value": "{{accountType}}"
+                },
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            },
+            "description": "AdminAccountsController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Approve - POST /admin/accounts/{accountType}/{accountId}/approve",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/accounts/{{accountType}}/{{accountId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "accounts",
+                "{{accountType}}",
+                "{{accountId}}",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "accountType",
+                  "value": "{{accountType}}"
+                },
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            },
+            "description": "AdminAccountsController.ApproveAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Suspend - POST /admin/accounts/{accountType}/{accountId}/suspend",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/accounts/{{accountType}}/{{accountId}}/suspend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "accounts",
+                "{{accountType}}",
+                "{{accountId}}",
+                "suspend"
+              ],
+              "variable": [
+                {
+                  "key": "accountType",
+                  "value": "{{accountType}}"
+                },
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            },
+            "description": "AdminAccountsController.SuspendAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate - POST /admin/accounts/{accountType}/{accountId}/deactivate",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/accounts/{{accountType}}/{{accountId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "accounts",
+                "{{accountType}}",
+                "{{accountId}}",
+                "deactivate"
+              ],
+              "variable": [
+                {
+                  "key": "accountType",
+                  "value": "{{accountType}}"
+                },
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            },
+            "description": "AdminAccountsController.DeactivateAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Export - GET /admin/analytics/export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/analytics/export?reportType=&from=2026-08-17&to=2026-08-17",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "analytics",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "reportType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-08-17",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-08-17",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "AdminAnalyticsController.ExportAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Metrics - GET /admin/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/dashboard?date=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "AdminDashboardController.GetMetricsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /admin/data-residency",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/data-residency",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "data-residency"
+              ]
+            },
+            "description": "AdminDataResidencyController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /admin/disputes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/disputes?status=&page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "disputes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "AdminDisputesController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /admin/disputes/{disputeId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/disputes/{{disputeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "disputes",
+                "{{disputeId}}"
+              ],
+              "variable": [
+                {
+                  "key": "disputeId",
+                  "value": "{{disputeId}}"
+                }
+              ]
+            },
+            "description": "AdminDisputesController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /admin/disputes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/disputes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "disputes"
+              ]
+            },
+            "description": "AdminDisputesController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reporterUserId\": \"{{reporterUserId}}\",\n  \"reporterPartyType\": \"sample-reporterPartyType\",\n  \"respondentUserId\": \"{{respondentUserId}}\",\n  \"respondentPartyType\": \"sample-respondentPartyType\",\n  \"subject\": \"sample-subject\",\n  \"description\": \"sample-description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Notes - POST /admin/disputes/{disputeId}/notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/disputes/{{disputeId}}/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "disputes",
+                "{{disputeId}}",
+                "notes"
+              ],
+              "variable": [
+                {
+                  "key": "disputeId",
+                  "value": "{{disputeId}}"
+                }
+              ]
+            },
+            "description": "AdminDisputesController.AddNotesAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"sample-notes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Close - POST /admin/disputes/{disputeId}/close",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/disputes/{{disputeId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "disputes",
+                "{{disputeId}}",
+                "close"
+              ],
+              "variable": [
+                {
+                  "key": "disputeId",
+                  "value": "{{disputeId}}"
+                }
+              ]
+            },
+            "description": "AdminDisputesController.CloseAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"closingNotes\": \"sample-closingNotes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Pending - GET /admin/license-verifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/license-verifications?page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "license-verifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "AdminLicenseVerificationController.ListPendingAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Doctor License - POST /admin/license-verifications/{doctorId}/verify",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/license-verifications/{{doctorId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "license-verifications",
+                "{{doctorId}}",
+                "verify"
+              ],
+              "variable": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                }
+              ]
+            },
+            "description": "AdminLicenseVerificationController.VerifyDoctorLicenseAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Doctor License - POST /admin/license-verifications/{doctorId}/reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/license-verifications/{{doctorId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "license-verifications",
+                "{{doctorId}}",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                }
+              ]
+            },
+            "description": "AdminLicenseVerificationController.RejectDoctorLicenseAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"sample-reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /admin/platform-configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/platform-configuration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "platform-configuration"
+              ]
+            },
+            "description": "AdminPlatformConfigurationController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /admin/platform-configuration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/platform-configuration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "platform-configuration"
+              ]
+            },
+            "description": "AdminPlatformConfigurationController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"creditBalanceWarningThresholdPercent\": 1,\n  \"creditDefaultRepaymentDueDays\": 1,\n  \"instalmentMinimumExpenseMinorUnits\": 1,\n  \"instalmentLateFeeMinorUnits\": 1,\n  \"instalmentMaxInstalments\": 1,\n  \"instalmentReminderLeadHours\": 1,\n  \"instalmentMissedPaymentGraceHours\": 1,\n  \"earlyCancellationWindowHours\": 1,\n  \"defaultLateCancellationRetentionPercent\": 0,\n  \"prohibitedContentTerms\": [\n    \"sample-prohibitedContentTerms\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ai Assistant",
+      "item": [
+        {
+          "name": "Run Symptom Check - POST /ai-assistant/symptom-check",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ai-assistant/symptom-check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai-assistant",
+                "symptom-check"
+              ]
+            },
+            "description": "AiAssistantController.RunSymptomCheckAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptoms\": [\n    \"sample-symptoms\"\n  ],\n  \"symptomText\": \"sample-symptomText\",\n  \"voiceTranscript\": \"sample-voiceTranscript\",\n  \"inputModality\": \"sample-inputModality\",\n  \"language\": \"sample-language\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ask - POST /ai-assistant/ask",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ai-assistant/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai-assistant",
+                "ask"
+              ]
+            },
+            "description": "AiAssistantController.AskAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"sample-question\",\n  \"language\": \"sample-language\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Interactions - GET /ai-assistant/interactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ai-assistant/interactions?fromUtc=&toUtc=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ai-assistant",
+                "interactions"
+              ],
+              "query": [
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "AiAssistantController.ListInteractionsAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "List - GET /appointments/bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "bookings"
+              ]
+            },
+            "description": "AppointmentsController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Book - POST /appointments/bookings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "bookings"
+              ]
+            },
+            "description": "AppointmentsController.BookAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"slotId\": \"{{slotId}}\",\n  \"scheduledAtUtc\": \"{{$isoTimestamp}}\",\n  \"consultationType\": \"General\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel - POST /appointments/bookings/{appointmentId}/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/bookings/{{appointmentId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "bookings",
+                "{{appointmentId}}",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "AppointmentsController.CancelAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"sample-reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Doctor Slots - GET /appointments/doctors/{doctorId}/availability-slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/{{doctorId}}/availability-slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "{{doctorId}}",
+                "availability-slots"
+              ],
+              "variable": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                }
+              ]
+            },
+            "description": "AppointmentsController.ListDoctorSlotsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Reschedule - POST /appointments/doctors/me/bookings/{appointmentId}/reschedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/me/bookings/{{appointmentId}}/reschedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "me",
+                "bookings",
+                "{{appointmentId}}",
+                "reschedule"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "DoctorAppointmentsController.RescheduleAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newSlotId\": \"{{newSlotId}}\",\n  \"newScheduledAtUtc\": \"{{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /appointments/doctors/me/availability-slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/me/availability-slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "me",
+                "availability-slots"
+              ]
+            },
+            "description": "DoctorAvailabilitySlotsController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /appointments/doctors/me/availability-slots/{slotId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/me/availability-slots/{{slotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "me",
+                "availability-slots",
+                "{{slotId}}"
+              ],
+              "variable": [
+                {
+                  "key": "slotId",
+                  "value": "{{slotId}}"
+                }
+              ]
+            },
+            "description": "DoctorAvailabilitySlotsController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /appointments/doctors/me/availability-slots",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/me/availability-slots",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "me",
+                "availability-slots"
+              ]
+            },
+            "description": "DoctorAvailabilitySlotsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": null,\n  \"startTime\": \"sample-startTime\",\n  \"endTime\": \"sample-endTime\",\n  \"slotDurationMinutes\": 1,\n  \"appointmentType\": \"Virtual\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /appointments/doctors/me/availability-slots/{slotId}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/me/availability-slots/{{slotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "me",
+                "availability-slots",
+                "{{slotId}}"
+              ],
+              "variable": [
+                {
+                  "key": "slotId",
+                  "value": "{{slotId}}"
+                }
+              ]
+            },
+            "description": "DoctorAvailabilitySlotsController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": null,\n  \"startTime\": \"sample-startTime\",\n  \"endTime\": \"sample-endTime\",\n  \"slotDurationMinutes\": 1,\n  \"appointmentType\": \"Virtual\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete - DELETE /appointments/doctors/me/availability-slots/{slotId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/doctors/me/availability-slots/{{slotId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "doctors",
+                "me",
+                "availability-slots",
+                "{{slotId}}"
+              ],
+              "variable": [
+                {
+                  "key": "slotId",
+                  "value": "{{slotId}}"
+                }
+              ]
+            },
+            "description": "DoctorAvailabilitySlotsController.DeleteAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit - POST /appointments/{appointmentId}/rating",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/rating",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "rating"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "DoctorReviewsController.SubmitAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"reviewText\": \"sample-reviewText\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join - POST /appointments/{appointmentId}/join",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "join"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "TelemedicineSessionsController.JoinAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"Video\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Grant Recording Consent - POST /appointments/{appointmentId}/recording-consent",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/recording-consent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "recording-consent"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "TelemedicineSessionsController.GrantRecordingConsentAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Enable Recording - POST /appointments/{appointmentId}/recording/enable",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/recording/enable",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "recording",
+                "enable"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "TelemedicineSessionsController.EnableRecordingAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Share File - POST /appointments/{appointmentId}/telemedicine/files",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/telemedicine/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "telemedicine",
+                "files"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "TelemedicineSessionsController.ShareFileAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "End - POST /appointments/{appointmentId}/telemedicine/end",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/telemedicine/end",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "appointments",
+                "{{appointmentId}}",
+                "telemedicine",
+                "end"
+              ],
+              "variable": [
+                {
+                  "key": "appointmentId",
+                  "value": "{{appointmentId}}"
+                }
+              ]
+            },
+            "description": "TelemedicineSessionsController.EndAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login - POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "AuthController.LoginAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"deviceFingerprint\": \"{{deviceFingerprint}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "  }",
+                  "  if (json.mfaChallengeToken) {",
+                  "    pm.collectionVariables.set('mfaChallengeToken', json.mfaChallengeToken);",
+                  "  }",
+                  "  if (json.deviceChallengeToken) {",
+                  "    pm.collectionVariables.set('deviceChallengeToken', json.deviceChallengeToken);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Mfa - POST /auth/login/mfa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login/mfa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login",
+                "mfa"
+              ]
+            },
+            "description": "AuthController.CompleteMfaAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfaChallengeToken\": \"sample-mfaChallengeToken\",\n  \"twoFactorCode\": \"sample-twoFactorCode\",\n  \"twoFactorProvider\": \"sample-twoFactorProvider\",\n  \"deviceFingerprint\": \"{{deviceFingerprint}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Device Login - POST /auth/login/device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login/device",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login",
+                "device"
+              ]
+            },
+            "description": "AuthController.CompleteDeviceLoginAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceChallengeToken\": \"sample-deviceChallengeToken\",\n  \"verificationCode\": \"sample-verificationCode\",\n  \"deviceFingerprint\": \"{{deviceFingerprint}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctor",
+      "item": [
+        {
+          "name": "Get Dashboard - GET /doctor/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "dashboard"
+              ]
+            },
+            "description": "DoctorDashboardController.GetDashboardAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Revenue Analytics - GET /doctor/dashboard/revenue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/dashboard/revenue?from=&to=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "dashboard",
+                "revenue"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "DoctorDashboardController.GetRevenueAnalyticsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Patient Analytics - GET /doctor/dashboard/patients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/dashboard/patients?from=&to=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "dashboard",
+                "patients"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "DoctorDashboardController.GetPatientAnalyticsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Export Analytics - GET /doctor/dashboard/analytics/export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/dashboard/analytics/export?reportType=&from=2026-08-17&to=2026-08-17",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "dashboard",
+                "analytics",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "reportType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-08-17",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-08-17",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "DoctorDashboardController.ExportAnalyticsAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctor Reviews",
+      "item": [
+        {
+          "name": "Respond - POST /doctor-reviews/{reviewId}/respond",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor-reviews/{{reviewId}}/respond",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor-reviews",
+                "{{reviewId}}",
+                "respond"
+              ],
+              "variable": [
+                {
+                  "key": "reviewId",
+                  "value": "{{reviewId}}"
+                }
+              ]
+            },
+            "description": "DoctorReviewResponsesController.RespondAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"responseText\": \"sample-responseText\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "Get Health Record - GET /doctors/me/patients/{patientId}/health-record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctors/me/patients/{{patientId}}/health-record",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctors",
+                "me",
+                "patients",
+                "{{patientId}}",
+                "health-record"
+              ],
+              "variable": [
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}"
+                }
+              ]
+            },
+            "description": "DoctorPatientHealthRecordsController.GetHealthRecordAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Published - GET /doctors/{doctorId}/reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctors/{{doctorId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctors",
+                "{{doctorId}}",
+                "reviews"
+              ],
+              "variable": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                }
+              ]
+            },
+            "description": "PublishedDoctorReviewsController.ListPublishedAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Emergency",
+      "item": [
+        {
+          "name": "Trigger Manual Sos - POST /emergency/sos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emergency/sos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emergency",
+                "sos"
+              ]
+            },
+            "description": "EmergencyResponseController.TriggerManualSosAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Location - POST /emergency/alerts/{alertId}/location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emergency/alerts/{{alertId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emergency",
+                "alerts",
+                "{{alertId}}",
+                "location"
+              ],
+              "variable": [
+                {
+                  "key": "alertId",
+                  "value": "{{alertId}}"
+                }
+              ]
+            },
+            "description": "EmergencyResponseController.UpdateLocationAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve - POST /emergency/alerts/{alertId}/resolve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emergency/alerts/{{alertId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emergency",
+                "alerts",
+                "{{alertId}}",
+                "resolve"
+              ],
+              "variable": [
+                {
+                  "key": "alertId",
+                  "value": "{{alertId}}"
+                }
+              ]
+            },
+            "description": "EmergencyResponseController.ResolveAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Handle Iot Collapse - POST /emergency/iot/collapse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emergency/iot/collapse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emergency",
+                "iot",
+                "collapse"
+              ]
+            },
+            "description": "EmergencyResponseController.HandleIotCollapseAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Root - GET /",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "HealthController.Root",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health - GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "HealthController.HealthAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Live - GET /health/live",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/live",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "live"
+              ]
+            },
+            "description": "HealthController.LiveAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ready - GET /health/ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            },
+            "description": "HealthController.ReadyAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health Records",
+      "item": [
+        {
+          "name": "List - GET /health-records/{healthRecordId}/entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health-records/{{healthRecordId}}/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health-records",
+                "{{healthRecordId}}",
+                "entries"
+              ],
+              "variable": [
+                {
+                  "key": "healthRecordId",
+                  "value": "{{healthRecordId}}"
+                }
+              ]
+            },
+            "description": "HealthRecordEntriesController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /health-records/entries/{entryId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health-records/entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health-records",
+                "entries",
+                "{{entryId}}"
+              ],
+              "variable": [
+                {
+                  "key": "entryId",
+                  "value": "{{entryId}}"
+                }
+              ]
+            },
+            "description": "HealthRecordEntriesController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /health-records/{healthRecordId}/entries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health-records/{{healthRecordId}}/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health-records",
+                "{{healthRecordId}}",
+                "entries"
+              ],
+              "variable": [
+                {
+                  "key": "healthRecordId",
+                  "value": "{{healthRecordId}}"
+                }
+              ]
+            },
+            "description": "HealthRecordEntriesController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entryType\": \"sample-entryType\",\n  \"isVisibleToPatient\": false,\n  \"consultationNote\": {\n    \"notes\": \"sample-notes\",\n    \"appointmentId\": \"{{appointmentId}}\"\n  },\n  \"diagnosis\": {\n    \"diagnosisCodes\": [\n      \"sample-diagnosisCodes\"\n    ],\n    \"description\": \"sample-description\"\n  },\n  \"prescriptionRef\": {\n    \"prescriptionId\": \"{{prescriptionId}}\"\n  },\n  \"allergy\": {\n    \"allergen\": \"sample-allergen\",\n    \"severity\": \"sample-severity\",\n    \"reaction\": \"sample-reaction\"\n  },\n  \"vital\": {\n    \"vitalType\": \"sample-vitalType\",\n    \"value\": 0,\n    \"unit\": \"sample-unit\",\n    \"measuredAtUtc\": \"{{$isoTimestamp}}\"\n  },\n  \"labResultRef\": {\n    \"labResultId\": \"{{labResultId}}\"\n  },\n  \"vaccination\": {\n    \"vaccineName\": \"sample-vaccineName\",\n    \"administeredAtUtc\": \"{{$isoTimestamp}}\",\n    \"batchNumber\": \"sample-batchNumber\",\n    \"administeredBy\": \"sample-administeredBy\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /health-records/entries/{entryId}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health-records/entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health-records",
+                "entries",
+                "{{entryId}}"
+              ],
+              "variable": [
+                {
+                  "key": "entryId",
+                  "value": "{{entryId}}"
+                }
+              ]
+            },
+            "description": "HealthRecordEntriesController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVisibleToPatient\": false,\n  \"consultationNote\": {\n    \"notes\": \"sample-notes\",\n    \"appointmentId\": \"{{appointmentId}}\"\n  },\n  \"diagnosis\": {\n    \"diagnosisCodes\": [\n      \"sample-diagnosisCodes\"\n    ],\n    \"description\": \"sample-description\"\n  },\n  \"prescriptionRef\": {\n    \"prescriptionId\": \"{{prescriptionId}}\"\n  },\n  \"allergy\": {\n    \"allergen\": \"sample-allergen\",\n    \"severity\": \"sample-severity\",\n    \"reaction\": \"sample-reaction\"\n  },\n  \"vital\": {\n    \"vitalType\": \"sample-vitalType\",\n    \"value\": 0,\n    \"unit\": \"sample-unit\",\n    \"measuredAtUtc\": \"{{$isoTimestamp}}\"\n  },\n  \"labResultRef\": {\n    \"labResultId\": \"{{labResultId}}\"\n  },\n  \"vaccination\": {\n    \"vaccineName\": \"sample-vaccineName\",\n    \"administeredAtUtc\": \"{{$isoTimestamp}}\",\n    \"batchNumber\": \"sample-batchNumber\",\n    \"administeredBy\": \"sample-administeredBy\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete - DELETE /health-records/entries/{entryId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health-records/entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health-records",
+                "entries",
+                "{{entryId}}"
+              ],
+              "variable": [
+                {
+                  "key": "entryId",
+                  "value": "{{entryId}}"
+                }
+              ]
+            },
+            "description": "HealthRecordEntriesController.DeleteAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Identity",
+      "item": [
+        {
+          "name": "Register Doctor - POST /identity/doctors/register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/doctors/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "doctors",
+                "register"
+              ]
+            },
+            "description": "DoctorIdentityController.RegisterDoctorAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fullName",
+                  "value": "Jane Patient",
+                  "type": "text"
+                },
+                {
+                  "key": "licenseNumber",
+                  "value": "sample-licenseNumber",
+                  "type": "text"
+                },
+                {
+                  "key": "specialty",
+                  "value": "sample-specialty",
+                  "type": "text"
+                },
+                {
+                  "key": "yearsOfExperience",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "clinicAddress",
+                  "value": "sample-clinicAddress",
+                  "type": "text"
+                },
+                {
+                  "key": "clinicLatitude",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "clinicLongitude",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "virtualFee",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "physicalFee",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "bio",
+                  "value": "sample-bio",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phoneNumber",
+                  "value": "sample-phoneNumber",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "availabilitySlotsJson",
+                  "value": "sample-availabilitySlotsJson",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "credentials",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile - PATCH /identity/doctors/me/profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/doctors/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "doctors",
+                "me",
+                "profile"
+              ]
+            },
+            "description": "DoctorProfileController.UpdateProfileAsync",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "virtualFee",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "physicalFee",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "bio",
+                  "value": "sample-bio",
+                  "type": "text"
+                },
+                {
+                  "key": "availabilitySlotsJson",
+                  "value": "sample-availabilitySlotsJson",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "credentials",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Patient - POST /identity/patients/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/patients/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "patients",
+                "register"
+              ]
+            },
+            "description": "IdentityController.RegisterPatientAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authProvider\": \"Phone\",\n  \"fullName\": \"Jane Patient\",\n  \"phoneNumber\": \"sample-phoneNumber\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"idToken\": \"sample-idToken\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile - GET /identity/patients/me/profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/patients/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "patients",
+                "me",
+                "profile"
+              ]
+            },
+            "description": "PatientProfileController.GetProfileAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile - PATCH /identity/patients/me/profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/patients/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "patients",
+                "me",
+                "profile"
+              ]
+            },
+            "description": "PatientProfileController.UpdateProfileAsync",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fullName",
+                  "value": "Jane Patient",
+                  "type": "text"
+                },
+                {
+                  "key": "dateOfBirth",
+                  "value": "2026-08-17",
+                  "type": "text"
+                },
+                {
+                  "key": "bloodType",
+                  "value": "APositive",
+                  "type": "text"
+                },
+                {
+                  "key": "knownAllergies",
+                  "value": "['sample-knownAllergies']",
+                  "type": "text"
+                },
+                {
+                  "key": "chronicConditions",
+                  "value": "['sample-chronicConditions']",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request Account Erasure - DELETE /identity/patients/me",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/patients/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "patients",
+                "me"
+              ]
+            },
+            "description": "PatientProfileController.RequestAccountErasureAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Register Pharmacy - POST /identity/pharmacies/register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/pharmacies/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "pharmacies",
+                "register"
+              ]
+            },
+            "description": "PharmacyIdentityController.RegisterPharmacyAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "sample-name",
+                  "type": "text"
+                },
+                {
+                  "key": "address",
+                  "value": "sample-address",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "phoneNumber",
+                  "value": "sample-phoneNumber",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile - PATCH /identity/pharmacies/me/profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/pharmacies/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identity",
+                "pharmacies",
+                "me",
+                "profile"
+              ]
+            },
+            "description": "PharmacyProfileController.UpdateProfileAsync",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "sample-name",
+                  "type": "text"
+                },
+                {
+                  "key": "address",
+                  "value": "sample-address",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "phoneNumber",
+                  "value": "sample-phoneNumber",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Insurance",
+      "item": [
+        {
+          "name": "Submit - POST /insurance/claims",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insurance/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "insurance",
+                "claims"
+              ]
+            },
+            "description": "InsuranceClaimsController.SubmitAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /insurance/claims",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insurance/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "insurance",
+                "claims"
+              ]
+            },
+            "description": "InsuranceClaimsController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /insurance/claims/{claimId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insurance/claims/{{claimId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "insurance",
+                "claims",
+                "{{claimId}}"
+              ],
+              "variable": [
+                {
+                  "key": "claimId",
+                  "value": "{{claimId}}"
+                }
+              ]
+            },
+            "description": "InsuranceClaimsController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Process - POST /insurance/webhooks/{insurerCode}",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/insurance/webhooks/{{insurerCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "insurance",
+                "webhooks",
+                "{{insurerCode}}"
+              ],
+              "variable": [
+                {
+                  "key": "insurerCode",
+                  "value": "{{insurerCode}}"
+                }
+              ]
+            },
+            "description": "InsuranceClaimWebhooksController.ProcessAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Internal",
+      "item": [
+        {
+          "name": "Trigger - POST /internal/mental-health/crisis-protocol/trigger",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/internal/mental-health/crisis-protocol/trigger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "internal",
+                "mental-health",
+                "crisis-protocol",
+                "trigger"
+              ]
+            },
+            "description": "InternalCrisisProtocolController.TriggerAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"source\": \"sample-source\",\n  \"matchedKeywords\": [\n    \"sample-matchedKeywords\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Labs",
+      "item": [
+        {
+          "name": "Create - POST /labs/annotations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/labs/annotations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "labs",
+                "annotations"
+              ]
+            },
+            "description": "LabAnnotationsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Doctor Ordered - POST /labs/orders/doctor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/labs/orders/doctor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "labs",
+                "orders",
+                "doctor"
+              ]
+            },
+            "description": "LabOrdersController.CreateDoctorOrderedAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Patient Request - POST /labs/orders/patient-request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/labs/orders/patient-request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "labs",
+                "orders",
+                "patient-request"
+              ]
+            },
+            "description": "LabOrdersController.CreatePatientRequestAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Patient Request - POST /labs/orders/{labOrderId}/approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/labs/orders/{{labOrderId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "labs",
+                "orders",
+                "{{labOrderId}}",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "labOrderId",
+                  "value": "{{labOrderId}}"
+                }
+              ]
+            },
+            "description": "LabOrdersController.ApprovePatientRequestAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest - POST /labs/webhooks/results/{labPartnerCode}",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/labs/webhooks/results/{{labPartnerCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "labs",
+                "webhooks",
+                "results",
+                "{{labPartnerCode}}"
+              ],
+              "variable": [
+                {
+                  "key": "labPartnerCode",
+                  "value": "{{labPartnerCode}}"
+                }
+              ]
+            },
+            "description": "LabResultWebhooksController.IngestAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest - POST /labs/webhooks/radiology/{labPartnerCode}",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/labs/webhooks/radiology/{{labPartnerCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "labs",
+                "webhooks",
+                "radiology",
+                "{{labPartnerCode}}"
+              ],
+              "variable": [
+                {
+                  "key": "labPartnerCode",
+                  "value": "{{labPartnerCode}}"
+                }
+              ]
+            },
+            "description": "RadiologyReportWebhooksController.IngestAsync",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Maternal",
+      "item": [
+        {
+          "name": "Create - POST /maternal/antenatal-records",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records"
+              ]
+            },
+            "description": "AntenatalRecordsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Birth Plan - POST /maternal/antenatal-records/{antenatalRecordId}/birth-plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/birth-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "birth-plan"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "AntenatalRecordsController.CreateBirthPlanAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Birth Plan - PUT /maternal/antenatal-records/{antenatalRecordId}/birth-plan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/birth-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "birth-plan"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "AntenatalRecordsController.UpdateBirthPlanAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Birth Plan - GET /maternal/antenatal-records/{antenatalRecordId}/birth-plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/birth-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "birth-plan"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "AntenatalRecordsController.GetBirthPlanAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Grant Access - POST /maternal/antenatal-records/{antenatalRecordId}/access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "access"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "AntenatalRecordsController.GrantAccessAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke Access - DELETE /maternal/antenatal-records/{antenatalRecordId}/access/{doctorId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/access/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "access",
+                "{{doctorId}}"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                },
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                }
+              ]
+            },
+            "description": "AntenatalRecordsController.RevokeAccessAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Access Grants - GET /maternal/antenatal-records/{antenatalRecordId}/access",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "access"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "AntenatalRecordsController.ListAccessGrantsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /maternal/child-profiles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles"
+              ]
+            },
+            "description": "ChildProfilesController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /maternal/child-profiles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles"
+              ]
+            },
+            "description": "ChildProfilesController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /maternal/child-profiles/{childProfileId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Vaccination Schedule - GET /maternal/child-profiles/{childProfileId}/vaccination-schedule",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}/vaccination-schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}",
+                "vaccination-schedule"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.ListVaccinationScheduleAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Vaccination Records - GET /maternal/child-profiles/{childProfileId}/vaccination-records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}/vaccination-records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}",
+                "vaccination-records"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.ListVaccinationRecordsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Record Vaccination - POST /maternal/child-profiles/{childProfileId}/vaccinations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}/vaccinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}",
+                "vaccinations"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.RecordVaccinationAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record Growth Entry - POST /maternal/child-profiles/{childProfileId}/growth-entries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}/growth-entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}",
+                "growth-entries"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.RecordGrowthEntryAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Growth Entries - GET /maternal/child-profiles/{childProfileId}/growth-entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}/growth-entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}",
+                "growth-entries"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.ListGrowthEntriesAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Growth Chart - GET /maternal/child-profiles/{childProfileId}/growth-chart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/child-profiles/{{childProfileId}}/growth-chart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "child-profiles",
+                "{{childProfileId}}",
+                "growth-chart"
+              ],
+              "variable": [
+                {
+                  "key": "childProfileId",
+                  "value": "{{childProfileId}}"
+                }
+              ]
+            },
+            "description": "ChildProfilesController.GetGrowthChartAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Record Checkup - POST /maternal/antenatal-records/{antenatalRecordId}/checkups",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/checkups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "checkups"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "DoctorAntenatalRecordsController.RecordCheckupAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Configure Fetal Monitoring Reminders - PUT /maternal/antenatal-records/{antenatalRecordId}/fetal-monitoring-reminders",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/fetal-monitoring-reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "fetal-monitoring-reminders"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "DoctorAntenatalRecordsController.ConfigureFetalMonitoringRemindersAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Birth Plan - GET /maternal/antenatal-records/{antenatalRecordId}/birth-plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/maternal/antenatal-records/{{antenatalRecordId}}/birth-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "maternal",
+                "antenatal-records",
+                "{{antenatalRecordId}}",
+                "birth-plan"
+              ],
+              "variable": [
+                {
+                  "key": "antenatalRecordId",
+                  "value": "{{antenatalRecordId}}"
+                }
+              ]
+            },
+            "description": "DoctorAntenatalRecordsController.GetBirthPlanAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Mental Health",
+      "item": [
+        {
+          "name": "Evaluate - POST /mental-health/crisis-protocol/evaluate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/crisis-protocol/evaluate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "crisis-protocol",
+                "evaluate"
+              ]
+            },
+            "description": "CrisisProtocolController.EvaluateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inputText\": \"sample-inputText\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /mental-health/mood-logs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs"
+              ]
+            },
+            "description": "MoodLogsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"notes\": \"sample-notes\",\n  \"loggedAtUtc\": \"{{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /mental-health/mood-logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs?fromUtc=&toUtc=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs"
+              ],
+              "query": [
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "MoodLogsController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chart - GET /mental-health/mood-logs/chart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs/chart?fromUtc=&toUtc=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs",
+                "chart"
+              ],
+              "query": [
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "MoodLogsController.GetChartAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /mental-health/mood-logs/{moodLogId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs/{{moodLogId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs",
+                "{{moodLogId}}"
+              ],
+              "variable": [
+                {
+                  "key": "moodLogId",
+                  "value": "{{moodLogId}}"
+                }
+              ]
+            },
+            "description": "MoodLogsController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /mental-health/mood-logs/{moodLogId}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs/{{moodLogId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs",
+                "{{moodLogId}}"
+              ],
+              "variable": [
+                {
+                  "key": "moodLogId",
+                  "value": "{{moodLogId}}"
+                }
+              ]
+            },
+            "description": "MoodLogsController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"notes\": \"sample-notes\",\n  \"loggedAtUtc\": \"{{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete - DELETE /mental-health/mood-logs/{moodLogId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs/{{moodLogId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs",
+                "{{moodLogId}}"
+              ],
+              "variable": [
+                {
+                  "key": "moodLogId",
+                  "value": "{{moodLogId}}"
+                }
+              ]
+            },
+            "description": "MoodLogsController.DeleteAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Grant Chart Sharing Consent - POST /mental-health/mood-logs/chart-sharing-consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs/chart-sharing-consent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs",
+                "chart-sharing-consent"
+              ]
+            },
+            "description": "MoodLogsController.GrantChartSharingConsentAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"therapistId\": \"{{therapistId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke Chart Sharing Consent - DELETE /mental-health/mood-logs/chart-sharing-consent/{therapistId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/mood-logs/chart-sharing-consent/{{therapistId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "mood-logs",
+                "chart-sharing-consent",
+                "{{therapistId}}"
+              ],
+              "variable": [
+                {
+                  "key": "therapistId",
+                  "value": "{{therapistId}}"
+                }
+              ]
+            },
+            "description": "MoodLogsController.RevokeChartSharingConsentAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chart - GET /mental-health/patients/{patientId}/mood-logs/chart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/patients/{{patientId}}/mood-logs/chart?fromUtc=&toUtc=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "patients",
+                "{{patientId}}",
+                "mood-logs",
+                "chart"
+              ],
+              "variable": [
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "PatientMoodLogsController.GetChartAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Complete - POST /mental-health/therapy-sessions/{therapySessionId}/complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/therapy-sessions/{{therapySessionId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "therapy-sessions",
+                "{{therapySessionId}}",
+                "complete"
+              ],
+              "variable": [
+                {
+                  "key": "therapySessionId",
+                  "value": "{{therapySessionId}}"
+                }
+              ]
+            },
+            "description": "TherapySessionsController.CompleteAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionSummary\": \"sample-sessionSummary\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Grant Broader Access - POST /mental-health/therapy-sessions/{therapySessionId}/grant-broader-access",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/mental-health/therapy-sessions/{{therapySessionId}}/grant-broader-access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "mental-health",
+                "therapy-sessions",
+                "{{therapySessionId}}",
+                "grant-broader-access"
+              ],
+              "variable": [
+                {
+                  "key": "therapySessionId",
+                  "value": "{{therapySessionId}}"
+                }
+              ]
+            },
+            "description": "TherapySessionsController.GrantBroaderAccessAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Next Of Kin",
+      "item": [
+        {
+          "name": "Send - POST /next-of-kin/emergency-alerts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/next-of-kin/emergency-alerts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "next-of-kin",
+                "emergency-alerts"
+              ]
+            },
+            "description": "DoctorEmergencyAlertsController.SendAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"appointmentId\": \"{{appointmentId}}\",\n  \"triggerReason\": \"sample-triggerReason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /next-of-kin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/next-of-kin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "next-of-kin"
+              ]
+            },
+            "description": "NextOfKinController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /next-of-kin/{contactId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/next-of-kin/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "next-of-kin",
+                "{{contactId}}"
+              ],
+              "variable": [
+                {
+                  "key": "contactId",
+                  "value": "{{contactId}}"
+                }
+              ]
+            },
+            "description": "NextOfKinController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /next-of-kin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/next-of-kin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "next-of-kin"
+              ]
+            },
+            "description": "NextOfKinController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Patient\",\n  \"relationship\": \"sample-relationship\",\n  \"phoneNumber\": \"sample-phoneNumber\",\n  \"email\": \"{{email}}\",\n  \"isMentalHealthContact\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /next-of-kin/{contactId}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/next-of-kin/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "next-of-kin",
+                "{{contactId}}"
+              ],
+              "variable": [
+                {
+                  "key": "contactId",
+                  "value": "{{contactId}}"
+                }
+              ]
+            },
+            "description": "NextOfKinController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Jane Patient\",\n  \"relationship\": \"sample-relationship\",\n  \"phoneNumber\": \"sample-phoneNumber\",\n  \"email\": \"{{email}}\",\n  \"isMentalHealthContact\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete - DELETE /next-of-kin/{contactId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/next-of-kin/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "next-of-kin",
+                "{{contactId}}"
+              ],
+              "variable": [
+                {
+                  "key": "contactId",
+                  "value": "{{contactId}}"
+                }
+              ]
+            },
+            "description": "NextOfKinController.DeleteAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get - GET /notifications/preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "preferences"
+              ]
+            },
+            "description": "NotificationPreferencesController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /notifications/preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "preferences"
+              ]
+            },
+            "description": "NotificationPreferencesController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": [\n    {\n      \"eventType\": \"sample-eventType\",\n      \"channels\": [\n        {\n          \"channel\": \"sample-channel\",\n          \"isEnabled\": false\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "List - GET /patients/me/health-record/access",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record/access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record",
+                "access"
+              ]
+            },
+            "description": "PatientHealthRecordAccessController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Grant - POST /patients/me/health-record/access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record/access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record",
+                "access"
+              ]
+            },
+            "description": "PatientHealthRecordAccessController.GrantAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"accessType\": \"Full\",\n  \"sections\": [\n    \"sample-sections\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke - DELETE /patients/me/health-record/access/{doctorId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record/access/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record",
+                "access",
+                "{{doctorId}}"
+              ],
+              "variable": [
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}"
+                }
+              ]
+            },
+            "description": "PatientHealthRecordAccessController.RevokeAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /patients/me/health-record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record"
+              ]
+            },
+            "description": "PatientHealthRecordController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Export Pdf - GET /patients/me/health-record/export/pdf",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record/export/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record",
+                "export",
+                "pdf"
+              ]
+            },
+            "description": "PatientHealthRecordController.ExportPdfAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Entries - GET /patients/me/health-record/entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record",
+                "entries"
+              ]
+            },
+            "description": "PatientHealthRecordController.ListEntriesAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Entry - GET /patients/me/health-record/entries/{entryId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patients/me/health-record/entries/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patients",
+                "me",
+                "health-record",
+                "entries",
+                "{{entryId}}"
+              ],
+              "variable": [
+                {
+                  "key": "entryId",
+                  "value": "{{entryId}}"
+                }
+              ]
+            },
+            "description": "PatientHealthRecordController.GetEntryAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Get - GET /payments/credit-line",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/credit-line",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "credit-line"
+              ]
+            },
+            "description": "CreditLineController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Pay - POST /payments/credit-line/pay",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/credit-line/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "credit-line",
+                "pay"
+              ]
+            },
+            "description": "CreditLineController.PayAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Preview - GET /payments/instalments/preview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/instalments/preview?request=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "instalments",
+                "preview"
+              ],
+              "query": [
+                {
+                  "key": "request",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "InstalmentPlansController.PreviewAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /payments/instalments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/instalments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "instalments"
+              ]
+            },
+            "description": "InstalmentPlansController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /payments/instalments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/instalments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "instalments"
+              ]
+            },
+            "description": "InstalmentPlansController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /payments/instalments/{planId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/instalments/{{planId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "instalments",
+                "{{planId}}"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "description": "InstalmentPlansController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Transactions - GET /payments/transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "transactions"
+              ]
+            },
+            "description": "PatientTransactionsController.ListTransactionsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Receipt - GET /payments/{paymentId}/receipt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/{{paymentId}}/receipt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "{{paymentId}}",
+                "receipt"
+              ],
+              "variable": [
+                {
+                  "key": "paymentId",
+                  "value": "{{paymentId}}"
+                }
+              ]
+            },
+            "description": "PatientTransactionsController.GetReceiptAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Stripe - POST /payments/webhooks/stripe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhooks/stripe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "webhooks",
+                "stripe"
+              ]
+            },
+            "description": "PaymentWebhooksController.StripeAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Flutterwave - POST /payments/webhooks/flutterwave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhooks/flutterwave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "webhooks",
+                "flutterwave"
+              ]
+            },
+            "description": "PaymentWebhooksController.FlutterwaveAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Paystack - POST /payments/webhooks/paystack",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhooks/paystack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "webhooks",
+                "paystack"
+              ]
+            },
+            "description": "PaymentWebhooksController.PaystackAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mpesa - POST /payments/webhooks/mpesa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhooks/mpesa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "webhooks",
+                "mpesa"
+              ]
+            },
+            "description": "PaymentWebhooksController.MpesaAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pharmacy",
+      "item": [
+        {
+          "name": "Create - POST /pharmacy/orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "orders"
+              ]
+            },
+            "description": "MedicationOrdersController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prescriptionId\": \"{{prescriptionId}}\",\n  \"pharmacyId\": \"{{pharmacyId}}\",\n  \"medicationSku\": \"sample-medicationSku\",\n  \"deliveryType\": \"Delivery\",\n  \"deliveryAddress\": \"sample-deliveryAddress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard - GET /pharmacy/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "dashboard"
+              ]
+            },
+            "description": "PharmacyDashboardController.GetDashboardAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Daily Summary - GET /pharmacy/dashboard/daily-summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/dashboard/daily-summary?date=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "dashboard",
+                "daily-summary"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "PharmacyDashboardController.GetDailySummaryAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Add - POST /pharmacy/inventory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/inventory",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "inventory"
+              ]
+            },
+            "description": "PharmacyInventoryController.AddAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicationName\": \"sample-medicationName\",\n  \"medicationSku\": \"sample-medicationSku\",\n  \"quantity\": 1,\n  \"lowStockThreshold\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Quantity - PUT /pharmacy/inventory/{inventoryItemId}/quantity",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/inventory/{{inventoryItemId}}/quantity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "inventory",
+                "{{inventoryItemId}}",
+                "quantity"
+              ],
+              "variable": [
+                {
+                  "key": "inventoryItemId",
+                  "value": "{{inventoryItemId}}"
+                }
+              ]
+            },
+            "description": "PharmacyInventoryController.UpdateQuantityAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Out Of Stock - POST /pharmacy/inventory/{inventoryItemId}/mark-out-of-stock",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/inventory/{{inventoryItemId}}/mark-out-of-stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "inventory",
+                "{{inventoryItemId}}",
+                "mark-out-of-stock"
+              ],
+              "variable": [
+                {
+                  "key": "inventoryItemId",
+                  "value": "{{inventoryItemId}}"
+                }
+              ]
+            },
+            "description": "PharmacyInventoryController.MarkOutOfStockAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm - POST /pharmacy/orders/{orderId}/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/orders/{{orderId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "orders",
+                "{{orderId}}",
+                "confirm"
+              ],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "PharmacyMedicationOrdersController.ConfirmAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject - POST /pharmacy/orders/{orderId}/reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/orders/{{orderId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "orders",
+                "{{orderId}}",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "PharmacyMedicationOrdersController.RejectAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"sample-reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request Clarification - POST /pharmacy/orders/{orderId}/request-clarification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/orders/{{orderId}}/request-clarification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "orders",
+                "{{orderId}}",
+                "request-clarification"
+              ],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "PharmacyMedicationOrdersController.RequestClarificationAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"sample-message\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Dispatched - POST /pharmacy/orders/{orderId}/mark-dispatched",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/orders/{{orderId}}/mark-dispatched",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "orders",
+                "{{orderId}}",
+                "mark-dispatched"
+              ],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "PharmacyMedicationOrdersController.MarkDispatchedAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Fulfillment - POST /pharmacy/orders/{orderId}/complete-fulfillment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pharmacy/orders/{{orderId}}/complete-fulfillment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pharmacy",
+                "orders",
+                "{{orderId}}",
+                "complete-fulfillment"
+              ],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "PharmacyMedicationOrdersController.CompleteFulfillmentAsync"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Prescriptions",
+      "item": [
+        {
+          "name": "List Mine - GET /prescriptions/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/prescriptions/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "prescriptions",
+                "me"
+              ]
+            },
+            "description": "PrescriptionsController.ListMineAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /prescriptions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/prescriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "prescriptions"
+              ]
+            },
+            "description": "PrescriptionsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"medicationName\": \"sample-medicationName\",\n  \"dosage\": \"sample-dosage\",\n  \"frequency\": \"sample-frequency\",\n  \"durationDays\": 1,\n  \"specialInstructions\": \"sample-specialInstructions\",\n  \"expiresAtUtc\": \"{{$isoTimestamp}}\",\n  \"appointmentId\": \"{{appointmentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel - POST /prescriptions/{prescriptionId}/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/prescriptions/{{prescriptionId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "prescriptions",
+                "{{prescriptionId}}",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "prescriptionId",
+                  "value": "{{prescriptionId}}"
+                }
+              ]
+            },
+            "description": "PrescriptionsController.CancelAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"sample-reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Queue",
+      "item": [
+        {
+          "name": "Join - POST /queue/join",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/queue/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "queue",
+                "join"
+              ]
+            },
+            "description": "QueueController.JoinAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": \"{{appointmentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Mine - GET /queue/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/queue/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "queue",
+                "me"
+              ]
+            },
+            "description": "QueueController.ListMineAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Advance - POST /queue/advance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/queue/advance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "queue",
+                "advance"
+              ]
+            },
+            "description": "QueueController.AdvanceAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Seen - POST /queue/entries/{queueEntryId}/seen",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/queue/entries/{{queueEntryId}}/seen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "queue",
+                "entries",
+                "{{queueEntryId}}",
+                "seen"
+              ],
+              "variable": [
+                {
+                  "key": "queueEntryId",
+                  "value": "{{queueEntryId}}"
+                }
+              ]
+            },
+            "description": "QueueController.MarkSeenAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Absent - POST /queue/entries/{queueEntryId}/absent",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/queue/entries/{{queueEntryId}}/absent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "queue",
+                "entries",
+                "{{queueEntryId}}",
+                "absent"
+              ],
+              "variable": [
+                {
+                  "key": "queueEntryId",
+                  "value": "{{queueEntryId}}"
+                }
+              ]
+            },
+            "description": "QueueController.MarkAbsentAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Recalculate On Delay - POST /queue/recalculate-delay",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/queue/recalculate-delay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "queue",
+                "recalculate-delay"
+              ]
+            },
+            "description": "QueueController.RecalculateOnDelayAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delayMinutes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Referrals",
+      "item": [
+        {
+          "name": "Create - POST /referrals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/referrals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "referrals"
+              ]
+            },
+            "description": "ReferralsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"receivingDoctorId\": \"{{receivingDoctorId}}\",\n  \"receivingHospitalName\": \"sample-receivingHospitalName\",\n  \"reason\": \"sample-reason\",\n  \"clinicalNotes\": \"sample-clinicalNotes\",\n  \"sharedHealthRecordSections\": [\n    \"sample-sharedHealthRecordSections\"\n  ],\n  \"patientConsentAtUtc\": \"{{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Respond - POST /referrals/{referralId}/respond",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/referrals/{{referralId}}/respond",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "referrals",
+                "{{referralId}}",
+                "respond"
+              ],
+              "variable": [
+                {
+                  "key": "referralId",
+                  "value": "{{referralId}}"
+                }
+              ]
+            },
+            "description": "ReferralsController.RespondAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"Accept\",\n  \"reason\": \"sample-reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Complete - POST /referrals/{referralId}/complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/referrals/{{referralId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "referrals",
+                "{{referralId}}",
+                "complete"
+              ],
+              "variable": [
+                {
+                  "key": "referralId",
+                  "value": "{{referralId}}"
+                }
+              ]
+            },
+            "description": "ReferralsController.CompleteAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultationSummary\": \"sample-consultationSummary\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search - GET /search/doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/doctors?specialty=sample-specialty&minRating=0&minFee=0&maxFee=0&hasAvailability=false&patientLatitude=0&patientLongitude=0&page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "specialty",
+                  "value": "sample-specialty",
+                  "disabled": true
+                },
+                {
+                  "key": "minRating",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "minFee",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "maxFee",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "hasAvailability",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "patientLatitude",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "patientLongitude",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "DoctorSearchController.SearchAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search - GET /search/lab-partners",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/lab-partners?testType=sample-testType&minPrice=0&maxPrice=0&patientLatitude=0&patientLongitude=0&page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "lab-partners"
+              ],
+              "query": [
+                {
+                  "key": "testType",
+                  "value": "sample-testType",
+                  "disabled": true
+                },
+                {
+                  "key": "minPrice",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "patientLatitude",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "patientLongitude",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "LabPartnerSearchController.SearchAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search - GET /search/pharmacies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/pharmacies?medicationSku=sample-medicationSku&hasStock=false&patientLatitude=0&patientLongitude=0&page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "pharmacies"
+              ],
+              "query": [
+                {
+                  "key": "medicationSku",
+                  "value": "sample-medicationSku",
+                  "disabled": true
+                },
+                {
+                  "key": "hasStock",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "patientLatitude",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "patientLongitude",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "PharmacySearchController.SearchAsync",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Second Opinions",
+      "item": [
+        {
+          "name": "Request - POST /second-opinions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/second-opinions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "second-opinions"
+              ]
+            },
+            "description": "SecondOpinionsController.RequestAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultingDoctorId\": \"{{consultingDoctorId}}\",\n  \"sharedSections\": [\n    \"sample-sharedSections\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Respond - POST /second-opinions/{secondOpinionId}/respond",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/second-opinions/{{secondOpinionId}}/respond",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "second-opinions",
+                "{{secondOpinionId}}",
+                "respond"
+              ],
+              "variable": [
+                {
+                  "key": "secondOpinionId",
+                  "value": "{{secondOpinionId}}"
+                }
+              ]
+            },
+            "description": "SecondOpinionsController.RespondAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"Accept\",\n  \"clinicalNotes\": \"sample-clinicalNotes\",\n  \"declineReason\": \"sample-declineReason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wellness",
+      "item": [
+        {
+          "name": "List - GET /wellness/care-plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/care-plans?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "care-plans"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "CarePlansController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /wellness/care-plans/{carePlanId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/care-plans/{{carePlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "care-plans",
+                "{{carePlanId}}"
+              ],
+              "variable": [
+                {
+                  "key": "carePlanId",
+                  "value": "{{carePlanId}}"
+                }
+              ]
+            },
+            "description": "CarePlansController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Task - POST /wellness/care-plans/{carePlanId}/tasks/{taskId}/complete",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/care-plans/{{carePlanId}}/tasks/{{taskId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "care-plans",
+                "{{carePlanId}}",
+                "tasks",
+                "{{taskId}}",
+                "complete"
+              ],
+              "variable": [
+                {
+                  "key": "carePlanId",
+                  "value": "{{carePlanId}}"
+                },
+                {
+                  "key": "taskId",
+                  "value": "{{taskId}}"
+                }
+              ]
+            },
+            "description": "CarePlansController.CompleteTaskAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Patient Adherence Summary - GET /wellness/doctors/me/patients/{patientId}/adherence/summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/doctors/me/patients/{{patientId}}/adherence/summary?period=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "doctors",
+                "me",
+                "patients",
+                "{{patientId}}",
+                "adherence",
+                "summary"
+              ],
+              "variable": [
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "DoctorAdherenceSummaryController.GetPatientAdherenceSummaryAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /wellness/doctors/me/care-plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/doctors/me/care-plans?patientId=&status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "doctors",
+                "me",
+                "care-plans"
+              ],
+              "query": [
+                {
+                  "key": "patientId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "DoctorCarePlansController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /wellness/doctors/me/care-plans/{carePlanId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/doctors/me/care-plans/{{carePlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "doctors",
+                "me",
+                "care-plans",
+                "{{carePlanId}}"
+              ],
+              "variable": [
+                {
+                  "key": "carePlanId",
+                  "value": "{{carePlanId}}"
+                }
+              ]
+            },
+            "description": "DoctorCarePlansController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Assign - POST /wellness/doctors/me/care-plans",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/doctors/me/care-plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "doctors",
+                "me",
+                "care-plans"
+              ]
+            },
+            "description": "DoctorCarePlansController.AssignAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"condition\": \"sample-condition\",\n  \"tasks\": [\n    {\n      \"id\": \"{{id}}\",\n      \"title\": \"sample-title\",\n      \"description\": \"sample-description\",\n      \"dueDate\": \"2026-08-17\"\n    }\n  ],\n  \"monitoringTargets\": [\n    {\n      \"metricName\": \"sample-metricName\",\n      \"targetValue\": 0,\n      \"unit\": \"sample-unit\"\n    }\n  ],\n  \"reviewIntervalDays\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /wellness/doctors/me/care-plans/{carePlanId}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/doctors/me/care-plans/{{carePlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "doctors",
+                "me",
+                "care-plans",
+                "{{carePlanId}}"
+              ],
+              "variable": [
+                {
+                  "key": "carePlanId",
+                  "value": "{{carePlanId}}"
+                }
+              ]
+            },
+            "description": "DoctorCarePlansController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"condition\": \"sample-condition\",\n  \"tasks\": [\n    {\n      \"id\": \"{{id}}\",\n      \"title\": \"sample-title\",\n      \"description\": \"sample-description\",\n      \"dueDate\": \"2026-08-17\"\n    }\n  ],\n  \"monitoringTargets\": [\n    {\n      \"metricName\": \"sample-metricName\",\n      \"targetValue\": 0,\n      \"unit\": \"sample-unit\"\n    }\n  ],\n  \"reviewIntervalDays\": 1,\n  \"nextReviewAt\": \"2026-08-17\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /wellness/goals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/goals?status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "goals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "HealthGoalsController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Get - GET /wellness/goals/{goalId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/goals/{{goalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "goals",
+                "{{goalId}}"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": "{{goalId}}"
+                }
+              ]
+            },
+            "description": "HealthGoalsController.GetAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - POST /wellness/goals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "goals"
+              ]
+            },
+            "description": "HealthGoalsController.CreateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metricType\": \"Steps\",\n  \"targetValue\": 0,\n  \"unit\": \"sample-unit\",\n  \"customLabel\": \"sample-customLabel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update - PUT /wellness/goals/{goalId}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/goals/{{goalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "goals",
+                "{{goalId}}"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": "{{goalId}}"
+                }
+              ]
+            },
+            "description": "HealthGoalsController.UpdateAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetValue\": 0,\n  \"unit\": \"sample-unit\",\n  \"customLabel\": \"sample-customLabel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete - DELETE /wellness/goals/{goalId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/goals/{{goalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "goals",
+                "{{goalId}}"
+              ],
+              "variable": [
+                {
+                  "key": "goalId",
+                  "value": "{{goalId}}"
+                }
+              ]
+            },
+            "description": "HealthGoalsController.DeleteAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Dose - POST /wellness/schedules/{scheduleId}/doses/confirm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/schedules/{{scheduleId}}/doses/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "schedules",
+                "{{scheduleId}}",
+                "doses",
+                "confirm"
+              ],
+              "variable": [
+                {
+                  "key": "scheduleId",
+                  "value": "{{scheduleId}}"
+                }
+              ]
+            },
+            "description": "MedicationAdherenceController.ConfirmDoseAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduledAtUtc\": \"{{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Adherence Summary - GET /wellness/adherence/summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/adherence/summary?period=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "adherence",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "MedicationAdherenceController.GetAdherenceSummaryAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Schedule - GET /wellness/vaccinations/schedule",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/vaccinations/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "vaccinations",
+                "schedule"
+              ]
+            },
+            "description": "VaccinationsController.ListScheduleAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "List Records - GET /wellness/vaccinations/records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/vaccinations/records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "vaccinations",
+                "records"
+              ]
+            },
+            "description": "VaccinationsController.ListRecordsAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Record - POST /wellness/vaccinations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/vaccinations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "vaccinations"
+              ]
+            },
+            "description": "VaccinationsController.RecordAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List - GET /wellness/entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/entries?metricType=&fromUtc=&toUtc=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "entries"
+              ],
+              "query": [
+                {
+                  "key": "metricType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "WellnessEntriesController.ListAsync"
+          },
+          "response": []
+        },
+        {
+          "name": "Record - POST /wellness/entries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "entries"
+              ]
+            },
+            "description": "WellnessEntriesController.RecordAsync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metricType\": \"Steps\",\n  \"value\": 0,\n  \"goalId\": \"{{goalId}}\",\n  \"recordedAtUtc\": \"{{$isoTimestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Chart - GET /wellness/entries/chart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wellness/entries/chart?metricType=&fromUtc=&toUtc=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wellness",
+                "entries",
+                "chart"
+              ],
+              "query": [
+                {
+                  "key": "metricType",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "fromUtc",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toUtc",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "WellnessEntriesController.GetChartAsync"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
