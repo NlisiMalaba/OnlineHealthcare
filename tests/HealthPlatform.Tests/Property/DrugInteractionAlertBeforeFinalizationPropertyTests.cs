@@ -1,10 +1,10 @@
 using FsCheck.Xunit;
 using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Identity.VerifyDoctorLicense;
+using HealthPlatform.Application.Prescriptions;
 using HealthPlatform.Application.Prescriptions.CreatePrescription;
-using HealthPlatform.Application.Wellness;
 using HealthPlatform.Domain.Identity;
-using HealthPlatform.Domain.Wellness;
+using HealthPlatform.Domain.Prescriptions;
 using HealthPlatform.Tests.Arbitraries;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -37,7 +37,7 @@ public sealed class DrugInteractionAlertBeforeFinalizationPropertyTests
                 ? InteractingScheduleMedication
                 : NonInteractingScheduleMedication;
 
-            await SeedActiveScheduleAsync(host, patient.Id, scheduleMedication);
+            await SeedActivePrescriptionAsync(host, doctor, patient, scheduleMedication);
         }
 
         host.CurrentUser.UserId = doctor.UserId;
@@ -110,18 +110,25 @@ public sealed class DrugInteractionAlertBeforeFinalizationPropertyTests
         return await host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
     }
 
-    private static async Task SeedActiveScheduleAsync(
+    private static async Task SeedActivePrescriptionAsync(
         PatientRegistrationTestHost host,
-        Guid patientId,
+        Doctor doctor,
+        Patient patient,
         string medicationName)
     {
-        var scheduleRepository = host.GetRequiredService<IMedicationScheduleRepository>();
-        await scheduleRepository.AddAsync(
-            MedicationSchedule.CreateActive(
-                Guid.CreateVersion7(),
-                patientId,
-                medicationName,
-                [new DateTime(2026, 6, 24, 8, 0, 0, DateTimeKind.Utc)]),
-            CancellationToken.None);
+        var healthRecord = await host.DbContext.HealthRecords.SingleAsync(record => record.PatientId == patient.Id);
+        var prescription = Prescription.Issue(
+            doctor.Id,
+            patient.Id,
+            healthRecord.Id,
+            medicationName,
+            "5mg",
+            "Once daily",
+            30,
+            null,
+            null,
+            null,
+            DateTime.UtcNow);
+        await host.GetRequiredService<IPrescriptionRepository>().AddAsync(prescription, CancellationToken.None);
     }
 }

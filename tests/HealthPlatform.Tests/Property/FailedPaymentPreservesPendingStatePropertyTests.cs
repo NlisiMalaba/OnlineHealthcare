@@ -5,7 +5,6 @@ using HealthPlatform.Application.Payments;
 using HealthPlatform.Domain.Appointments;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Payments;
-using HealthPlatform.Domain.Pharmacy;
 using HealthPlatform.Tests.Arbitraries;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -37,47 +36,20 @@ public sealed class FailedPaymentPreservesPendingStatePropertyTests
         var patient = await host.DbContext.Patients.SingleAsync();
         host.CurrentUser.UserId = patient.UserId;
 
-        Guid? appointmentId = null;
-        Guid? medicationOrderId = null;
+        var doctorRegistration = await host.Sender.Send(
+            DoctorRegistrationTestData.CreateValidCommand(),
+            CancellationToken.None);
 
-        if (testCase.TargetKind == PaymentFailureTargetKind.Appointment)
-        {
-            var doctorRegistration = await host.Sender.Send(
-                DoctorRegistrationTestData.CreateValidCommand(),
-                CancellationToken.None);
+        var doctor = await host.DbContext.Doctors
+            .Include(d => d.AvailabilitySlots)
+            .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
 
-            var doctor = await host.DbContext.Doctors
-                .Include(d => d.AvailabilitySlots)
-                .SingleAsync(d => d.Id == doctorRegistration.DoctorId);
-
-            var booking = await host.Sender.Send(
-                new BookAppointmentCommand(
-                    doctor.Id,
-                    doctor.AvailabilitySlots.First().Id,
-                    DateTime.UtcNow.AddHours(6)),
-                CancellationToken.None);
-
-            appointmentId = booking.AppointmentId;
-        }
-        else
-        {
-            var order = MedicationOrder.Place(
-                patient.Id,
-                Guid.CreateVersion7(),
-                Guid.CreateVersion7(),
-                "MED-PROP",
-                "Property Test Medication",
-                "500mg",
-                "Daily",
-                7,
-                null,
-                MedicationDeliveryType.Pickup,
-                null);
-
-            await host.DbContext.MedicationOrders.AddAsync(order);
-            await host.DbContext.SaveChangesAsync();
-            medicationOrderId = order.Id;
-        }
+        var booking = await host.Sender.Send(
+            new BookAppointmentCommand(
+                doctor.Id,
+                doctor.AvailabilitySlots.First().Id,
+                DateTime.UtcNow.AddHours(6)),
+            CancellationToken.None);
 
         host.PaymentFailedNotifier.Notifications.Clear();
 
@@ -89,45 +61,28 @@ public sealed class FailedPaymentPreservesPendingStatePropertyTests
                 testCase.AmountMinorUnits,
                 "USD",
                 PaymentMethod.Card,
-                PaymentGatewayType.Stripe,
+                PaymentGatewayType.Flutterwave,
                 $"ref_{Guid.NewGuid():N}",
-                appointmentId,
-                medicationOrderId,
+                booking.AppointmentId,
+                null,
                 null,
                 testCase.FailureCode,
                 testCase.FailureMessage,
                 failedAtUtc),
             CancellationToken.None);
 
-        if (appointmentId is { } resolvedAppointmentId)
+        var appointment = await host.DbContext.Appointments
+            .AsNoTracking()
+            .SingleAsync(a => a.Id == booking.AppointmentId);
+
+        if (appointment.Status != AppointmentStatus.PendingPayment)
         {
-            var appointment = await host.DbContext.Appointments
-                .AsNoTracking()
-                .SingleAsync(a => a.Id == resolvedAppointmentId);
-
-            if (appointment.Status != AppointmentStatus.PendingPayment)
-            {
-                return false;
-            }
-
-            if (appointment.SlotHoldExpiresAtUtc <= failedAtUtc)
-            {
-                return false;
-            }
+            return false;
         }
 
-        if (medicationOrderId is { } resolvedOrderId)
+        if (appointment.SlotHoldExpiresAtUtc <= failedAtUtc)
         {
-            var order = await host.DbContext.MedicationOrders
-                .AsNoTracking()
-                .SingleAsync(o => o.Id == resolvedOrderId);
-
-            if (order.Status != MedicationOrderStatus.Pending
-                || order.PaymentRetryExpiresAtUtc is null
-                || order.PaymentRetryExpiresAtUtc <= failedAtUtc)
-            {
-                return false;
-            }
+            return false;
         }
 
         var notification = host.PaymentFailedNotifier.Notifications.SingleOrDefault();

@@ -1,7 +1,6 @@
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Payments;
-using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Domain.Appointments;
 using HealthPlatform.Domain.Appointments.Events;
 using HealthPlatform.Domain.Payments;
@@ -227,7 +226,6 @@ public sealed class PaymentFailureCompensationServiceTests
         new(
             paymentRepository,
             appointmentRepository,
-            new Mock<IMedicationOrderRepository>().Object,
             slotHoldService,
             outboxRepository,
             domainEventPublisher,

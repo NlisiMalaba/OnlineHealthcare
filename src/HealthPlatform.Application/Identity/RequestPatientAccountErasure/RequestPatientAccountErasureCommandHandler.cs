@@ -3,7 +3,6 @@ using HealthPlatform.Application.Audit;
 using HealthPlatform.Application.Auth;
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity.Erasure;
-using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Storage;
 using HealthPlatform.Domain.Audit;
@@ -19,7 +18,6 @@ public sealed class RequestPatientAccountErasureCommandHandler(
     IPatientErasureRetentionEvaluator retentionEvaluator,
     IPatientIdentityAnonymizer identityAnonymizer,
     IUserLoginAccessService userLoginAccessService,
-    INextOfKinRepository nextOfKinRepository,
     IStorageService storageService,
     IAuditLogRepository auditLogRepository,
     IAuditContextAccessor auditContext,
@@ -67,7 +65,6 @@ public sealed class RequestPatientAccountErasureCommandHandler(
         await patientRepository.UpdateAsync(patient, ct);
         patient.ClearDomainEvents();
 
-        await AnonymizeNextOfKinAsync(patient.Id, ct);
         await identityAnonymizer.AnonymizeAsync(patient.UserId, patient.Id, ct);
         await userLoginAccessService.RestrictLoginAsync(patient.UserId, ct);
 
@@ -103,21 +100,5 @@ public sealed class RequestPatientAccountErasureCommandHandler(
             erasedAtUtc);
 
         return new PatientAccountErasureDto(patient.Id, erasedAtUtc, "erased");
-    }
-
-    private async Task AnonymizeNextOfKinAsync(Guid patientId, CancellationToken ct)
-    {
-        var listed = await nextOfKinRepository.ListByPatientIdAsync(patientId, ct);
-        foreach (var summary in listed)
-        {
-            var contact = await nextOfKinRepository.GetByIdForPatientAsync(summary.Id, patientId, ct);
-            if (contact is null)
-            {
-                continue;
-            }
-
-            contact.Anonymize();
-            await nextOfKinRepository.UpdateAsync(contact, ct);
-        }
     }
 }

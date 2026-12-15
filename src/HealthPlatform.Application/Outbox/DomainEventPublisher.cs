@@ -1,41 +1,20 @@
 using HealthPlatform.Application.Appointments.Notifications;
-using HealthPlatform.Application.Admin.Disputes.Notifications;
 using HealthPlatform.Application.Admin.Configuration.Notifications;
 using HealthPlatform.Application.Identity.Notifications;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Application.Prescriptions.Notifications;
-using HealthPlatform.Application.Payments.CreditLine.Notifications;
-using HealthPlatform.Application.Payments.Instalments.Notifications;
 using HealthPlatform.Application.Payments.Notifications;
-using HealthPlatform.Application.PharmacyOrders.Notifications;
 using HealthPlatform.Application.Search.Notifications;
 using HealthPlatform.Application.Telemedicine.Notifications;
-using HealthPlatform.Application.Wellness.Notifications;
-using HealthPlatform.Application.MentalHealth.MoodLogs.Notifications;
-using HealthPlatform.Application.Referrals.Notifications;
 using HealthPlatform.Application.Ratings.Notifications;
-using HealthPlatform.Application.SecondOpinions.Notifications;
-using HealthPlatform.Application.Maternal.AntenatalRecords.Notifications;
-using HealthPlatform.Application.Maternal.BirthPlans.Notifications;
-using HealthPlatform.Application.Maternal.GrowthEntries.Notifications;
 using HealthPlatform.Domain.Appointments.Events;
 using HealthPlatform.Domain.Admin.Events;
-using HealthPlatform.Domain.Disputes.Events;
 using HealthPlatform.Domain.Events;
 using HealthPlatform.Domain.Identity.Events;
-using HealthPlatform.Domain.Insurance.Events;
 using HealthPlatform.Domain.Telemedicine.Events;
 using HealthPlatform.Domain.Prescriptions.Events;
-using HealthPlatform.Domain.Wellness.Events;
-using HealthPlatform.Domain.Payments.CreditLine.Events;
 using HealthPlatform.Domain.Payments.Events;
-using HealthPlatform.Domain.Payments.Instalments.Events;
-using HealthPlatform.Domain.Pharmacy.Events;
-using HealthPlatform.Domain.MentalHealth.Events;
-using HealthPlatform.Domain.Referrals.Events;
 using HealthPlatform.Domain.Ratings.Events;
-using HealthPlatform.Domain.SecondOpinions.Events;
-using HealthPlatform.Domain.Maternal.Events;
 using MediatR;
 
 namespace HealthPlatform.Application.Outbox;
@@ -110,7 +89,7 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.OccurredAtUtc),
                 ct),
             AppointmentCompletedDomainEvent e => mediator.Publish(
-                new Appointments.Notifications.AppointmentCompletedNotification(
+                new AppointmentCompletedNotification(
                     e.AppointmentId,
                     e.PatientId,
                     e.DoctorId,
@@ -141,15 +120,6 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                 ct),
             DoctorProfileUpdatedDomainEvent e => mediator.Publish(
                 new DoctorProfileUpdatedNotification(e.DoctorId, e.OccurredAtUtc),
-                ct),
-            PharmacyRegisteredDomainEvent e => mediator.Publish(
-                new PharmacyRegisteredSearchNotification(e.PharmacyId, e.OccurredAtUtc),
-                ct),
-            PharmacyProfileUpdatedDomainEvent e => mediator.Publish(
-                new PharmacyProfileUpdatedNotification(e.PharmacyId, e.OccurredAtUtc),
-                ct),
-            PharmacyStockChangedDomainEvent e => mediator.Publish(
-                new PharmacyStockChangedNotification(e.PharmacyId, e.StockSummary, e.OccurredAtUtc),
                 ct),
             TelemedicineSessionEndedDomainEvent e => mediator.Publish(
                 new TelemedicineSessionEndedNotification(
@@ -202,187 +172,6 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.InteractionDescription,
                     e.OccurredAtUtc),
                 ct),
-            MedicationOrderPlacedDomainEvent e => mediator.Publish(
-                new MedicationOrderPlacedNotification(
-                    e.OrderId,
-                    e.PatientId,
-                    e.PharmacyId,
-                    e.PrescriptionId,
-                    e.MedicationSku,
-                    e.MedicationName,
-                    e.Dosage,
-                    e.Frequency,
-                    e.DurationDays,
-                    e.SpecialInstructions,
-                    e.DeliveryType,
-                    e.DeliveryAddress,
-                    e.OccurredAtUtc),
-                ct),
-            OrderStatusChangedDomainEvent e => mediator.Publish(
-                new OrderStatusChangedNotification(
-                    e.OrderId,
-                    e.PatientId,
-                    e.PharmacyId,
-                    e.MedicationSku,
-                    e.PreviousStatus,
-                    e.NewStatus,
-                    e.DeliveryType,
-                    e.TrackingUrl,
-                    e.DeliveryAgentName,
-                    e.RejectionReason,
-                    e.ClarificationMessage,
-                    e.OccurredAtUtc),
-                ct),
-            InventoryLowStockDetectedDomainEvent e => mediator.Publish(
-                new InventoryLowStockDetectedNotification(
-                    e.InventoryItemId,
-                    e.PharmacyId,
-                    e.MedicationSku,
-                    e.MedicationName,
-                    e.Quantity,
-                    e.LowStockThreshold,
-                    e.OccurredAtUtc),
-                ct),
-            CreditBalanceWarningTriggeredDomainEvent e => mediator.Publish(
-                new CreditBalanceWarningNotification(
-                    e.CreditLineId,
-                    e.PatientId,
-                    e.OutstandingBalanceMinorUnits,
-                    e.CreditLimitMinorUnits,
-                    e.Currency,
-                    e.OccurredAtUtc),
-                ct),
-            CreditLimitChangedDomainEvent e => mediator.Publish(
-                new CreditLimitChangedNotification(
-                    e.CreditLineId,
-                    e.PatientId,
-                    e.PreviousCreditLimitMinorUnits,
-                    e.NewCreditLimitMinorUnits,
-                    e.CreditScore,
-                    e.Currency,
-                    e.ChangedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            CreditLineChargedDomainEvent e => mediator.Publish(
-                new CreditLineChargedNotification(
-                    e.CreditLineId,
-                    e.PatientId,
-                    e.AmountMinorUnits,
-                    e.Currency,
-                    e.OutstandingBalanceMinorUnits,
-                    e.CreditLimitMinorUnits,
-                    e.ChargedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            InstalmentPlanCreatedDomainEvent => Task.CompletedTask,
-            InstalmentPaymentMissedDomainEvent e => mediator.Publish(
-                new InstalmentPaymentMissedNotification(
-                    e.InstalmentPaymentId,
-                    e.InstalmentPlanId,
-                    e.PatientId,
-                    e.SequenceNumber,
-                    e.AmountMinorUnits,
-                    e.LateFeeMinorUnits,
-                    e.Currency,
-                    e.DueDate,
-                    e.OccurredAtUtc),
-                ct),
-            ConsecutiveMissedDosesDetectedDomainEvent e => mediator.Publish(
-                new ConsecutiveMissedDosesDetectedNotification(
-                    e.PatientId,
-                    e.TriggeringAdherenceEventId,
-                    e.StreakEndScheduledAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            ConsecutiveLowMoodDetectedDomainEvent e => mediator.Publish(
-                new ConsecutiveLowMoodDetectedNotification(
-                    e.PatientId,
-                    e.TriggeringMoodLogId,
-                    e.StreakEndLoggedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            MedicationScheduleCompletedDomainEvent e => mediator.Publish(
-                new MedicationScheduleCompletedNotification(
-                    e.ScheduleId,
-                    e.PrescriptionId,
-                    e.PatientId,
-                    e.MedicationName,
-                    e.CompletedAtUtc),
-                ct),
-            ReferralCreatedDomainEvent e => mediator.Publish(
-                new ReferralCreatedNotification(
-                    e.ReferralId,
-                    e.PatientId,
-                    e.ReferringDoctorId,
-                    e.ReceivingDoctorId,
-                    e.Reason,
-                    e.PatientConsentAtUtc,
-                    e.CreatedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            ReferralStatusChangedDomainEvent e => mediator.Publish(
-                new ReferralStatusChangedNotification(
-                    e.ReferralId,
-                    e.PatientId,
-                    e.ReferringDoctorId,
-                    e.ReceivingDoctorId,
-                    e.Status.ToString().ToLowerInvariant(),
-                    e.Reason,
-                    e.RespondedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            AntenatalRecordCreatedDomainEvent e => mediator.Publish(
-                new AntenatalRecordCreatedNotification(
-                    e.AntenatalRecordId,
-                    e.PatientId,
-                    e.ObstetricDoctorId,
-                    e.EstimatedDueDate,
-                    e.GestationalAgeWeeks,
-                    e.CreatedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            BirthPlanUpdatedDomainEvent e => mediator.Publish(
-                new BirthPlanUpdatedNotification(
-                    e.BirthPlanId,
-                    e.AntenatalRecordId,
-                    e.PatientId,
-                    e.ObstetricDoctorId,
-                    e.UpdatedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            ChildGrowthOutOfRangeDetectedDomainEvent e => mediator.Publish(
-                new ChildGrowthOutOfRangeDetectedNotification(
-                    e.GrowthEntryId,
-                    e.ChildProfileId,
-                    e.GuardianId,
-                    e.AgeMonths,
-                    e.HeightStatus,
-                    e.WeightStatus,
-                    e.RecordedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            SecondOpinionRequestedDomainEvent e => mediator.Publish(
-                new SecondOpinionRequestedNotification(
-                    e.SecondOpinionId,
-                    e.PatientId,
-                    e.ConsultingDoctorId,
-                    e.SharedSections,
-                    e.AccessGrantedAtUtc,
-                    e.CreatedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            SecondOpinionRespondedDomainEvent e => mediator.Publish(
-                new SecondOpinionRespondedNotification(
-                    e.SecondOpinionId,
-                    e.PatientId,
-                    e.ConsultingDoctorId,
-                    e.Status.ToString().ToLowerInvariant(),
-                    e.ClinicalNotes,
-                    e.DeclineReason,
-                    e.ResponseEntryId,
-                    e.RespondedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
             DoctorReviewSubmittedDomainEvent e => mediator.Publish(
                 new DoctorReviewSubmittedNotification(
                     e.ReviewId,
@@ -392,18 +181,6 @@ public sealed class DomainEventPublisher(IMediator mediator) : IDomainEventPubli
                     e.Rating,
                     e.Status,
                     e.SubmittedAtUtc,
-                    e.OccurredAtUtc),
-                ct),
-            DisputeClosedDomainEvent e => mediator.Publish(
-                new DisputeClosedNotification(
-                    e.DisputeId,
-                    e.ReporterUserId,
-                    e.ReporterPartyType.ToString().ToLowerInvariant(),
-                    e.RespondentUserId,
-                    e.RespondentPartyType.ToString().ToLowerInvariant(),
-                    e.ClosedByAdminUserId,
-                    e.ResolutionNotes,
-                    e.ClosedAtUtc,
                     e.OccurredAtUtc),
                 ct),
             PlatformConfigurationUpdatedDomainEvent e => mediator.Publish(

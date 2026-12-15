@@ -117,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 8),
             Text(
               _role == AppRole.doctor
-                  ? 'Doctor workspace — appointments, queue, and care tools'
+                  ? 'Doctor workspace — appointments and care tools'
                   : 'Care from anywhere in Zimbabwe',
               style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),

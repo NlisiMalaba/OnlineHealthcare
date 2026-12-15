@@ -2,18 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/session/auth_session.dart';
-import '../adherence/adherence_page.dart';
-import '../ai_assistant/ai_assistant_page.dart';
 import '../appointments/appointments_page.dart';
-import '../emergency/sos_home_page.dart';
 import '../health_records/health_record_page.dart';
-import '../next_of_kin/next_of_kin_page.dart';
 import '../notifications/notifications_page.dart';
-import '../pharmacy/medication_order_page.dart';
 import '../prescriptions/prescriptions_page.dart';
 import '../profile/profile_page.dart';
 import '../search/doctor_search_page.dart';
-import '../specialty/specialty_hub_page.dart';
 import '../telemedicine/telemedicine_page.dart';
 
 class PatientShell extends StatefulWidget {
@@ -30,7 +24,6 @@ class _PatientShellState extends State<PatientShell> {
     'Home',
     'Find doctors',
     'Care',
-    'SOS',
     'More',
   ];
 
@@ -40,7 +33,6 @@ class _PatientShellState extends State<PatientShell> {
       _HomeDashboard(onOpenTab: (i) => setState(() => _index = i)),
       const DoctorSearchPage(),
       const _CareHubPage(),
-      const SosHomePage(),
       const _MorePage(),
     ];
 
@@ -65,7 +57,6 @@ class _PatientShellState extends State<PatientShell> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Doctors'),
           NavigationDestination(icon: Icon(Icons.medical_services_outlined), label: 'Care'),
-          NavigationDestination(icon: Icon(Icons.sos_outlined), selectedIcon: Icon(Icons.sos), label: 'SOS'),
           NavigationDestination(icon: Icon(Icons.menu), label: 'More'),
         ],
       ),
@@ -87,26 +78,10 @@ class _HomeDashboard extends StatelessWidget {
         Text('Hello, $name', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         Text(
-          'Book a virtual visit, manage prescriptions, and keep your care circle ready.',
+          'Find a doctor, manage appointments and prescriptions, and review your health record.',
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 24),
-        _QuickAction(
-          title: 'Specialty care',
-          subtitle: 'Wellness, maternal, pediatric, mood, second opinion',
-          icon: Icons.spa_outlined,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SpecialtyHubPage()),
-          ),
-        ),
-        _QuickAction(
-          title: 'AI Assistant',
-          subtitle: 'Symptom check, chat, and emergency guidance',
-          icon: Icons.smart_toy_outlined,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AiAssistantPage()),
-          ),
-        ),
         _QuickAction(
           title: 'Find a doctor',
           subtitle: 'Search by specialty and distance',
@@ -120,10 +95,16 @@ class _HomeDashboard extends StatelessWidget {
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AppointmentsPage())),
         ),
         _QuickAction(
-          title: 'Emergency SOS',
-          subtitle: 'Alert next of kin immediately',
-          icon: Icons.sos,
-          onTap: () => onOpenTab(3),
+          title: 'Prescriptions',
+          subtitle: 'View active and past prescriptions',
+          icon: Icons.medication_outlined,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrescriptionsPage())),
+        ),
+        _QuickAction(
+          title: 'Health record',
+          subtitle: 'Review consultations and notes',
+          icon: Icons.folder_shared_outlined,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HealthRecordPage())),
         ),
       ],
     );
@@ -139,41 +120,22 @@ class _CareHubPage extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         ListTile(
-          leading: const Icon(Icons.spa_outlined),
-          title: const Text('Specialty care'),
-          subtitle: const Text('Wellness, maternal, pediatric, mental health'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SpecialtyHubPage())),
-        ),
-        ListTile(
-          leading: const Icon(Icons.smart_toy_outlined),
-          title: const Text('AI Assistant'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiAssistantPage())),
-        ),
-        ListTile(
           leading: const Icon(Icons.medication_outlined),
           title: const Text('Prescriptions'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrescriptionsPage())),
         ),
         ListTile(
-          leading: const Icon(Icons.local_pharmacy_outlined),
-          title: const Text('Order medication'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MedicationOrderPage())),
-        ),
-        ListTile(
-          leading: const Icon(Icons.alarm_on_outlined),
-          title: const Text('Adherence'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdherencePage())),
-        ),
-        ListTile(
           leading: const Icon(Icons.videocam_outlined),
           title: const Text('Telemedicine'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TelemedicinePage())),
+        ),
+        ListTile(
+          leading: const Icon(Icons.folder_shared_outlined),
+          title: const Text('Health record'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HealthRecordPage())),
         ),
       ],
     );
@@ -188,16 +150,6 @@ class _MorePage extends StatelessWidget {
     return ListView(
       children: [
         ListTile(
-          leading: const Icon(Icons.spa_outlined),
-          title: const Text('Specialty care'),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SpecialtyHubPage())),
-        ),
-        ListTile(
-          leading: const Icon(Icons.smart_toy_outlined),
-          title: const Text('AI Assistant'),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiAssistantPage())),
-        ),
-        ListTile(
           leading: const Icon(Icons.person_outline),
           title: const Text('Profile'),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfilePage())),
@@ -206,11 +158,6 @@ class _MorePage extends StatelessWidget {
           leading: const Icon(Icons.folder_shared_outlined),
           title: const Text('Health record'),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HealthRecordPage())),
-        ),
-        ListTile(
-          leading: const Icon(Icons.family_restroom),
-          title: const Text('Next of kin'),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NextOfKinPage())),
         ),
         ListTile(
           leading: const Icon(Icons.event_available),

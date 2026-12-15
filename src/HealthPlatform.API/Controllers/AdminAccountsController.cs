@@ -31,7 +31,7 @@ public sealed class AdminAccountsController(ISender sender) : ControllerBase
         {
             if (!AdminAccountMappings.TryParseAccountType(accountType, out var type))
             {
-                return ValidationProblem(detail: "accountType must be doctor, pharmacy, or lab-partner.");
+                return ValidationProblem(detail: "accountType must be doctor.");
             }
 
             parsedType = type;
@@ -52,7 +52,7 @@ public sealed class AdminAccountsController(ISender sender) : ControllerBase
     {
         if (!AdminAccountMappings.TryParseAccountType(accountType, out var type))
         {
-            return ValidationProblem(detail: "accountType must be doctor, pharmacy, or lab-partner.");
+            return ValidationProblem(detail: "accountType must be doctor.");
         }
 
         return Ok(await sender.Send(new GetAdminAccountQuery(type, accountId), ct));
@@ -67,7 +67,7 @@ public sealed class AdminAccountsController(ISender sender) : ControllerBase
     {
         if (!AdminAccountMappings.TryParseAccountType(accountType, out var type))
         {
-            return ValidationProblem(detail: "accountType must be doctor, pharmacy, or lab-partner.");
+            return ValidationProblem(detail: "accountType must be doctor.");
         }
 
         return Ok(await sender.Send(new ApproveAdminAccountCommand(type, accountId), ct));
@@ -82,7 +82,7 @@ public sealed class AdminAccountsController(ISender sender) : ControllerBase
     {
         if (!AdminAccountMappings.TryParseAccountType(accountType, out var type))
         {
-            return ValidationProblem(detail: "accountType must be doctor, pharmacy, or lab-partner.");
+            return ValidationProblem(detail: "accountType must be doctor.");
         }
 
         return Ok(await sender.Send(new SuspendAdminAccountCommand(type, accountId), ct));
@@ -97,7 +97,7 @@ public sealed class AdminAccountsController(ISender sender) : ControllerBase
     {
         if (!AdminAccountMappings.TryParseAccountType(accountType, out var type))
         {
-            return ValidationProblem(detail: "accountType must be doctor, pharmacy, or lab-partner.");
+            return ValidationProblem(detail: "accountType must be doctor.");
         }
 
         return Ok(await sender.Send(new DeactivateAdminAccountCommand(type, accountId), ct));

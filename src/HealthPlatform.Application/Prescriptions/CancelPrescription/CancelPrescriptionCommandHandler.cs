@@ -1,7 +1,6 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Outbox;
-using HealthPlatform.Application.SecondOpinions;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Prescriptions;
 using MediatR;
@@ -14,7 +13,6 @@ public sealed class CancelPrescriptionCommandHandler(
     IPrescriptionRepository prescriptionRepository,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
-    ISecondOpinionRestrictionGuard secondOpinionRestrictionGuard,
     TimeProvider timeProvider)
     : IRequestHandler<CancelPrescriptionCommand, PrescriptionDto>
 {
@@ -26,12 +24,6 @@ public sealed class CancelPrescriptionCommandHandler(
             ?? throw new NotFoundException(
                 PrescriptionErrorCodes.PrescriptionNotFound,
                 "Prescription was not found.");
-
-        await secondOpinionRestrictionGuard.EnsureDoctorNotRestrictedAsync(
-            doctor.Id,
-            prescription.PatientId,
-            SecondOpinionRestrictionOperations.CancelPrescription,
-            ct);
 
         try
         {

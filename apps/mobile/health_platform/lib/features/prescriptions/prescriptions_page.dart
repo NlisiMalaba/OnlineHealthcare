@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../data/models.dart';
 import '../../data/patient_repository.dart';
-import '../pharmacy/medication_order_page.dart';
 
 class PrescriptionsPage extends StatelessWidget {
   const PrescriptionsPage({super.key});
@@ -36,18 +35,6 @@ class PrescriptionsPage extends StatelessWidget {
                     '${rx.status} · expires ${DateFormat.yMMMd().format(rx.expiresAtUtc.toLocal())}',
                   ),
                   isThreeLine: true,
-                  trailing: rx.status == 'active'
-                      ? TextButton(
-                          child: const Text('Order'),
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => MedicationOrderPage(prescriptionId: rx.id),
-                              ),
-                            );
-                          },
-                        )
-                      : null,
                 ),
               );
             },

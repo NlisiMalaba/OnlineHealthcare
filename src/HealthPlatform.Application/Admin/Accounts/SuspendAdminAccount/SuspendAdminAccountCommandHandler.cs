@@ -10,8 +10,6 @@ namespace HealthPlatform.Application.Admin.Accounts.SuspendAdminAccount;
 
 public sealed class SuspendAdminAccountCommandHandler(
     IDoctorRepository doctorRepository,
-    IPharmacyRepository pharmacyRepository,
-    ILabPartnerRepository labPartnerRepository,
     IUserLoginAccessService userLoginAccessService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
@@ -22,20 +20,7 @@ public sealed class SuspendAdminAccountCommandHandler(
     {
         try
         {
-            switch (request.AccountType)
-            {
-                case AdminAccountType.Doctor:
-                    await SuspendDoctorAsync(request.AccountId, ct);
-                    break;
-                case AdminAccountType.Pharmacy:
-                    await SuspendPharmacyAsync(request.AccountId, ct);
-                    break;
-                case AdminAccountType.LabPartner:
-                    await SuspendLabPartnerAsync(request.AccountId, ct);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(request.AccountType));
-            }
+            await SuspendDoctorAsync(request.AccountId, ct);
         }
         catch (AccountAlreadyDeactivatedException)
         {
@@ -48,18 +33,6 @@ public sealed class SuspendAdminAccountCommandHandler(
             throw new DomainException(
                 AdminAccountErrorCodes.InvalidAccountState,
                 "Doctor account cannot be suspended from its current status.");
-        }
-        catch (InvalidPharmacyAccountStatusException)
-        {
-            throw new DomainException(
-                AdminAccountErrorCodes.InvalidAccountState,
-                "Pharmacy account cannot be suspended from its current status.");
-        }
-        catch (InvalidLabPartnerAccountStatusException)
-        {
-            throw new DomainException(
-                AdminAccountErrorCodes.InvalidAccountState,
-                "Lab partner account cannot be suspended from its current status.");
         }
 
         var account = await accountReadRepository.GetAsync(request.AccountType, request.AccountId, ct)
@@ -82,34 +55,6 @@ public sealed class SuspendAdminAccountCommandHandler(
             doctor.ClearDomainEvents();
         }, ct);
         await userLoginAccessService.RestrictLoginAsync(doctor.UserId, ct);
-    }
-
-    private async Task SuspendPharmacyAsync(Guid pharmacyId, CancellationToken ct)
-    {
-        var pharmacy = await pharmacyRepository.GetByIdAsync(pharmacyId, ct)
-            ?? throw new NotFoundException(IdentityErrorCodes.PharmacyNotFound, "Pharmacy was not found.");
-
-        pharmacy.Suspend();
-        await PersistAndPublishAsync(pharmacy.DomainEvents, async () =>
-        {
-            await pharmacyRepository.UpdateAsync(pharmacy, ct);
-            pharmacy.ClearDomainEvents();
-        }, ct);
-        await userLoginAccessService.RestrictLoginAsync(pharmacy.UserId, ct);
-    }
-
-    private async Task SuspendLabPartnerAsync(Guid labPartnerId, CancellationToken ct)
-    {
-        var labPartner = await labPartnerRepository.GetByIdAsync(labPartnerId, ct)
-            ?? throw new NotFoundException(IdentityErrorCodes.LabPartnerNotFound, "Lab partner was not found.");
-
-        labPartner.Suspend();
-        await PersistAndPublishAsync(labPartner.DomainEvents, async () =>
-        {
-            await labPartnerRepository.UpdateAsync(labPartner, ct);
-            labPartner.ClearDomainEvents();
-        }, ct);
-        await userLoginAccessService.RestrictLoginAsync(labPartner.UserId, ct);
     }
 
     private async Task PersistAndPublishAsync(

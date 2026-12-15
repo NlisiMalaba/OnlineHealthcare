@@ -5,7 +5,6 @@ using HealthPlatform.Application.Identity.VerifyDoctorLicense;
 using HealthPlatform.Application.Prescriptions;
 using HealthPlatform.Application.Prescriptions.CancelPrescription;
 using HealthPlatform.Application.Prescriptions.CreatePrescription;
-using HealthPlatform.Application.Prescriptions.Dispensing;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Prescriptions;
 using HealthPlatform.Tests.Support;
@@ -49,26 +48,6 @@ public sealed class CancelPrescriptionCommandHandlerTests : IAsyncLifetime
         Assert.Single(_notifier.Calls);
         Assert.Equal(patient.UserId, _notifier.Calls[0].PatientUserId);
         Assert.Equal(issued.Id, _notifier.Calls[0].PrescriptionId);
-    }
-
-    [Fact]
-    public async Task Cancel_dispensed_prescription_returns_not_cancellable()
-    {
-        var doctor = await SeedVerifiedDoctorAsync();
-        var patient = await SeedPatientAsync();
-        var issued = await IssuePrescriptionAsync(doctor, patient);
-
-        _host.CurrentUser.UserId = patient.UserId;
-        await _host.Sender.Send(
-            new DispensePrescriptionForMedicationOrderCommand(issued.Id),
-            CancellationToken.None);
-
-        _host.CurrentUser.UserId = doctor.UserId;
-        var ex = await Assert.ThrowsAsync<DomainException>(() => _host.Sender.Send(
-            new CancelPrescriptionCommand(issued.Id, "Too late"),
-            CancellationToken.None));
-
-        Assert.Equal(PrescriptionErrorCodes.PrescriptionNotCancellable, ex.Code);
     }
 
     [Fact]

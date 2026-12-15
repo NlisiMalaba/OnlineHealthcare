@@ -1,7 +1,6 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.HealthRecords;
 using HealthPlatform.Application.Identity;
-using HealthPlatform.Application.MentalHealth;
 using HealthPlatform.Domain.Identity;
 using MediatR;
 
@@ -43,13 +42,11 @@ public sealed class GetPatientHealthRecordForDoctorQueryHandler(
             patientVisibleOnly: false,
             ct);
 
-        var visibleEntries = TherapySessionEntryAccessRules.FilterForDoctor(entries, doctor.Id);
-
         return new PatientHealthRecordDto(
             healthRecord.Id,
             healthRecord.PatientId,
             healthRecord.CreatedAtUtc,
-            visibleEntries);
+            entries);
     }
 
     private async Task<Doctor> ResolveVerifiedDoctorAsync(CancellationToken ct)

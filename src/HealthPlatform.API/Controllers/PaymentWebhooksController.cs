@@ -11,25 +11,10 @@ namespace HealthPlatform.API.Controllers;
 [AllowAnonymous]
 public sealed class PaymentWebhooksController(ISender sender) : ControllerBase
 {
-    [HttpPost("stripe")]
-    [ProducesResponseType(typeof(ProcessPaymentWebhookResultDto), StatusCodes.Status200OK)]
-    public Task<ActionResult<ProcessPaymentWebhookResultDto>> StripeAsync(CancellationToken ct) =>
-        ProcessAsync(PaymentGatewayProviders.Stripe, ct);
-
     [HttpPost("flutterwave")]
     [ProducesResponseType(typeof(ProcessPaymentWebhookResultDto), StatusCodes.Status200OK)]
     public Task<ActionResult<ProcessPaymentWebhookResultDto>> FlutterwaveAsync(CancellationToken ct) =>
         ProcessAsync(PaymentGatewayProviders.Flutterwave, ct);
-
-    [HttpPost("paystack")]
-    [ProducesResponseType(typeof(ProcessPaymentWebhookResultDto), StatusCodes.Status200OK)]
-    public Task<ActionResult<ProcessPaymentWebhookResultDto>> PaystackAsync(CancellationToken ct) =>
-        ProcessAsync(PaymentGatewayProviders.Paystack, ct);
-
-    [HttpPost("mpesa")]
-    [ProducesResponseType(typeof(ProcessPaymentWebhookResultDto), StatusCodes.Status200OK)]
-    public Task<ActionResult<ProcessPaymentWebhookResultDto>> MpesaAsync(CancellationToken ct) =>
-        ProcessAsync(PaymentGatewayProviders.Mpesa, ct);
 
     private async Task<ActionResult<ProcessPaymentWebhookResultDto>> ProcessAsync(
         string provider,

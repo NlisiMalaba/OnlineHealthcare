@@ -17,9 +17,8 @@ public sealed class AdminDashboardRepository(ApplicationDbContext db) : IAdminDa
 
         var totalPatients = await db.Patients.AsNoTracking().CountAsync(ct);
         var totalDoctors = await db.Doctors.AsNoTracking().CountAsync(ct);
-        var totalPharmacies = await db.Pharmacies.AsNoTracking().CountAsync(ct);
-
-        var totalLabPartners = await db.LabPartners.AsNoTracking().CountAsync(ct);
+        const int totalPharmacies = 0;
+        const int totalLabPartners = 0;
 
         var dailyActiveUsers = await db.UserDeviceFingerprints
             .AsNoTracking()

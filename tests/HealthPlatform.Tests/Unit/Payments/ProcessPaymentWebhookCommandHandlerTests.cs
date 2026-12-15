@@ -203,7 +203,6 @@ public sealed class ProcessPaymentWebhookCommandHandlerTests
             completionService,
             failureService,
             appointmentRepository.Object,
-            new Mock<HealthPlatform.Application.PharmacyOrders.IMedicationOrderRepository>().Object,
             TimeProvider.System,
             NullLogger<ProcessPaymentWebhookCommandHandler>.Instance);
     }

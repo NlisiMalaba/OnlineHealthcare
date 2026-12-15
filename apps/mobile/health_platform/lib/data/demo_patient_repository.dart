@@ -1,5 +1,4 @@
 import '../core/session/auth_session.dart';
-import '../realtime/realtime_models.dart';
 import 'models.dart';
 import 'patient_repository.dart';
 
@@ -75,17 +74,6 @@ class DemoPatientRepository implements PatientRepository {
       distanceKilometers: 3.7,
       latitude: -17.81,
       longitude: 31.05,
-    ),
-  ];
-
-  final _orders = <MedicationOrder>[];
-  final _nextOfKin = <NextOfKinContact>[
-    const NextOfKinContact(
-      id: 'nok-1',
-      fullName: 'Rudo Moyo',
-      relationship: 'Spouse',
-      phoneNumber: '+263771112233',
-      email: 'rudo@example.com',
     ),
   ];
 
@@ -231,29 +219,6 @@ class DemoPatientRepository implements PatientRepository {
   }
 
   @override
-  Future<PatientQueueEntry> joinClinicQueue(String appointmentId) async {
-    final appointment = _appointments.firstWhere(
-      (a) => a.appointmentId == appointmentId,
-      orElse: () => throw StateError('Appointment not found.'),
-    );
-    if (!appointment.consultationType.toLowerCase().contains('physical')) {
-      throw StateError('Only physical appointments can join the clinic queue.');
-    }
-    return PatientQueueEntry(
-      id: 'queue-$appointmentId',
-      appointmentId: appointmentId,
-      patientId: _profile.patientId,
-      doctorId: appointment.doctorId,
-      patientName: _profile.fullName,
-      appointmentScheduledAtUtc: appointment.scheduledAtUtc,
-      queuePosition: 4,
-      estimatedWaitMinutes: 75,
-      arrivalStatus: 'arrived',
-      joinedAtUtc: DateTime.now().toUtc(),
-    );
-  }
-
-  @override
   Future<List<PrescriptionItem>> listPrescriptions() async {
     return [
       PrescriptionItem(
@@ -281,70 +246,6 @@ class DemoPatientRepository implements PatientRepository {
   }
 
   @override
-  Future<List<PharmacySearchResult>> searchPharmacies({String? medicationSku}) async {
-    return const [
-      PharmacySearchResult(
-        pharmacyId: 'pharm-1',
-        name: 'Avondale Pharmacy',
-        address: 'Avondale, Harare',
-        hasStock: true,
-        distanceKilometers: 1.8,
-      ),
-      PharmacySearchResult(
-        pharmacyId: 'pharm-2',
-        name: 'Borrowdale Meds',
-        address: 'Borrowdale, Harare',
-        hasStock: true,
-        distanceKilometers: 4.2,
-      ),
-    ];
-  }
-
-  @override
-  Future<MedicationOrder> placeMedicationOrder({
-    required String prescriptionId,
-    required String pharmacyId,
-    required String medicationSku,
-  }) async {
-    final pharmacy = (await searchPharmacies()).firstWhere((p) => p.pharmacyId == pharmacyId);
-    final rx = (await listPrescriptions()).firstWhere((p) => p.id == prescriptionId);
-    final order = MedicationOrder(
-      id: 'order-${_orders.length + 1}',
-      prescriptionId: prescriptionId,
-      pharmacyName: pharmacy.name,
-      medicationName: rx.medicationName,
-      status: 'Pending',
-      createdAtUtc: DateTime.now().toUtc(),
-    );
-    _orders.insert(0, order);
-    return order;
-  }
-
-  @override
-  Future<AdherenceSummary> getAdherenceSummary({String period = 'Weekly'}) async {
-    final next = DateTime.now().toUtc().add(const Duration(hours: 3));
-    return AdherenceSummary(
-      period: period,
-      totalDoses: 14,
-      takenDoses: 11,
-      missedDoses: 2,
-      adherenceRate: 0.79,
-      schedules: [
-        AdherenceSchedule(
-          scheduleId: 'sched-1',
-          medicationName: 'Amlodipine',
-          status: 'Active',
-          adherenceRate: 0.85,
-          nextDoseAtUtc: next,
-        ),
-      ],
-    );
-  }
-
-  @override
-  Future<void> confirmDose({required String scheduleId, required DateTime scheduledAtUtc}) async {}
-
-  @override
   Future<HealthRecordView> getHealthRecord() async {
     return HealthRecordView(
       healthRecordId: 'hr-1',
@@ -365,36 +266,5 @@ class DemoPatientRepository implements PatientRepository {
         ),
       ],
     );
-  }
-
-  @override
-  Future<List<NextOfKinContact>> listNextOfKin() async => List.unmodifiable(_nextOfKin);
-
-  @override
-  Future<NextOfKinContact> addNextOfKin({
-    required String fullName,
-    required String relationship,
-    required String phoneNumber,
-    String? email,
-    bool isMentalHealthContact = false,
-  }) async {
-    if (_nextOfKin.length >= 3) {
-      throw StateError('Maximum of 3 next-of-kin contacts allowed.');
-    }
-    final contact = NextOfKinContact(
-      id: 'nok-${_nextOfKin.length + 1}',
-      fullName: fullName,
-      relationship: relationship,
-      phoneNumber: phoneNumber,
-      email: email,
-      isMentalHealthContact: isMentalHealthContact,
-    );
-    _nextOfKin.add(contact);
-    return contact;
-  }
-
-  @override
-  Future<void> deleteNextOfKin(String contactId) async {
-    _nextOfKin.removeWhere((c) => c.id == contactId);
   }
 }

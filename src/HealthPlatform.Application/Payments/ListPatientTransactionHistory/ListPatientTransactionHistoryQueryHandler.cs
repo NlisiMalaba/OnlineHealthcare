@@ -1,8 +1,5 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
-using HealthPlatform.Application.Insurance;
-using HealthPlatform.Application.Payments.CreditLine;
-using HealthPlatform.Application.Payments.Instalments;
 using HealthPlatform.Application.Storage;
 using MediatR;
 
@@ -12,9 +9,6 @@ public sealed class ListPatientTransactionHistoryQueryHandler(
     ICurrentUserAccessor currentUser,
     IPatientRepository patientRepository,
     IPaymentRepository paymentRepository,
-    ICreditLineTransactionRepository creditLineTransactionRepository,
-    IInstalmentPlanRepository instalmentPlanRepository,
-    IInsuranceClaimRepository insuranceClaimRepository,
     IStorageService storageService)
     : IRequestHandler<ListPatientTransactionHistoryQuery, IReadOnlyList<PatientTransactionHistoryItemDto>>
 {
@@ -36,15 +30,6 @@ public sealed class ListPatientTransactionHistoryQueryHandler(
 
             items.Add(PaymentMappings.ToHistoryItem(payment, receiptUrl));
         }
-
-        var creditTransactions = await creditLineTransactionRepository.ListForPatientAsync(patient.Id, ct);
-        items.AddRange(creditTransactions.Select(PaymentMappings.ToHistoryItem));
-
-        var instalmentPlans = await instalmentPlanRepository.ListForPatientAsync(patient.Id, ct);
-        items.AddRange(instalmentPlans.Select(PaymentMappings.ToHistoryItem));
-
-        var insuranceClaims = await insuranceClaimRepository.ListForPatientAsync(patient.Id, ct);
-        items.AddRange(insuranceClaims.Select(PaymentMappings.ToHistoryItem));
 
         return items
             .OrderByDescending(item => item.OccurredAtUtc)

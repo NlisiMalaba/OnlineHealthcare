@@ -25,16 +25,6 @@ public sealed class AdminAccountReadRepository(ApplicationDbContext db) : IAdmin
             accounts.AddRange(await LoadDoctorsAsync(includeDeactivated || normalizedStatus == "deactivated", ct));
         }
 
-        if (accountType is null or AdminAccountType.Pharmacy)
-        {
-            accounts.AddRange(await LoadPharmaciesAsync(includeDeactivated || normalizedStatus == "deactivated", ct));
-        }
-
-        if (accountType is null or AdminAccountType.LabPartner)
-        {
-            accounts.AddRange(await LoadLabPartnersAsync(includeDeactivated || normalizedStatus == "deactivated", ct));
-        }
-
         IEnumerable<AdminAccountSummaryReadModel> filtered = accounts;
         if (normalizedStatus is not null)
         {
@@ -73,20 +63,6 @@ public sealed class AdminAccountReadRepository(ApplicationDbContext db) : IAdmin
                     .SingleOrDefaultAsync(entity => entity.Id == accountId, ct);
                 return doctor is null ? null : MapDoctor(doctor);
             }
-            case AdminAccountType.Pharmacy:
-            {
-                var pharmacy = await db.Pharmacies.AsNoTracking()
-                    .IgnoreQueryFilters()
-                    .SingleOrDefaultAsync(entity => entity.Id == accountId, ct);
-                return pharmacy is null ? null : MapPharmacy(pharmacy);
-            }
-            case AdminAccountType.LabPartner:
-            {
-                var labPartner = await db.LabPartners.AsNoTracking()
-                    .IgnoreQueryFilters()
-                    .SingleOrDefaultAsync(entity => entity.Id == accountId, ct);
-                return labPartner is null ? null : MapLabPartner(labPartner);
-            }
             default:
                 return null;
         }
@@ -104,30 +80,6 @@ public sealed class AdminAccountReadRepository(ApplicationDbContext db) : IAdmin
         return doctors.Select(MapDoctor).ToList();
     }
 
-    private async Task<List<AdminAccountSummaryReadModel>> LoadPharmaciesAsync(
-        bool includeDeactivated,
-        CancellationToken ct)
-    {
-        var query = includeDeactivated
-            ? db.Pharmacies.AsNoTracking().IgnoreQueryFilters()
-            : db.Pharmacies.AsNoTracking();
-
-        var pharmacies = await query.ToListAsync(ct);
-        return pharmacies.Select(MapPharmacy).ToList();
-    }
-
-    private async Task<List<AdminAccountSummaryReadModel>> LoadLabPartnersAsync(
-        bool includeDeactivated,
-        CancellationToken ct)
-    {
-        var query = includeDeactivated
-            ? db.LabPartners.AsNoTracking().IgnoreQueryFilters()
-            : db.LabPartners.AsNoTracking();
-
-        var labPartners = await query.ToListAsync(ct);
-        return labPartners.Select(MapLabPartner).ToList();
-    }
-
     private static AdminAccountSummaryReadModel MapDoctor(Doctor doctor) =>
         new(
             AdminAccountType.Doctor,
@@ -141,32 +93,4 @@ public sealed class AdminAccountReadRepository(ApplicationDbContext db) : IAdmin
             doctor.IsDeleted,
             doctor.CreatedAtUtc,
             doctor.UpdatedAtUtc);
-
-    private static AdminAccountSummaryReadModel MapPharmacy(Pharmacy pharmacy) =>
-        new(
-            AdminAccountType.Pharmacy,
-            pharmacy.Id,
-            pharmacy.UserId,
-            pharmacy.Name,
-            pharmacy.ContactEmail,
-            pharmacy.ContactPhone,
-            pharmacy.IsDeleted ? "deactivated" : AdminAccountMappings.ToStatusString(pharmacy.VerificationStatus),
-            RejectionReason: null,
-            pharmacy.IsDeleted,
-            pharmacy.CreatedAtUtc,
-            pharmacy.UpdatedAtUtc);
-
-    private static AdminAccountSummaryReadModel MapLabPartner(LabPartner labPartner) =>
-        new(
-            AdminAccountType.LabPartner,
-            labPartner.Id,
-            labPartner.UserId,
-            labPartner.Name,
-            labPartner.ContactEmail,
-            labPartner.ContactPhone,
-            labPartner.IsDeleted ? "deactivated" : AdminAccountMappings.ToStatusString(labPartner.VerificationStatus),
-            RejectionReason: null,
-            labPartner.IsDeleted,
-            labPartner.CreatedAtUtc,
-            labPartner.UpdatedAtUtc);
 }

@@ -15,15 +15,9 @@ public static class PaymentGatewayServiceCollectionExtensions
         services.Configure<PaymentGatewaysOptions>(
             configuration.GetSection(PaymentGatewaysOptions.SectionName));
 
-        RegisterGatewayClient<StripePaymentGateway>(services, "https://api.stripe.com/v1/");
         RegisterGatewayClient<FlutterwavePaymentGateway>(services, "https://api.flutterwave.com/v3/");
-        RegisterGatewayClient<PaystackPaymentGateway>(services, "https://api.paystack.co/");
-        RegisterGatewayClient<MpesaPaymentGateway>(services, "https://sandbox.safaricom.co.ke/");
 
-        services.AddSingleton<IPaymentGateway, StripePaymentGateway>();
         services.AddSingleton<IPaymentGateway, FlutterwavePaymentGateway>();
-        services.AddSingleton<IPaymentGateway, PaystackPaymentGateway>();
-        services.AddSingleton<IPaymentGateway, MpesaPaymentGateway>();
         services.AddSingleton<IPaymentGatewayResolver, PaymentGatewayResolver>();
 
         var redis = configuration.GetConnectionString("Redis");
@@ -53,11 +47,5 @@ public static class PaymentGatewayServiceCollectionExtensions
     }
 
     private static int ResolveTimeoutSeconds(PaymentGatewaysOptions options) =>
-        new[]
-        {
-            options.Stripe.TimeoutSeconds,
-            options.Flutterwave.TimeoutSeconds,
-            options.Paystack.TimeoutSeconds,
-            options.Mpesa.TimeoutSeconds
-        }.Max();
+        options.Flutterwave.TimeoutSeconds;
 }

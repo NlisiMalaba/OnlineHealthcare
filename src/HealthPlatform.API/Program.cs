@@ -109,8 +109,6 @@ builder.Services.AddHangfireServer();
 var postgres = builder.Configuration.GetConnectionString("DefaultConnection");
 var redis = builder.Configuration.GetConnectionString("Redis");
 var mongo = builder.Configuration.GetConnectionString("MongoDb");
-var elasticsearchUri = builder.Configuration["Elasticsearch:Uri"];
-
 var health = builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"]);
 
@@ -132,11 +130,6 @@ if (!string.IsNullOrWhiteSpace(mongo))
         tags: ["ready"]);
 }
 
-if (!string.IsNullOrWhiteSpace(elasticsearchUri))
-{
-    health.AddElasticsearch(elasticsearchUri, name: "elasticsearch", tags: ["ready"]);
-}
-
 if (builder.Configuration.GetValue("OpenTelemetry:Enabled", true))
 {
     var serviceName = builder.Configuration["OpenTelemetry:ServiceName"] ?? "HealthPlatform.API";
@@ -149,9 +142,6 @@ if (builder.Configuration.GetValue("OpenTelemetry:Enabled", true))
 }
 
 builder.Services.AddTelemedicineRealtime(builder.Configuration);
-builder.Services.AddPharmacyRealtime();
-builder.Services.AddQueueRealtime();
-builder.Services.AddEmergencySosRealtime();
 builder.Services.AddNotificationRealtime();
 
 builder.Services.AddControllers()
@@ -195,9 +185,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<HealthPlatform.API.Hubs.TelemedicineHub>("/hubs/telemedicine");
-app.MapHub<HealthPlatform.API.Hubs.PharmacyHub>("/hubs/pharmacy");
-app.MapHub<HealthPlatform.API.Hubs.QueueHub>("/hubs/queue");
-app.MapHub<HealthPlatform.API.Hubs.EmergencySosHub>("/hubs/emergency-sos");
 app.MapHub<HealthPlatform.API.Hubs.NotificationsHub>("/hubs/notifications");
 
 if (app.Environment.IsDevelopment())
@@ -221,45 +208,10 @@ app.Lifetime.ApplicationStarted.Register(() =>
             job => job.Run(),
             Cron.MinuteInterval(15));
 
-        RecurringJob.AddOrUpdate<MedicationDoseReminderJob>(
-            "medication-dose-reminders",
-            job => job.Run(),
-            Cron.MinuteInterval(1));
-
-        RecurringJob.AddOrUpdate<MissedDoseDetectionJob>(
-            "missed-dose-detection",
-            job => job.Run(),
-            Cron.MinuteInterval(15));
-
-        RecurringJob.AddOrUpdate<NextOfKinNotificationRetryJob>(
-            "next-of-kin-notification-retries",
-            job => job.Run(),
-            Cron.MinuteInterval(5));
-
         RecurringJob.AddOrUpdate<CriticalNotificationSmsFallbackJob>(
             "critical-notification-sms-fallbacks",
             job => job.Run(),
             Cron.MinuteInterval(1));
-
-        RecurringJob.AddOrUpdate<InsuranceClaimStatusPollingJob>(
-            "insurance-claim-status-polling",
-            job => job.Run(),
-            Cron.MinuteInterval(15));
-
-        RecurringJob.AddOrUpdate<CreditRepaymentReminderJob>(
-            "credit-repayment-reminders",
-            job => job.Run(),
-            Cron.HourInterval(6));
-
-        RecurringJob.AddOrUpdate<InstalmentDueReminderJob>(
-            "instalment-due-reminders",
-            job => job.Run(),
-            Cron.Hourly);
-
-        RecurringJob.AddOrUpdate<InstalmentMissedPaymentJob>(
-            "instalment-missed-payments",
-            job => job.Run(),
-            Cron.Hourly);
 
         RecurringJob.AddOrUpdate<AuditLogShippingJob>(
             "audit-log-shipping",

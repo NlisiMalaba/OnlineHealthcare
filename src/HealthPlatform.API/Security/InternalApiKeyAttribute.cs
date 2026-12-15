@@ -1,8 +1,7 @@
-using HealthPlatform.Infrastructure.Ai;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace HealthPlatform.API.Security;
 
@@ -16,11 +15,9 @@ public sealed class InternalApiKeyAttribute : Attribute, IAsyncActionFilter
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var options = context.HttpContext.RequestServices
-            .GetRequiredService<IOptions<AiServiceOptions>>()
-            .Value;
-
-        var expected = options.ApiKey?.Trim() ?? string.Empty;
+        var expected = context.HttpContext.RequestServices
+            .GetRequiredService<IConfiguration>()["AiService:ApiKey"]
+            ?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(expected))
         {
             // Dev/test without configured key: allow through (mirrors AI service local mode).

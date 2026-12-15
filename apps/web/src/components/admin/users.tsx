@@ -114,8 +114,6 @@ export function AdminUsersView() {
           >
             <option value="">All</option>
             <option value="doctor">Doctor</option>
-            <option value="pharmacy">Pharmacy</option>
-            <option value="lab-partner">Lab partner</option>
           </select>
         </label>
         <label>

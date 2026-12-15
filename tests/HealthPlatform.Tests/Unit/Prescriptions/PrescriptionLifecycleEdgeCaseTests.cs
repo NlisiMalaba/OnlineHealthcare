@@ -1,13 +1,9 @@
 using FluentValidation.TestHelper;
-using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Identity.VerifyDoctorLicense;
-using HealthPlatform.Application.Prescriptions;
 using HealthPlatform.Application.Prescriptions.CancelPrescription;
 using HealthPlatform.Application.Prescriptions.CreatePrescription;
-using HealthPlatform.Application.Prescriptions.Dispensing;
 using HealthPlatform.Domain.Identity;
-using HealthPlatform.Domain.Prescriptions;
 using HealthPlatform.Infrastructure.Prescriptions;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -30,117 +26,11 @@ public sealed class PrescriptionLifecycleEdgeCaseTests : IAsyncLifetime
     public async Task DisposeAsync() => await _host.DisposeAsync();
 
     [Fact]
-    public async Task Dispense_at_exact_expiry_boundary_returns_prescription_expired()
-    {
-        var doctor = await SeedVerifiedDoctorAsync();
-        var patient = await SeedPatientAsync();
-        var issuedAtUtc = _timeProvider.GetUtcNow().UtcDateTime.AddDays(-PrescriptionPolicies.DefaultExpiryDays);
-        var prescription = await IssuePrescriptionAsync(doctor, patient, issuedAtUtc);
-
-        _host.CurrentUser.UserId = patient.UserId;
-        var ex = await Assert.ThrowsAsync<DomainException>(() => _host.Sender.Send(
-            new DispensePrescriptionForMedicationOrderCommand(prescription.Id),
-            CancellationToken.None));
-
-        Assert.Equal(PrescriptionErrorCodes.PrescriptionExpired, ex.Code);
-    }
-
-    [Fact]
-    public async Task Dispense_one_minute_before_expiry_succeeds()
-    {
-        var doctor = await SeedVerifiedDoctorAsync();
-        var patient = await SeedPatientAsync();
-        var issuedAtUtc = _timeProvider.GetUtcNow().UtcDateTime
-            .AddDays(-PrescriptionPolicies.DefaultExpiryDays)
-            .AddMinutes(1);
-        var prescription = await IssuePrescriptionAsync(doctor, patient, issuedAtUtc);
-
-        _host.CurrentUser.UserId = patient.UserId;
-        var result = await _host.Sender.Send(
-            new DispensePrescriptionForMedicationOrderCommand(prescription.Id),
-            CancellationToken.None);
-
-        Assert.Equal("dispensed", result.Status);
-    }
-
-    [Fact]
-    public async Task Explicit_short_expiry_causes_expired_dispense_after_window()
-    {
-        var doctor = await SeedVerifiedDoctorAsync();
-        var patient = await SeedPatientAsync();
-        var issuedAtUtc = _timeProvider.GetUtcNow().UtcDateTime.AddDays(-10);
-        var expiresAtUtc = issuedAtUtc.AddDays(7);
-
-        _host.CurrentUser.UserId = doctor.UserId;
-        var restoreUtc = _timeProvider.GetUtcNow().UtcDateTime;
-        _timeProvider.SetUtcNow(issuedAtUtc);
-        PrescriptionDto prescription;
-        try
-        {
-            prescription = await _host.Sender.Send(
-                new CreatePrescriptionCommand(
-                    patient.Id,
-                    "Amoxicillin",
-                    "500mg",
-                    "Twice daily",
-                    7,
-                    null,
-                    expiresAtUtc,
-                    null),
-                CancellationToken.None);
-        }
-        finally
-        {
-            _timeProvider.SetUtcNow(restoreUtc);
-        }
-
-        _host.CurrentUser.UserId = patient.UserId;
-        var ex = await Assert.ThrowsAsync<DomainException>(() => _host.Sender.Send(
-            new DispensePrescriptionForMedicationOrderCommand(prescription.Id),
-            CancellationToken.None));
-
-        Assert.Equal(PrescriptionErrorCodes.PrescriptionExpired, ex.Code);
-    }
-
-    [Fact]
-    public async Task Dispense_unknown_prescription_returns_prescription_required()
-    {
-        var patient = await SeedPatientAsync();
-        _host.CurrentUser.UserId = patient.UserId;
-
-        var ex = await Assert.ThrowsAsync<DomainException>(() => _host.Sender.Send(
-            new DispensePrescriptionForMedicationOrderCommand(Guid.CreateVersion7()),
-            CancellationToken.None));
-
-        Assert.Equal(PrescriptionErrorCodes.PrescriptionRequired, ex.Code);
-    }
-
-    [Fact]
     public async Task Cancel_rejects_whitespace_only_reason()
     {
         var validator = new CancelPrescriptionCommandValidator();
         var result = validator.TestValidate(new CancelPrescriptionCommand(Guid.CreateVersion7(), "   "));
         result.ShouldHaveValidationErrorFor(x => x.Reason);
-    }
-
-    [Fact]
-    public async Task Cancelled_prescription_cannot_be_dispensed()
-    {
-        var doctor = await SeedVerifiedDoctorAsync();
-        var patient = await SeedPatientAsync();
-        var prescription = await IssuePrescriptionAsync(doctor, patient, _timeProvider.GetUtcNow().UtcDateTime);
-
-        _host.CurrentUser.UserId = doctor.UserId;
-        await _host.Sender.Send(
-            new CancelPrescriptionCommand(prescription.Id, "No longer required"),
-            CancellationToken.None);
-
-        _host.CurrentUser.UserId = patient.UserId;
-        var ex = await Assert.ThrowsAsync<DomainException>(() => _host.Sender.Send(
-            new DispensePrescriptionForMedicationOrderCommand(prescription.Id),
-            CancellationToken.None));
-
-        Assert.Equal(PrescriptionErrorCodes.PrescriptionRequired, ex.Code);
     }
 
     [Fact]
@@ -196,34 +86,5 @@ public sealed class PrescriptionLifecycleEdgeCaseTests : IAsyncLifetime
             CancellationToken.None);
 
         return await _host.DbContext.Patients.OrderByDescending(p => p.CreatedAtUtc).FirstAsync();
-    }
-
-    private async Task<PrescriptionDto> IssuePrescriptionAsync(
-        Doctor doctor,
-        Patient patient,
-        DateTime issuedAtUtc)
-    {
-        _host.CurrentUser.UserId = doctor.UserId;
-        var restoreUtc = _timeProvider.GetUtcNow().UtcDateTime;
-        _timeProvider.SetUtcNow(issuedAtUtc);
-
-        try
-        {
-            return await _host.Sender.Send(
-                new CreatePrescriptionCommand(
-                    patient.Id,
-                    "Amoxicillin",
-                    "500mg",
-                    "Twice daily",
-                    7,
-                    null,
-                    null,
-                    null),
-                CancellationToken.None);
-        }
-        finally
-        {
-            _timeProvider.SetUtcNow(restoreUtc);
-        }
     }
 }

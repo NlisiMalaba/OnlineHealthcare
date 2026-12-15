@@ -1,5 +1,4 @@
 import 'models.dart';
-import '../realtime/realtime_models.dart';
 
 abstract class PatientRepository {
   Future<void> register({
@@ -46,33 +45,7 @@ abstract class PatientRepository {
 
   Future<TelemedicineJoinResult> joinTelemedicine(String appointmentId, {String mode = 'Video'});
 
-  Future<PatientQueueEntry> joinClinicQueue(String appointmentId);
-
   Future<List<PrescriptionItem>> listPrescriptions();
 
-  Future<List<PharmacySearchResult>> searchPharmacies({String? medicationSku});
-
-  Future<MedicationOrder> placeMedicationOrder({
-    required String prescriptionId,
-    required String pharmacyId,
-    required String medicationSku,
-  });
-
-  Future<AdherenceSummary> getAdherenceSummary({String period = 'Weekly'});
-
-  Future<void> confirmDose({required String scheduleId, required DateTime scheduledAtUtc});
-
   Future<HealthRecordView> getHealthRecord();
-
-  Future<List<NextOfKinContact>> listNextOfKin();
-
-  Future<NextOfKinContact> addNextOfKin({
-    required String fullName,
-    required String relationship,
-    required String phoneNumber,
-    String? email,
-    bool isMentalHealthContact = false,
-  });
-
-  Future<void> deleteNextOfKin(String contactId);
 }

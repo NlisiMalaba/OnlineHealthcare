@@ -2,9 +2,7 @@ import { AppConfig } from "@/lib/config";
 import { apiBlob, apiJson, ensureAuthenticated } from "@/lib/api/client";
 import {
   createDemoAdminCsv,
-  demoAddDisputeNotes,
   demoApproveAccount,
-  demoCloseDispute,
   demoDeactivateAccount,
   demoRejectLicense,
   demoSuspendAccount,
@@ -12,7 +10,6 @@ import {
   demoVerifyLicense,
   getDemoAdminAccounts,
   getDemoAdminMetrics,
-  getDemoDisputes,
   getDemoPendingLicenses,
   getDemoPlatformConfig,
 } from "@/lib/api/admin-demo";
@@ -21,8 +18,6 @@ import type {
   AdminAccountList,
   AdminAnalyticsReportType,
   AdminDashboardMetrics,
-  Dispute,
-  DisputeList,
   LicenseVerificationResult,
   PendingLicenseVerificationList,
   PlatformConfiguration,
@@ -165,55 +160,6 @@ export async function rejectDoctorLicense(
     `/api/v1/admin/license-verifications/${doctorId}/reject`,
     { method: "POST", accessToken: token, body: { reason } },
   );
-}
-
-export async function listDisputes(
-  accessToken: string | null,
-  status?: string,
-): Promise<DisputeList> {
-  if (AppConfig.useDemoData) {
-    await delay(180);
-    return getDemoDisputes(status);
-  }
-  const token = ensureAuthenticated(accessToken);
-  return apiJson<DisputeList>("/api/v1/admin/disputes", {
-    accessToken: token,
-    query: { status },
-  });
-}
-
-export async function addDisputeNotes(
-  accessToken: string | null,
-  disputeId: string,
-  notes: string,
-): Promise<Dispute> {
-  if (AppConfig.useDemoData) {
-    await delay(200);
-    return demoAddDisputeNotes(disputeId, notes);
-  }
-  const token = ensureAuthenticated(accessToken);
-  return apiJson<Dispute>(`/api/v1/admin/disputes/${disputeId}/notes`, {
-    method: "POST",
-    accessToken: token,
-    body: { notes },
-  });
-}
-
-export async function closeDispute(
-  accessToken: string | null,
-  disputeId: string,
-  closingNotes?: string,
-): Promise<Dispute> {
-  if (AppConfig.useDemoData) {
-    await delay(200);
-    return demoCloseDispute(disputeId, closingNotes);
-  }
-  const token = ensureAuthenticated(accessToken);
-  return apiJson<Dispute>(`/api/v1/admin/disputes/${disputeId}/close`, {
-    method: "POST",
-    accessToken: token,
-    body: { closingNotes },
-  });
 }
 
 export async function getPlatformConfiguration(

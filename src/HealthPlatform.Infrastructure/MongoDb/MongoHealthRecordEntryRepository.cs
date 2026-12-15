@@ -43,29 +43,6 @@ public sealed class MongoHealthRecordEntryRepository(IMongoDatabase database)
         return new HealthRecordEntryReference(created.Id);
     }
 
-    public async Task<HealthRecordEntryReference> AddTherapySessionSummaryEntryAsync(
-        HealthRecordTherapySessionSummaryEntry entry,
-        CancellationToken ct)
-    {
-        var created = await AddAsync(
-            new HealthRecordEntryCreateModel(
-                entry.HealthRecordId,
-                HealthRecordEntryType.TherapySessionSummary,
-                new HealthRecordEntryContentPayload(
-                    TherapySessionSummary: new TherapySessionSummaryContent(
-                        entry.TherapySessionId,
-                        entry.AppointmentId,
-                        entry.TherapistId,
-                        entry.SummaryDocumentId,
-                        BroaderAccessGranted: false)),
-                entry.TherapistId,
-                entry.CreatedAtUtc,
-                IsVisibleToPatient: true),
-            ct);
-
-        return new HealthRecordEntryReference(created.Id);
-    }
-
     public async Task<HealthRecordEntryDto?> GetByIdAsync(string entryId, CancellationToken ct)
     {
         if (!ObjectId.TryParse(entryId, out var objectId))
@@ -162,51 +139,5 @@ public sealed class MongoHealthRecordEntryRepository(IMongoDatabase database)
             cancellationToken: ct);
 
         return result.ModifiedCount > 0;
-    }
-
-    public async Task<HealthRecordEntryReference> AddReferralConsultationSummaryEntryAsync(
-        HealthRecordReferralConsultationSummaryEntry entry,
-        CancellationToken ct)
-    {
-        var document = new HealthRecordEntryDocument
-        {
-            HealthRecordId = entry.HealthRecordId,
-            EntryType = "referral_consultation_summary",
-            PatientId = entry.PatientId,
-            DoctorId = entry.DoctorId,
-            ReferralId = entry.ReferralId,
-            ConsultationSummary = entry.Summary,
-            CreatedAtUtc = entry.CreatedAtUtc,
-            IsVisibleToPatient = true
-        };
-
-        await database
-            .GetCollection<HealthRecordEntryDocument>(CollectionName)
-            .InsertOneAsync(document, cancellationToken: ct);
-
-        return new HealthRecordEntryReference(document.Id.ToString());
-    }
-
-    public async Task<HealthRecordEntryReference> AddSecondOpinionResponseEntryAsync(
-        HealthRecordSecondOpinionResponseEntry entry,
-        CancellationToken ct)
-    {
-        var document = new HealthRecordEntryDocument
-        {
-            HealthRecordId = entry.HealthRecordId,
-            EntryType = "second_opinion_response",
-            PatientId = entry.PatientId,
-            DoctorId = entry.DoctorId,
-            SecondOpinionId = entry.SecondOpinionId,
-            ConsultationSummary = entry.ClinicalNotes,
-            CreatedAtUtc = entry.CreatedAtUtc,
-            IsVisibleToPatient = true
-        };
-
-        await database
-            .GetCollection<HealthRecordEntryDocument>(CollectionName)
-            .InsertOneAsync(document, cancellationToken: ct);
-
-        return new HealthRecordEntryReference(document.Id.ToString());
     }
 }

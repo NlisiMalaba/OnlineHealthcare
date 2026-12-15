@@ -9,7 +9,6 @@ using HealthPlatform.Application.Identity.VerifyDoctorLicense;
 using HealthPlatform.Application.Security;
 using HealthPlatform.Domain.Audit;
 using HealthPlatform.Domain.Identity;
-using HealthPlatform.Domain.ValueObjects;
 using HealthPlatform.Infrastructure.Identity;
 using HealthPlatform.Tests.Support;
 using Microsoft.AspNetCore.Identity;
@@ -163,8 +162,8 @@ public sealed class HealthRecordAccessControlMatrixTests : IAsyncLifetime
         {
             ApplicationRoles.Patient => await GetPatientUserIdAsync(patientRegistration.PatientId),
             ApplicationRoles.Doctor => (await RegisterVerifiedDoctorAsync()).DoctorUserId,
-            ApplicationRoles.Pharmacy => await RegisterPharmacyUserIdAsync(),
-            ApplicationRoles.LabPartner => await SeedLabPartnerUserIdAsync(),
+            ApplicationRoles.Pharmacy => await SeedRoleOnlyUserAsync(ApplicationRoles.Pharmacy),
+            ApplicationRoles.LabPartner => await SeedRoleOnlyUserAsync(ApplicationRoles.LabPartner),
             ApplicationRoles.Insurer => await SeedRoleOnlyUserAsync(ApplicationRoles.Insurer),
             ApplicationRoles.Admin => await SeedRoleOnlyUserAsync(ApplicationRoles.Admin),
             _ => throw new ArgumentOutOfRangeException(nameof(role), role, "Unknown role.")
@@ -191,48 +190,6 @@ public sealed class HealthRecordAccessControlMatrixTests : IAsyncLifetime
 
         var doctor = await _host.DbContext.Doctors.SingleAsync(d => d.Id == registration.DoctorId);
         return (doctor.Id, doctor.UserId);
-    }
-
-    private async Task<Guid> RegisterPharmacyUserIdAsync()
-    {
-        var registration = await _host.Sender.Send(
-            PharmacyRegistrationTestData.CreateValidCommand(),
-            CancellationToken.None);
-
-        var pharmacy = await _host.DbContext.Pharmacies.SingleAsync(p => p.Id == registration.PharmacyId);
-        return pharmacy.UserId;
-    }
-
-    private async Task<Guid> SeedLabPartnerUserIdAsync()
-    {
-        var userManager = _host.GetRequiredService<UserManager<ApplicationUser>>();
-        var email = $"lab-partner-{Guid.NewGuid():N}@example.com";
-        var user = new ApplicationUser
-        {
-            Id = Guid.CreateVersion7(),
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true
-        };
-
-        var createResult = await userManager.CreateAsync(user, PatientRegistrationTestHost.ValidPassword);
-        Assert.True(createResult.Succeeded, string.Join(", ", createResult.Errors.Select(e => e.Description)));
-
-        var roleResult = await userManager.AddToRoleAsync(user, ApplicationRoles.LabPartner);
-        Assert.True(roleResult.Succeeded, string.Join(", ", roleResult.Errors.Select(e => e.Description)));
-
-        var labPartner = LabPartner.Register(
-            Guid.CreateVersion7(),
-            user.Id,
-            "Matrix Diagnostics",
-            $"LAB-{Guid.NewGuid():N}"[..12],
-            "1 Lab Street, Harare",
-            new GeoPoint(-17.83, 31.05),
-            email,
-            $"+2637{Random.Shared.Next(10_000_000, 99_999_999)}");
-
-        await _host.GetRequiredService<ILabPartnerRepository>().AddAsync(labPartner, CancellationToken.None);
-        return user.Id;
     }
 
     private async Task<Guid> SeedRoleOnlyUserAsync(string role)

@@ -70,8 +70,6 @@ export function AdminOverview() {
           <div className="stat-grid">
             <StatCard label="Patients" value={String(metrics.totalPatients)} />
             <StatCard label="Doctors" value={String(metrics.totalDoctors)} />
-            <StatCard label="Pharmacies" value={String(metrics.totalPharmacies)} />
-            <StatCard label="Lab partners" value={String(metrics.totalLabPartners)} />
           </div>
           <div className="stat-grid">
             <StatCard

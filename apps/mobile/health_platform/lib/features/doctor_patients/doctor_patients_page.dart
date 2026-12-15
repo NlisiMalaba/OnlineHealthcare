@@ -5,7 +5,6 @@ import '../../data/doctor_models.dart';
 import '../../data/doctor_repository.dart';
 import '../doctor_health_records/patient_health_record_page.dart';
 import '../doctor_prescriptions/issue_prescription_page.dart';
-import '../doctor_referrals/create_referral_page.dart';
 
 class DoctorPatientsPage extends StatefulWidget {
   const DoctorPatientsPage({super.key, this.embedded = false});
@@ -98,11 +97,6 @@ class _DoctorPatientsPageState extends State<DoctorPatientsPage> {
                               title: const Text('Issue prescription'),
                               onTap: () => Navigator.pop(context, 'rx'),
                             ),
-                            ListTile(
-                              leading: const Icon(Icons.share_outlined),
-                              title: const Text('Create referral'),
-                              onTap: () => Navigator.pop(context, 'referral'),
-                            ),
                           ],
                         ),
                       ),
@@ -119,15 +113,6 @@ class _DoctorPatientsPageState extends State<DoctorPatientsPage> {
                         await Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => IssuePrescriptionPage(
-                              patients: patients,
-                              initialPatientId: patient.patientId,
-                            ),
-                          ),
-                        );
-                      case 'referral':
-                        await Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => CreateReferralPage(
                               patients: patients,
                               initialPatientId: patient.patientId,
                             ),

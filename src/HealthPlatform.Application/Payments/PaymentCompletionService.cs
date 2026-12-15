@@ -1,8 +1,6 @@
 using HealthPlatform.Application.Outbox;
-using HealthPlatform.Application.Payments.CreditScoring;
 using HealthPlatform.Application.Storage;
 using HealthPlatform.Domain.Payments;
-using MediatR;
 
 namespace HealthPlatform.Application.Payments;
 
@@ -16,8 +14,7 @@ public sealed class PaymentCompletionService(
     IPaymentReceiptGenerator receiptGenerator,
     IStorageService storageService,
     IOutboxRepository outboxRepository,
-    IDomainEventPublisher domainEventPublisher,
-    IMediator mediator)
+    IDomainEventPublisher domainEventPublisher)
     : IPaymentCompletionService
 {
     public async Task<PaymentCompletionResultDto> CompleteAsync(CompletePaymentRequest request, CancellationToken ct)
@@ -58,12 +55,6 @@ public sealed class PaymentCompletionService(
         foreach (var domainEvent in pendingEvents)
         {
             await domainEventPublisher.PublishAsync(domainEvent, ct);
-        }
-
-        // Non-appointment completions do not raise PaymentCompletedDomainEvent; still refresh score (req 8.6).
-        if (request.AppointmentId is null)
-        {
-            await mediator.Send(new RecalculatePatientCreditScoreCommand(request.PatientId), ct);
         }
 
         var receiptUrl = await storageService.GetSignedReadUrlAsync(upload.StorageKey, ct);

@@ -3,8 +3,6 @@ import type {
   AdminAccount,
   AdminAccountList,
   AdminDashboardMetrics,
-  Dispute,
-  DisputeList,
   PendingLicenseVerificationList,
   PlatformConfiguration,
 } from "@/lib/types/admin-dashboard";
@@ -12,7 +10,6 @@ import type {
 type AdminDemoState = {
   accounts: AdminAccount[];
   licenses: PendingLicenseVerificationList["items"];
-  disputes: Dispute[];
   config: PlatformConfiguration;
 };
 
@@ -45,32 +42,6 @@ function createInitialState(): AdminDemoState {
         isDeactivated: false,
         createdAtUtc: new Date(now - 3 * 86_400_000).toISOString(),
         updatedAtUtc: new Date(now - 3 * 86_400_000).toISOString(),
-      },
-      {
-        accountType: "Pharmacy",
-        accountId: "ph-1",
-        userId: "u-ph1",
-        displayName: "Harare Central Pharmacy",
-        email: "harare.pharmacy@example.com",
-        phoneNumber: "+263772000001",
-        status: "active",
-        rejectionReason: null,
-        isDeactivated: false,
-        createdAtUtc: new Date(now - 120 * 86_400_000).toISOString(),
-        updatedAtUtc: new Date(now - 1 * 86_400_000).toISOString(),
-      },
-      {
-        accountType: "LabPartner",
-        accountId: "lab-1",
-        userId: "u-lab1",
-        displayName: "DiagnoLab Harare",
-        email: "diagnolab@example.com",
-        phoneNumber: "+263773000001",
-        status: "suspended",
-        rejectionReason: null,
-        isDeactivated: false,
-        createdAtUtc: new Date(now - 60 * 86_400_000).toISOString(),
-        updatedAtUtc: new Date(now - 5 * 86_400_000).toISOString(),
       },
     ],
     licenses: [
@@ -107,38 +78,6 @@ function createInitialState(): AdminDemoState {
         doctorRegisteredAtUtc: new Date(now - 86_400_000).toISOString(),
       },
     ],
-    disputes: [
-      {
-        disputeId: "disp-1",
-        reporterUserId: "u-p1",
-        reporterPartyType: "Patient",
-        respondentUserId: "u-d1",
-        respondentPartyType: "Doctor",
-        subject: "Consultation quality concern",
-        description: "Patient reports incomplete follow-up guidance after video consult.",
-        resolutionNotes: "Awaiting doctor response notes.",
-        status: "Open",
-        closedAtUtc: null,
-        closedByAdminUserId: null,
-        createdAtUtc: new Date(now - 4 * 86_400_000).toISOString(),
-        updatedAtUtc: new Date(now - 2 * 86_400_000).toISOString(),
-      },
-      {
-        disputeId: "disp-2",
-        reporterUserId: "u-p2",
-        reporterPartyType: "Patient",
-        respondentUserId: "u-ph1",
-        respondentPartyType: "Pharmacy",
-        subject: "Late medication delivery",
-        description: "Order dispatched late relative to promised window.",
-        resolutionNotes: null,
-        status: "Open",
-        closedAtUtc: null,
-        closedByAdminUserId: null,
-        createdAtUtc: new Date(now - 1 * 86_400_000).toISOString(),
-        updatedAtUtc: new Date(now - 1 * 86_400_000).toISOString(),
-      },
-    ],
     config: {
       creditBalanceWarningThresholdPercent: 80,
       creditDefaultRepaymentDueDays: 30,
@@ -168,8 +107,6 @@ export function getDemoAdminMetrics(date?: string): AdminDashboardMetrics {
     metricsDate: date ?? toDateInputValue(new Date()),
     totalPatients: 1842,
     totalDoctors: 126,
-    totalPharmacies: 48,
-    totalLabPartners: 17,
     dailyActiveUsers: 312,
     completedTransactionCount: 94,
     transactionVolumes: [
@@ -198,13 +135,7 @@ export function getDemoAdminAccounts(filters?: {
   }
   if (filters?.accountType) {
     const route = filters.accountType.toLowerCase();
-    items = items.filter((a) => {
-      const t = a.accountType.toLowerCase();
-      if (route.includes("doctor")) return t === "doctor";
-      if (route.includes("pharmacy")) return t === "pharmacy";
-      if (route.includes("lab")) return t === "labpartner";
-      return true;
-    });
+    items = items.filter((a) => a.accountType.toLowerCase() === route);
   }
   if (filters?.status) {
     items = items.filter(
@@ -278,39 +209,6 @@ export function demoRejectLicense(doctorId: string, reason: string) {
     rejectionReason: reason,
     updatedAtUtc: new Date().toISOString(),
   };
-}
-
-export function getDemoDisputes(status?: string): DisputeList {
-  let items = [...demo().disputes];
-  if (status) {
-    items = items.filter((d) => d.status.toLowerCase() === status.toLowerCase());
-  }
-  return { items, page: 1, pageSize: 50, totalCount: items.length };
-}
-
-export function demoAddDisputeNotes(disputeId: string, notes: string): Dispute {
-  const dispute = demo().disputes.find((d) => d.disputeId === disputeId);
-  if (!dispute) throw new Error("Dispute not found.");
-  dispute.resolutionNotes = [dispute.resolutionNotes, notes]
-    .filter(Boolean)
-    .join("\n\n");
-  dispute.updatedAtUtc = new Date().toISOString();
-  return { ...dispute };
-}
-
-export function demoCloseDispute(disputeId: string, closingNotes?: string): Dispute {
-  const dispute = demo().disputes.find((d) => d.disputeId === disputeId);
-  if (!dispute) throw new Error("Dispute not found.");
-  if (closingNotes?.trim()) {
-    dispute.resolutionNotes = [dispute.resolutionNotes, closingNotes.trim()]
-      .filter(Boolean)
-      .join("\n\n");
-  }
-  dispute.status = "Closed";
-  dispute.closedAtUtc = new Date().toISOString();
-  dispute.closedByAdminUserId = "admin-demo";
-  dispute.updatedAtUtc = dispute.closedAtUtc;
-  return { ...dispute };
 }
 
 export function getDemoPlatformConfig(): PlatformConfiguration {

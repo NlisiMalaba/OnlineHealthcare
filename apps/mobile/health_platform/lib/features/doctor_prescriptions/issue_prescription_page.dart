@@ -90,7 +90,7 @@ class _IssuePrescriptionPageState extends State<IssuePrescriptionPage> {
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
-            value: _patientId,
+            initialValue: _patientId,
             decoration: const InputDecoration(labelText: 'Patient'),
             items: widget.patients
                 .map(

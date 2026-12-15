@@ -10,7 +10,6 @@ using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Payments;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 using Xunit;
 
 namespace HealthPlatform.Tests.Integration.Payments;
@@ -58,27 +57,27 @@ public sealed class PaymentCompletionTests : IAsyncLifetime
                 DateTime.UtcNow.AddHours(6)),
             CancellationToken.None);
 
-        var webhookBody = JsonSerializer.Serialize(new
-        {
-            @event = "charge.success",
-            data = new
+        var webhookBody = $$"""
             {
-                id = "evt_completion_test",
-                reference = "ref_completion_test",
-                amount = 2500,
-                currency = "USD",
-                metadata = new Dictionary<string, string>
-                {
-                    [PaymentMetadataKeys.AppointmentId] = booking.AppointmentId.ToString()
+              "event": "charge.completed",
+              "data": {
+                "id": 5555,
+                "status": "successful",
+                "amount": 25.00,
+                "currency": "USD",
+                "flw_ref": "ref_completion_test",
+                "meta": {
+                  "appointment_id": "{{booking.AppointmentId}}"
                 }
+              }
             }
-        });
+            """;
 
         var result = await _host.Sender.Send(
             new ProcessPaymentWebhookCommand(
-                PaymentGatewayProviders.Paystack,
+                PaymentGatewayProviders.Flutterwave,
                 webhookBody,
-                new Dictionary<string, string> { ["x-paystack-signature"] = "dev:test" }),
+                new Dictionary<string, string> { ["verif-hash"] = "dev:test" }),
             CancellationToken.None);
 
         Assert.True(result.Accepted);
@@ -122,7 +121,7 @@ public sealed class PaymentCompletionTests : IAsyncLifetime
                 1500,
                 "USD",
                 PaymentMethod.Card,
-                PaymentGatewayType.Stripe,
+                PaymentGatewayType.Flutterwave,
                 "ref_owner",
                 null,
                 null,

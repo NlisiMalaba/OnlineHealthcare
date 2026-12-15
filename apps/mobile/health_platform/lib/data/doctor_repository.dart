@@ -49,24 +49,4 @@ abstract class DoctorRepository {
     String? appointmentId,
     bool isVisibleToPatient = true,
   });
-
-  Future<CreatedReferral> createReferral({
-    required String patientId,
-    String? receivingDoctorId,
-    String? receivingHospitalName,
-    required String reason,
-    String? clinicalNotes,
-    required List<String> sharedHealthRecordSections,
-    required DateTime patientConsentAtUtc,
-  });
-
-  Future<List<DoctorQueueEntry>> listQueue();
-
-  Future<List<DoctorQueueEntry>> advanceQueue();
-
-  Future<DoctorQueueEntry> markQueueEntrySeen(String queueEntryId);
-
-  Future<void> markQueueEntryAbsent(String queueEntryId);
-
-  Future<List<DoctorQueueEntry>> recalculateQueueDelay(int delayMinutes);
 }

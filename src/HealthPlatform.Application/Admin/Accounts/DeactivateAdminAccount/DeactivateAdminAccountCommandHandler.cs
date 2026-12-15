@@ -10,8 +10,6 @@ namespace HealthPlatform.Application.Admin.Accounts.DeactivateAdminAccount;
 
 public sealed class DeactivateAdminAccountCommandHandler(
     IDoctorRepository doctorRepository,
-    IPharmacyRepository pharmacyRepository,
-    ILabPartnerRepository labPartnerRepository,
     IUserLoginAccessService userLoginAccessService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
@@ -22,20 +20,7 @@ public sealed class DeactivateAdminAccountCommandHandler(
     {
         try
         {
-            switch (request.AccountType)
-            {
-                case AdminAccountType.Doctor:
-                    await DeactivateDoctorAsync(request.AccountId, ct);
-                    break;
-                case AdminAccountType.Pharmacy:
-                    await DeactivatePharmacyAsync(request.AccountId, ct);
-                    break;
-                case AdminAccountType.LabPartner:
-                    await DeactivateLabPartnerAsync(request.AccountId, ct);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(request.AccountType));
-            }
+            await DeactivateDoctorAsync(request.AccountId, ct);
         }
         catch (AccountAlreadyDeactivatedException)
         {
@@ -64,34 +49,6 @@ public sealed class DeactivateAdminAccountCommandHandler(
             doctor.ClearDomainEvents();
         }, ct);
         await userLoginAccessService.RestrictLoginAsync(doctor.UserId, ct);
-    }
-
-    private async Task DeactivatePharmacyAsync(Guid pharmacyId, CancellationToken ct)
-    {
-        var pharmacy = await pharmacyRepository.GetByIdAsync(pharmacyId, ct)
-            ?? throw new NotFoundException(IdentityErrorCodes.PharmacyNotFound, "Pharmacy was not found.");
-
-        pharmacy.Deactivate();
-        await PersistAndPublishAsync(pharmacy.DomainEvents, async () =>
-        {
-            await pharmacyRepository.UpdateAsync(pharmacy, ct);
-            pharmacy.ClearDomainEvents();
-        }, ct);
-        await userLoginAccessService.RestrictLoginAsync(pharmacy.UserId, ct);
-    }
-
-    private async Task DeactivateLabPartnerAsync(Guid labPartnerId, CancellationToken ct)
-    {
-        var labPartner = await labPartnerRepository.GetByIdAsync(labPartnerId, ct)
-            ?? throw new NotFoundException(IdentityErrorCodes.LabPartnerNotFound, "Lab partner was not found.");
-
-        labPartner.Deactivate();
-        await PersistAndPublishAsync(labPartner.DomainEvents, async () =>
-        {
-            await labPartnerRepository.UpdateAsync(labPartner, ct);
-            labPartner.ClearDomainEvents();
-        }, ct);
-        await userLoginAccessService.RestrictLoginAsync(labPartner.UserId, ct);
     }
 
     private async Task PersistAndPublishAsync(

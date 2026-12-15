@@ -1,6 +1,5 @@
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Exceptions;
-using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Domain.Payments;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -13,7 +12,6 @@ public sealed class ProcessPaymentWebhookCommandHandler(
     IPaymentCompletionService paymentCompletionService,
     IPaymentFailureService paymentFailureService,
     IAppointmentRepository appointmentRepository,
-    IMedicationOrderRepository medicationOrderRepository,
     TimeProvider timeProvider,
     ILogger<ProcessPaymentWebhookCommandHandler> logger)
     : IRequestHandler<ProcessPaymentWebhookCommand, ProcessPaymentWebhookResultDto>
@@ -126,7 +124,7 @@ public sealed class ProcessPaymentWebhookCommandHandler(
         PaymentWebhookParseResultDto parsed,
         CancellationToken ct)
     {
-        if (parsed.AppointmentId is null && parsed.MedicationOrderId is null)
+        if (parsed.AppointmentId is null)
         {
             logger.LogWarning(
                 "Skipping payment failure handling for provider payment {ProviderPaymentId} because no target was resolved.",
@@ -170,12 +168,6 @@ public sealed class ProcessPaymentWebhookCommandHandler(
         {
             var appointment = await appointmentRepository.GetByIdAsync(appointmentId, ct);
             return appointment?.PatientId;
-        }
-
-        if (parsed.MedicationOrderId is { } medicationOrderId)
-        {
-            var order = await medicationOrderRepository.GetByIdAsync(medicationOrderId, ct);
-            return order?.PatientId;
         }
 
         return null;

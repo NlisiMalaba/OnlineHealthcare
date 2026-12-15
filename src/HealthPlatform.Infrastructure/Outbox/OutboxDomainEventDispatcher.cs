@@ -2,21 +2,12 @@ using System.Text.Json;
 using HealthPlatform.Application.Outbox;
 using HealthPlatform.Domain.Appointments.Events;
 using HealthPlatform.Domain.Admin.Events;
-using HealthPlatform.Domain.Disputes.Events;
 using HealthPlatform.Domain.Ratings.Events;
 using HealthPlatform.Domain.Events;
 using HealthPlatform.Domain.Identity.Events;
 using HealthPlatform.Domain.Telemedicine.Events;
 using HealthPlatform.Domain.Prescriptions.Events;
-using HealthPlatform.Domain.Wellness.Events;
-using HealthPlatform.Domain.Insurance.Events;
-using HealthPlatform.Domain.Payments.CreditLine.Events;
 using HealthPlatform.Domain.Payments.Events;
-using HealthPlatform.Domain.Payments.Instalments.Events;
-using HealthPlatform.Domain.Pharmacy.Events;
-using HealthPlatform.Domain.MentalHealth.Events;
-using HealthPlatform.Domain.Referrals.Events;
-using HealthPlatform.Domain.Maternal.Events;
 using HealthPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -103,12 +94,6 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<AppointmentLateCancellationPolicyAppliedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Appointments.Events.AppointmentRescheduledDomainEvent" =>
                 JsonSerializer.Deserialize<AppointmentRescheduledDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Identity.Events.PharmacyRegisteredDomainEvent" =>
-                JsonSerializer.Deserialize<PharmacyRegisteredDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Identity.Events.PharmacyProfileUpdatedDomainEvent" =>
-                JsonSerializer.Deserialize<PharmacyProfileUpdatedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Identity.Events.PharmacyStockChangedDomainEvent" =>
-                JsonSerializer.Deserialize<PharmacyStockChangedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Telemedicine.Events.TelemedicineSessionEndedDomainEvent" =>
                 JsonSerializer.Deserialize<TelemedicineSessionEndedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Prescriptions.Events.PrescriptionIssuedDomainEvent" =>
@@ -119,46 +104,8 @@ public sealed class OutboxDomainEventDispatcher(
                 JsonSerializer.Deserialize<PrescriptionDispensedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Prescriptions.Events.DrugInteractionAlertDetectedDomainEvent" =>
                 JsonSerializer.Deserialize<DrugInteractionAlertDetectedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Pharmacy.Events.MedicationOrderPlacedDomainEvent" =>
-                JsonSerializer.Deserialize<MedicationOrderPlacedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Pharmacy.Events.OrderStatusChangedDomainEvent" =>
-                JsonSerializer.Deserialize<OrderStatusChangedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Pharmacy.Events.InventoryLowStockDetectedDomainEvent" =>
-                JsonSerializer.Deserialize<InventoryLowStockDetectedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Insurance.Events.InsuranceClaimSubmittedDomainEvent" =>
-                JsonSerializer.Deserialize<InsuranceClaimSubmittedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Insurance.Events.InsuranceClaimStatusChangedDomainEvent" =>
-                JsonSerializer.Deserialize<InsuranceClaimStatusChangedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Payments.CreditLine.Events.CreditLineChargedDomainEvent" =>
-                JsonSerializer.Deserialize<CreditLineChargedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Payments.CreditLine.Events.CreditLimitChangedDomainEvent" =>
-                JsonSerializer.Deserialize<CreditLimitChangedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Payments.CreditLine.Events.CreditBalanceWarningTriggeredDomainEvent" =>
-                JsonSerializer.Deserialize<CreditBalanceWarningTriggeredDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Payments.Instalments.Events.InstalmentPlanCreatedDomainEvent" =>
-                JsonSerializer.Deserialize<InstalmentPlanCreatedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Payments.Instalments.Events.InstalmentPaymentMissedDomainEvent" =>
-                JsonSerializer.Deserialize<InstalmentPaymentMissedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Wellness.Events.ConsecutiveMissedDosesDetectedDomainEvent" =>
-                JsonSerializer.Deserialize<ConsecutiveMissedDosesDetectedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.MentalHealth.Events.ConsecutiveLowMoodDetectedDomainEvent" =>
-                JsonSerializer.Deserialize<ConsecutiveLowMoodDetectedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Wellness.Events.MedicationScheduleCompletedDomainEvent" =>
-                JsonSerializer.Deserialize<MedicationScheduleCompletedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Referrals.Events.ReferralCreatedDomainEvent" =>
-                JsonSerializer.Deserialize<ReferralCreatedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Referrals.Events.ReferralStatusChangedDomainEvent" =>
-                JsonSerializer.Deserialize<ReferralStatusChangedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Maternal.Events.AntenatalRecordCreatedDomainEvent" =>
-                JsonSerializer.Deserialize<AntenatalRecordCreatedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Maternal.Events.BirthPlanUpdatedDomainEvent" =>
-                JsonSerializer.Deserialize<BirthPlanUpdatedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Maternal.Events.ChildGrowthOutOfRangeDetectedDomainEvent" =>
-                JsonSerializer.Deserialize<ChildGrowthOutOfRangeDetectedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Ratings.Events.DoctorReviewSubmittedDomainEvent" =>
                 JsonSerializer.Deserialize<DoctorReviewSubmittedDomainEvent>(payload, SerializerOptions),
-            "HealthPlatform.Domain.Disputes.Events.DisputeClosedDomainEvent" =>
-                JsonSerializer.Deserialize<DisputeClosedDomainEvent>(payload, SerializerOptions),
             "HealthPlatform.Domain.Admin.Events.PlatformConfigurationUpdatedDomainEvent" =>
                 JsonSerializer.Deserialize<PlatformConfigurationUpdatedDomainEvent>(payload, SerializerOptions),
             _ => null

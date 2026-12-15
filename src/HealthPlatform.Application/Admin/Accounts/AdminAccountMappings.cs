@@ -23,8 +23,6 @@ public static class AdminAccountMappings
         accountType switch
         {
             AdminAccountType.Doctor => "doctors",
-            AdminAccountType.Pharmacy => "pharmacies",
-            AdminAccountType.LabPartner => "lab-partners",
             _ => throw new ArgumentOutOfRangeException(nameof(accountType))
         };
 
@@ -35,16 +33,6 @@ public static class AdminAccountMappings
             case "doctor":
             case "doctors":
                 accountType = AdminAccountType.Doctor;
-                return true;
-            case "pharmacy":
-            case "pharmacies":
-                accountType = AdminAccountType.Pharmacy;
-                return true;
-            case "lab_partner":
-            case "lab-partner":
-            case "lab-partners":
-            case "labpartner":
-                accountType = AdminAccountType.LabPartner;
                 return true;
             default:
                 accountType = default;

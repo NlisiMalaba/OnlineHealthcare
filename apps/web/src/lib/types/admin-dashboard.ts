@@ -1,4 +1,4 @@
-export type AdminAccountType = "Doctor" | "Pharmacy" | "LabPartner";
+export type AdminAccountType = "Doctor";
 
 export type AdminTransactionVolume = {
   currency: string;
@@ -10,8 +10,6 @@ export type AdminDashboardMetrics = {
   metricsDate: string;
   totalPatients: number;
   totalDoctors: number;
-  totalPharmacies: number;
-  totalLabPartners: number;
   dailyActiveUsers: number;
   completedTransactionCount: number;
   transactionVolumes: AdminTransactionVolume[];
@@ -69,29 +67,6 @@ export type LicenseVerificationResult = {
   updatedAtUtc: string;
 };
 
-export type Dispute = {
-  disputeId: string;
-  reporterUserId: string;
-  reporterPartyType: string;
-  respondentUserId: string;
-  respondentPartyType: string;
-  subject: string;
-  description: string;
-  resolutionNotes: string | null;
-  status: string;
-  closedAtUtc: string | null;
-  closedByAdminUserId: string | null;
-  createdAtUtc: string;
-  updatedAtUtc: string;
-};
-
-export type DisputeList = {
-  items: Dispute[];
-  page: number;
-  pageSize: number;
-  totalCount: number;
-};
-
 export type PlatformConfiguration = {
   creditBalanceWarningThresholdPercent: number;
   creditDefaultRepaymentDueDays: number;
@@ -118,14 +93,6 @@ export function accountTypeToRoute(accountType: string): string {
     case "doctor":
     case "doctors":
       return "doctor";
-    case "pharmacy":
-    case "pharmacies":
-      return "pharmacy";
-    case "labpartner":
-    case "lab_partner":
-    case "lab-partner":
-    case "lab-partners":
-      return "lab-partner";
     default:
       return accountType.toLowerCase();
   }

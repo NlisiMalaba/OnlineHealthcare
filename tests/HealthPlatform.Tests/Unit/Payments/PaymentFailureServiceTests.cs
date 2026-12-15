@@ -30,7 +30,6 @@ public sealed class PaymentFailureServiceTests
         var service = new PaymentFailureService(
             paymentRepository.Object,
             new Mock<HealthPlatform.Application.Appointments.IAppointmentRepository>().Object,
-            new Mock<HealthPlatform.Application.PharmacyOrders.IMedicationOrderRepository>().Object,
             new Mock<HealthPlatform.Application.Appointments.ISlotHoldService>().Object,
             outboxRepository.Object,
             domainEventPublisher.Object,

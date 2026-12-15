@@ -1,16 +1,13 @@
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Outbox;
-using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Domain.Appointments;
 using HealthPlatform.Domain.Payments;
-using HealthPlatform.Domain.Pharmacy;
 
 namespace HealthPlatform.Application.Payments;
 
 public sealed class PaymentFailureService(
     IPaymentRepository paymentRepository,
     IAppointmentRepository appointmentRepository,
-    IMedicationOrderRepository medicationOrderRepository,
     ISlotHoldService slotHoldService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
@@ -40,11 +37,6 @@ public sealed class PaymentFailureService(
         if (request.AppointmentId is { } appointmentId)
         {
             await RetainAppointmentPendingAsync(appointmentId, request.FailedAtUtc, ct);
-        }
-
-        if (request.MedicationOrderId is { } medicationOrderId)
-        {
-            await RetainMedicationOrderPendingAsync(medicationOrderId, request.FailedAtUtc, ct);
         }
 
         var pendingEvents = payment.DomainEvents.ToList();
@@ -83,20 +75,5 @@ public sealed class PaymentFailureService(
             await slotHoldService.ExtendHoldAsync(appointment.SlotId, holdTtl, ct);
         }
         await appointmentRepository.UpdateAsync(appointment, ct);
-    }
-
-    private async Task RetainMedicationOrderPendingAsync(
-        Guid medicationOrderId,
-        DateTime failedAtUtc,
-        CancellationToken ct)
-    {
-        var order = await medicationOrderRepository.GetByIdAsync(medicationOrderId, ct);
-        if (order is null || order.Status != MedicationOrderStatus.Pending)
-        {
-            return;
-        }
-
-        order.RetainPendingAfterPaymentFailure(failedAtUtc, PaymentPolicies.PendingRetentionWindow);
-        await medicationOrderRepository.UpdateAsync(order, ct);
     }
 }

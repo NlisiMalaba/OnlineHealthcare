@@ -3,11 +3,9 @@ using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Identity.RegisterDoctor;
 using HealthPlatform.Application.Identity.RegisterPatient;
-using HealthPlatform.Application.Identity.RegisterPharmacy;
 using HealthPlatform.Application.Identity.RejectDoctorLicense;
 using HealthPlatform.Application.Identity.UpdateDoctorProfile;
 using HealthPlatform.Application.Identity.UpdatePatientProfile;
-using HealthPlatform.Application.Identity.UpdatePharmacyProfile;
 using HealthPlatform.Application.Identity.VerifyDoctorLicense;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Tests.Support;
@@ -81,22 +79,6 @@ public sealed class IdentityEdgeCaseTests : IAsyncLifetime
         var ex = await Assert.ThrowsAsync<ConflictException>(() =>
             _host.Sender.Send(
                 DoctorRegistrationTestData.CreateValidCommand(phoneNumber: phone),
-                CancellationToken.None));
-
-        Assert.Equal(IdentityErrorCodes.IdentityConflict, ex.Code);
-    }
-
-    [Fact]
-    public async Task RegisterPharmacy_WithDuplicatePhone_ReturnsIdentityConflict()
-    {
-        var phone = $"+2637{Random.Shared.Next(10_000_000, 99_999_999)}";
-        await _host.Sender.Send(
-            PharmacyRegistrationTestData.CreateValidCommand(phoneNumber: phone),
-            CancellationToken.None);
-
-        var ex = await Assert.ThrowsAsync<ConflictException>(() =>
-            _host.Sender.Send(
-                PharmacyRegistrationTestData.CreateValidCommand(phoneNumber: phone),
                 CancellationToken.None));
 
         Assert.Equal(IdentityErrorCodes.IdentityConflict, ex.Code);
@@ -198,43 +180,6 @@ public sealed class IdentityEdgeCaseTests : IAsyncLifetime
                 CancellationToken.None));
 
         Assert.Equal(IdentityErrorCodes.DoctorNotFound, ex.Code);
-    }
-
-    [Fact]
-    public async Task UpdatePharmacyProfile_WhenPharmacyNotFound_ReturnsNotFound()
-    {
-        _host.CurrentUser.UserId = Guid.CreateVersion7();
-
-        var ex = await Assert.ThrowsAsync<NotFoundException>(() =>
-            _host.Sender.Send(
-                new UpdatePharmacyProfileCommand("Name", null, null, null, null, null),
-                CancellationToken.None));
-
-        Assert.Equal(IdentityErrorCodes.PharmacyNotFound, ex.Code);
-    }
-
-    [Fact]
-    public async Task UpdatePharmacyProfile_WithDuplicatePhone_ReturnsIdentityConflict()
-    {
-        var firstPhone = $"+2637{Random.Shared.Next(10_000_000, 99_999_999)}";
-        var secondPhone = $"+2637{Random.Shared.Next(10_000_000, 99_999_999)}";
-
-        var first = await _host.Sender.Send(
-            PharmacyRegistrationTestData.CreateValidCommand(phoneNumber: firstPhone),
-            CancellationToken.None);
-        var second = await _host.Sender.Send(
-            PharmacyRegistrationTestData.CreateValidCommand(phoneNumber: secondPhone),
-            CancellationToken.None);
-
-        var secondPharmacy = await _host.DbContext.Pharmacies.SingleAsync(p => p.Id == second.PharmacyId);
-        _host.CurrentUser.UserId = secondPharmacy.UserId;
-
-        var ex = await Assert.ThrowsAsync<ConflictException>(() =>
-            _host.Sender.Send(
-                new UpdatePharmacyProfileCommand(null, null, null, null, firstPhone, null),
-                CancellationToken.None));
-
-        Assert.Equal(IdentityErrorCodes.IdentityConflict, ex.Code);
     }
 
     [Fact]

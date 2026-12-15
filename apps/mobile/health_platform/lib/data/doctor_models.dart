@@ -100,28 +100,6 @@ class DoctorAvailabilitySlot {
   final String appointmentType;
 }
 
-class DoctorQueueEntry {
-  const DoctorQueueEntry({
-    required this.id,
-    required this.appointmentId,
-    required this.patientId,
-    required this.patientName,
-    required this.appointmentScheduledAtUtc,
-    required this.queuePosition,
-    required this.estimatedWaitMinutes,
-    required this.arrivalStatus,
-  });
-
-  final String id;
-  final String appointmentId;
-  final String patientId;
-  final String patientName;
-  final DateTime appointmentScheduledAtUtc;
-  final int queuePosition;
-  final int estimatedWaitMinutes;
-  final String arrivalStatus;
-}
-
 class IssuedPrescription {
   const IssuedPrescription({
     required this.id,
@@ -174,24 +152,6 @@ class DoctorHealthRecordEntry {
   final String summary;
   final DateTime createdAtUtc;
   final bool isVisibleToPatient;
-}
-
-class CreatedReferral {
-  const CreatedReferral({
-    required this.id,
-    required this.patientId,
-    required this.reason,
-    required this.status,
-    this.receivingDoctorId,
-    this.receivingHospitalName,
-  });
-
-  final String id;
-  final String patientId;
-  final String reason;
-  final String status;
-  final String? receivingDoctorId;
-  final String? receivingHospitalName;
 }
 
 class DoctorTelemedicineSession {

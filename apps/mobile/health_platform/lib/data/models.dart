@@ -140,74 +140,6 @@ class PrescriptionItem {
   final String? specialInstructions;
 }
 
-class PharmacySearchResult {
-  const PharmacySearchResult({
-    required this.pharmacyId,
-    required this.name,
-    required this.address,
-    required this.hasStock,
-    this.distanceKilometers,
-  });
-
-  final String pharmacyId;
-  final String name;
-  final String address;
-  final bool hasStock;
-  final double? distanceKilometers;
-}
-
-class MedicationOrder {
-  const MedicationOrder({
-    required this.id,
-    required this.prescriptionId,
-    required this.pharmacyName,
-    required this.medicationName,
-    required this.status,
-    required this.createdAtUtc,
-  });
-
-  final String id;
-  final String prescriptionId;
-  final String pharmacyName;
-  final String medicationName;
-  final String status;
-  final DateTime createdAtUtc;
-}
-
-class AdherenceSummary {
-  const AdherenceSummary({
-    required this.period,
-    required this.totalDoses,
-    required this.takenDoses,
-    required this.missedDoses,
-    required this.adherenceRate,
-    required this.schedules,
-  });
-
-  final String period;
-  final int totalDoses;
-  final int takenDoses;
-  final int missedDoses;
-  final double adherenceRate;
-  final List<AdherenceSchedule> schedules;
-}
-
-class AdherenceSchedule {
-  const AdherenceSchedule({
-    required this.scheduleId,
-    required this.medicationName,
-    required this.status,
-    required this.adherenceRate,
-    this.nextDoseAtUtc,
-  });
-
-  final String scheduleId;
-  final String medicationName;
-  final String status;
-  final double adherenceRate;
-  final DateTime? nextDoseAtUtc;
-}
-
 class HealthRecordView {
   const HealthRecordView({
     required this.healthRecordId,
@@ -234,22 +166,4 @@ class HealthRecordEntry {
   final String entryType;
   final String summary;
   final DateTime createdAtUtc;
-}
-
-class NextOfKinContact {
-  const NextOfKinContact({
-    required this.id,
-    required this.fullName,
-    required this.relationship,
-    required this.phoneNumber,
-    this.email,
-    this.isMentalHealthContact = false,
-  });
-
-  final String id;
-  final String fullName;
-  final String relationship;
-  final String phoneNumber;
-  final String? email;
-  final bool isMentalHealthContact;
 }

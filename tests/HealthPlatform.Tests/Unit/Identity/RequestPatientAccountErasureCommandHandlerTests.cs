@@ -5,12 +5,10 @@ using HealthPlatform.Application.Identity;
 using HealthPlatform.Application.Identity.Erasure;
 using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Identity.RequestPatientAccountErasure;
-using HealthPlatform.Application.NextOfKin;
 using HealthPlatform.Application.Payments;
 using HealthPlatform.Domain.Appointments;
 using HealthPlatform.Domain.Audit;
 using HealthPlatform.Domain.Identity;
-using HealthPlatform.Domain.NextOfKin;
 using HealthPlatform.Domain.Payments;
 using HealthPlatform.Infrastructure.Identity;
 using HealthPlatform.Tests.Support;
@@ -39,16 +37,6 @@ public sealed class RequestPatientAccountErasureCommandHandlerTests : IAsyncLife
         var patientBefore = await _host.DbContext.Patients.SingleAsync(p => p.Id == registration.PatientId);
         _host.CurrentUser.UserId = patientBefore.UserId;
 
-        var contact = NextOfKinContact.Create(
-            patientBefore.Id,
-            "Kin Name",
-            "Spouse",
-            "+263771111111",
-            "kin@example.com",
-            isMentalHealthContact: false);
-        await _host.GetRequiredService<INextOfKinRepository>().AddAsync(contact, CancellationToken.None);
-        await _host.DbContext.SaveChangesAsync();
-
         var result = await _host.Sender.Send(new RequestPatientAccountErasureCommand(), CancellationToken.None);
 
         Assert.Equal(registration.PatientId, result.PatientId);
@@ -75,12 +63,6 @@ public sealed class RequestPatientAccountErasureCommandHandlerTests : IAsyncLife
         Assert.NotNull(user);
         Assert.Equal($"erased-{registration.PatientId:N}@erased.invalid", user.Email);
         Assert.True(await userManager.IsLockedOutAsync(user));
-
-        var anonymizedContact = await _host.DbContext.Set<NextOfKinContact>()
-            .SingleAsync(c => c.Id == contact.Id);
-        Assert.Equal("Deleted Contact", anonymizedContact.FullName);
-        Assert.Equal("erased", anonymizedContact.PhoneNumber);
-        Assert.Null(anonymizedContact.Email);
 
         var audit = await _host.DbContext.AuditLogs.SingleAsync(
             log => log.Action == AuditActions.PatientAccountErasureRequested);

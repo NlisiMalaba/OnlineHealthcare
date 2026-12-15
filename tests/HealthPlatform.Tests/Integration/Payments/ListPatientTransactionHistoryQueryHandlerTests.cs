@@ -1,11 +1,8 @@
 using HealthPlatform.Application.Identity.RegisterPatient;
 using HealthPlatform.Application.Payments;
-using HealthPlatform.Application.Payments.CreditLine.PayOnCreditLine;
-using HealthPlatform.Application.Payments.CreditLine;
 using HealthPlatform.Application.Payments.ListPatientTransactionHistory;
 using HealthPlatform.Domain.Identity;
 using HealthPlatform.Domain.Payments;
-using HealthPlatform.Domain.Payments.CreditLine;
 using HealthPlatform.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -25,7 +22,7 @@ public sealed class ListPatientTransactionHistoryQueryHandlerTests : IAsyncLifet
     public async Task DisposeAsync() => await _host.DisposeAsync();
 
     [Fact]
-    public async Task Transaction_history_includes_completed_payments_failed_payments_and_credit_line_charges()
+    public async Task Transaction_history_includes_completed_and_failed_payments()
     {
         await _host.Sender.Send(
             new RegisterPatientCommand(
@@ -47,10 +44,10 @@ public sealed class ListPatientTransactionHistoryQueryHandlerTests : IAsyncLifet
                 3200,
                 "USD",
                 PaymentMethod.Card,
-                PaymentGatewayType.Paystack,
+                PaymentGatewayType.Flutterwave,
                 "ref_completed",
                 null,
-                Guid.CreateVersion7(),
+                null,
                 null,
                 DateTime.UtcNow.AddMinutes(-5)),
             CancellationToken.None);
@@ -62,43 +59,26 @@ public sealed class ListPatientTransactionHistoryQueryHandlerTests : IAsyncLifet
                 1800,
                 "USD",
                 PaymentMethod.MobileMoney,
-                PaymentGatewayType.Mpesa,
+                PaymentGatewayType.Flutterwave,
                 "ref_failed",
                 null,
-                Guid.CreateVersion7(),
+                null,
                 null,
                 "processing_error",
                 "Payment could not be processed.",
                 DateTime.UtcNow.AddMinutes(-2)),
             CancellationToken.None);
 
-        var creditLine = PatientCreditLine.Open(patient.Id, 20_000, 700m, "USD");
-        await _host.GetRequiredService<IPatientCreditLineRepository>().AddAsync(creditLine, CancellationToken.None);
-        await _host.DbContext.SaveChangesAsync();
-
-        await _host.Sender.Send(
-            new PayOnCreditLineCommand(
-                2500,
-                "USD",
-                null,
-                Guid.CreateVersion7(),
-                null),
-            CancellationToken.None);
-
         var history = await _host.Sender.Send(new ListPatientTransactionHistoryQuery(), CancellationToken.None);
 
         var completedEntry = history.Single(item => item.PaymentId == completed.PaymentId);
-        Assert.Equal(PatientTransactionCategory.MedicationCost, completedEntry.Category);
+        Assert.Equal(PatientTransactionCategory.ConsultationFee, completedEntry.Category);
         Assert.Equal("Completed", completedEntry.Status);
         Assert.NotNull(completedEntry.ReceiptUrl);
 
         var failedEntry = history.Single(item => item.EntryId == failed.PaymentId);
         Assert.Equal("Failed", failedEntry.Status);
         Assert.Null(failedEntry.ReceiptUrl);
-
-        Assert.Contains(history, item =>
-            item.Category == PatientTransactionCategory.CreditLine
-            && item.AmountMinorUnits == 2500);
 
         Assert.True(history[0].OccurredAtUtc >= history[^1].OccurredAtUtc);
     }

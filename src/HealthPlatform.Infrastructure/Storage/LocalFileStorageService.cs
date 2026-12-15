@@ -93,28 +93,6 @@ public sealed class LocalFileStorageService(
         return await StoreAsync(storageKey, content, contentType, ct);
     }
 
-    public async Task<StorageUploadResult> UploadPharmacyLogoAsync(
-        Guid pharmacyId,
-        Stream content,
-        string contentType,
-        string fileName,
-        CancellationToken ct)
-    {
-        var extension = Path.GetExtension(fileName);
-        if (string.IsNullOrWhiteSpace(extension))
-        {
-            extension = contentType switch
-            {
-                "image/png" => ".png",
-                "image/webp" => ".webp",
-                _ => ".jpg"
-            };
-        }
-
-        var storageKey = $"pharmacies/{pharmacyId}/logo/{Guid.CreateVersion7():N}{extension}";
-        return await StoreAsync(storageKey, content, contentType, ct);
-    }
-
     public async Task<StorageUploadResult> UploadTelemedicineSharedFileAsync(
         Guid appointmentId,
         Stream content,
@@ -169,82 +147,6 @@ public sealed class LocalFileStorageService(
         ct.ThrowIfCancellationRequested();
         var absolutePath = GetAbsolutePath(storageKey);
         return Task.FromResult($"file:///{absolutePath.Replace('\\', '/')}");
-    }
-
-    public async Task<StorageUploadResult> UploadLabResultAsync(
-        Guid patientId,
-        Guid labOrderId,
-        Stream content,
-        string contentType,
-        string fileName,
-        CancellationToken ct)
-    {
-        var extension = Path.GetExtension(fileName);
-        if (string.IsNullOrWhiteSpace(extension))
-        {
-            extension = contentType switch
-            {
-                "application/pdf" => ".pdf",
-                "image/png" => ".png",
-                "image/jpeg" => ".jpg",
-                "image/webp" => ".webp",
-                _ => ".bin"
-            };
-        }
-
-        var storageKey =
-            $"patients/{patientId:N}/labs/{labOrderId:N}/results/{Guid.CreateVersion7():N}{extension}";
-        return await StoreAsync(storageKey, content, contentType, ct);
-    }
-
-    public async Task<StorageUploadResult> UploadRadiologyReportAsync(
-        Guid patientId,
-        Guid labOrderId,
-        Stream content,
-        string contentType,
-        string fileName,
-        CancellationToken ct)
-    {
-        var extension = Path.GetExtension(fileName);
-        if (string.IsNullOrWhiteSpace(extension))
-        {
-            extension = contentType switch
-            {
-                "application/pdf" => ".pdf",
-                "text/plain" => ".txt",
-                _ => ".bin"
-            };
-        }
-
-        var storageKey =
-            $"patients/{patientId:N}/labs/{labOrderId:N}/radiology/reports/{Guid.CreateVersion7():N}{extension}";
-        return await StoreAsync(storageKey, content, contentType, ct);
-    }
-
-    public async Task<StorageUploadResult> UploadRadiologyImagingFileAsync(
-        Guid patientId,
-        Guid labOrderId,
-        Stream content,
-        string contentType,
-        string fileName,
-        CancellationToken ct)
-    {
-        var extension = Path.GetExtension(fileName);
-        if (string.IsNullOrWhiteSpace(extension))
-        {
-            extension = contentType switch
-            {
-                "image/png" => ".png",
-                "image/jpeg" => ".jpg",
-                "image/webp" => ".webp",
-                "application/dicom" => ".dcm",
-                _ => ".bin"
-            };
-        }
-
-        var storageKey =
-            $"patients/{patientId:N}/labs/{labOrderId:N}/radiology/images/{Guid.CreateVersion7():N}{extension}";
-        return await StoreAsync(storageKey, content, contentType, ct);
     }
 
     public Task DeleteAsync(string storageKey, CancellationToken ct)

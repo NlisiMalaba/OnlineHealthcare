@@ -1,6 +1,5 @@
 using HealthPlatform.Application.Exceptions;
 using HealthPlatform.Application.Identity;
-using HealthPlatform.Application.MentalHealth;
 using HealthPlatform.Application.Security;
 using HealthPlatform.Domain.Identity;
 using MediatR;
@@ -32,12 +31,10 @@ public sealed class ListHealthRecordEntriesQueryHandler(
             HealthRecordAccessOperations.ListEntries,
             ct);
 
-        var entries = await healthRecordEntryRepository.ListByHealthRecordIdAsync(
+        return await healthRecordEntryRepository.ListByHealthRecordIdAsync(
             request.HealthRecordId,
             patientVisibleOnly: false,
             ct);
-
-        return TherapySessionEntryAccessRules.FilterForDoctor(entries, doctor.Id);
     }
 
     private async Task<Doctor> ResolveVerifiedDoctorAsync(CancellationToken ct)

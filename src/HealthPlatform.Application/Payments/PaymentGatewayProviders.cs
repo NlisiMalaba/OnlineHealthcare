@@ -10,9 +10,6 @@ public static class PaymentGatewayProviders
     public static readonly IReadOnlySet<string> All =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            Stripe,
-            Flutterwave,
-            Paystack,
-            Mpesa
+            Flutterwave
         };
 }

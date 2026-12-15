@@ -6,9 +6,6 @@ namespace HealthPlatform.Infrastructure.MongoDb;
 public sealed class InMemoryHealthRecordEntryRepository : IHealthRecordEntryRepository
 {
     private readonly List<StoredEntry> _entries = [];
-    public List<HealthRecordReferralConsultationSummaryEntry> ReferralSummaries { get; } = [];
-
-    public List<HealthRecordSecondOpinionResponseEntry> SecondOpinionResponses { get; } = [];
 
     public IReadOnlyList<HealthRecordEntryDto> Entries =>
         _entries
@@ -47,29 +44,6 @@ public sealed class InMemoryHealthRecordEntryRepository : IHealthRecordEntryRepo
                         entry.DoctorId,
                         entry.SummaryDocumentId)),
                 entry.DoctorId,
-                entry.CreatedAtUtc,
-                IsVisibleToPatient: true),
-            ct);
-
-        return new HealthRecordEntryReference(created.Id);
-    }
-
-    public async Task<HealthRecordEntryReference> AddTherapySessionSummaryEntryAsync(
-        HealthRecordTherapySessionSummaryEntry entry,
-        CancellationToken ct)
-    {
-        var created = await AddAsync(
-            new HealthRecordEntryCreateModel(
-                entry.HealthRecordId,
-                HealthRecordEntryType.TherapySessionSummary,
-                new HealthRecordEntryContentPayload(
-                    TherapySessionSummary: new TherapySessionSummaryContent(
-                        entry.TherapySessionId,
-                        entry.AppointmentId,
-                        entry.TherapistId,
-                        entry.SummaryDocumentId,
-                        BroaderAccessGranted: false)),
-                entry.TherapistId,
                 entry.CreatedAtUtc,
                 IsVisibleToPatient: true),
             ct);
@@ -134,22 +108,6 @@ public sealed class InMemoryHealthRecordEntryRepository : IHealthRecordEntryRepo
 
         _entries[index] = _entries[index] with { IsDeleted = true };
         return Task.FromResult(true);
-    }
-
-    public Task<HealthRecordEntryReference> AddReferralConsultationSummaryEntryAsync(
-        HealthRecordReferralConsultationSummaryEntry entry,
-        CancellationToken ct)
-    {
-        ReferralSummaries.Add(entry);
-        return Task.FromResult(new HealthRecordEntryReference(Guid.CreateVersion7().ToString("N")));
-    }
-
-    public Task<HealthRecordEntryReference> AddSecondOpinionResponseEntryAsync(
-        HealthRecordSecondOpinionResponseEntry entry,
-        CancellationToken ct)
-    {
-        SecondOpinionResponses.Add(entry);
-        return Task.FromResult(new HealthRecordEntryReference(Guid.CreateVersion7().ToString("N")));
     }
 
     private sealed record StoredEntry(HealthRecordEntryDto Dto, bool IsDeleted);

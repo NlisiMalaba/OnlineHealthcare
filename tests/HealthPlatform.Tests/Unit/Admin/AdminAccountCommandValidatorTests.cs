@@ -24,7 +24,7 @@ public sealed class AdminAccountCommandValidatorTests
     public void Suspend_validator_accepts_valid_command()
     {
         var result = new SuspendAdminAccountCommandValidator()
-            .TestValidate(new SuspendAdminAccountCommand(AdminAccountType.Pharmacy, Guid.CreateVersion7()));
+            .TestValidate(new SuspendAdminAccountCommand(AdminAccountType.Doctor, Guid.CreateVersion7()));
 
         result.ShouldNotHaveAnyValidationErrors();
     }
@@ -33,7 +33,7 @@ public sealed class AdminAccountCommandValidatorTests
     public void Deactivate_validator_rejects_empty_account_id()
     {
         var result = new DeactivateAdminAccountCommandValidator()
-            .TestValidate(new DeactivateAdminAccountCommand(AdminAccountType.LabPartner, Guid.Empty));
+            .TestValidate(new DeactivateAdminAccountCommand(AdminAccountType.Doctor, Guid.Empty));
 
         result.ShouldHaveValidationErrorFor(x => x.AccountId);
     }

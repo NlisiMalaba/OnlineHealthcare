@@ -1,4 +1,4 @@
-# Local development dependencies for HealthPlatform (PostgreSQL, MongoDB, Redis, Elasticsearch).
+# Local development dependencies for HealthPlatform (PostgreSQL, MongoDB, Redis).
 # Start: copy .env.example to .env, set POSTGRES_PASSWORD, then `docker compose up -d`.
 # API secrets: gitignored appsettings.Development.json or ConnectionStrings__DefaultConnection.
 
@@ -32,18 +32,6 @@ services:
     ports:
       - "6379:6379"
 
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
-    ports:
-      - "9200:9200"
-    volumes:
-      - esdata:/usr/share/elasticsearch/data
-
 volumes:
   pgdata:
   mongodata:
-  esdata:

@@ -111,24 +111,8 @@ public sealed class AdminAnalyticsReportRepository(ApplicationDbContext db) : IA
             "doctor",
             ct);
 
-        var pharmacies = await AggregateRegistrationsAsync(
-            db.Pharmacies.AsNoTracking()
-                .Where(entity => entity.CreatedAtUtc >= fromUtcInclusive && entity.CreatedAtUtc < toUtcExclusive)
-                .Select(entity => entity.CreatedAtUtc),
-            "pharmacy",
-            ct);
-
-        var labPartners = await AggregateRegistrationsAsync(
-            db.LabPartners.AsNoTracking()
-                .Where(entity => entity.CreatedAtUtc >= fromUtcInclusive && entity.CreatedAtUtc < toUtcExclusive)
-                .Select(entity => entity.CreatedAtUtc),
-            "lab_partner",
-            ct);
-
         return patients
             .Concat(doctors)
-            .Concat(pharmacies)
-            .Concat(labPartners)
             .OrderBy(row => row.PeriodDate)
             .ThenBy(row => row.EntityType, StringComparer.Ordinal)
             .ToList();
@@ -153,14 +137,6 @@ public sealed class AdminAnalyticsReportRepository(ApplicationDbContext db) : IA
             .Where(doctor => doctor.ClinicLocation != null)
             .ToListAsync(ct);
 
-        var pharmacies = await db.Pharmacies.AsNoTracking()
-            .Where(pharmacy => pharmacy.Location != null)
-            .ToListAsync(ct);
-
-        var labPartners = await db.LabPartners.AsNoTracking()
-            .Where(labPartner => labPartner.Location != null)
-            .ToListAsync(ct);
-
         var doctorRows = doctors.Select(doctor => new GeographicDistributionRow(
             "doctor",
             doctor.Id,
@@ -170,27 +146,7 @@ public sealed class AdminAnalyticsReportRepository(ApplicationDbContext db) : IA
             doctor.ClinicLocation.Longitude,
             doctorConsultationCounts.GetValueOrDefault(doctor.Id)));
 
-        var pharmacyRows = pharmacies.Select(pharmacy => new GeographicDistributionRow(
-            "pharmacy",
-            pharmacy.Id,
-            pharmacy.Name,
-            pharmacy.Address,
-            pharmacy.Location!.Latitude,
-            pharmacy.Location.Longitude,
-            0));
-
-        var labPartnerRows = labPartners.Select(labPartner => new GeographicDistributionRow(
-            "lab_partner",
-            labPartner.Id,
-            labPartner.Name,
-            labPartner.Address,
-            labPartner.Location!.Latitude,
-            labPartner.Location.Longitude,
-            0));
-
         return doctorRows
-            .Concat(pharmacyRows)
-            .Concat(labPartnerRows)
             .OrderBy(row => row.EntityType, StringComparer.Ordinal)
             .ThenBy(row => row.Name, StringComparer.Ordinal)
             .ToList();

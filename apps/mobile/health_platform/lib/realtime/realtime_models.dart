@@ -1,19 +1,3 @@
-class QueuePositionUpdate {
-  const QueuePositionUpdate({
-    required this.queueEntryId,
-    required this.appointmentId,
-    required this.queuePosition,
-    required this.estimatedWaitMinutes,
-    required this.updatedAtUtc,
-  });
-
-  final String queueEntryId;
-  final String appointmentId;
-  final int queuePosition;
-  final int estimatedWaitMinutes;
-  final DateTime updatedAtUtc;
-}
-
 class SessionDurationTick {
   const SessionDurationTick({
     required this.appointmentId,
@@ -68,30 +52,4 @@ class InAppNotification {
   final String criticality;
   final DateTime deliveredAtUtc;
   final Map<String, String> data;
-}
-
-class PatientQueueEntry {
-  const PatientQueueEntry({
-    required this.id,
-    required this.appointmentId,
-    required this.patientId,
-    required this.doctorId,
-    required this.patientName,
-    required this.appointmentScheduledAtUtc,
-    required this.queuePosition,
-    required this.estimatedWaitMinutes,
-    required this.arrivalStatus,
-    required this.joinedAtUtc,
-  });
-
-  final String id;
-  final String appointmentId;
-  final String patientId;
-  final String doctorId;
-  final String patientName;
-  final DateTime appointmentScheduledAtUtc;
-  final int queuePosition;
-  final int estimatedWaitMinutes;
-  final String arrivalStatus;
-  final DateTime joinedAtUtc;
 }

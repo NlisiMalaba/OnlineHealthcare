@@ -1,9 +1,7 @@
 using HealthPlatform.Application.Appointments;
 using HealthPlatform.Application.Outbox;
-using HealthPlatform.Application.PharmacyOrders;
 using HealthPlatform.Domain.Appointments;
 using HealthPlatform.Domain.Events;
-using HealthPlatform.Domain.Pharmacy;
 using Microsoft.Extensions.Logging;
 
 namespace HealthPlatform.Application.Payments;
@@ -11,7 +9,6 @@ namespace HealthPlatform.Application.Payments;
 public sealed class PaymentFailureCompensationService(
     IPaymentRepository paymentRepository,
     IAppointmentRepository appointmentRepository,
-    IMedicationOrderRepository medicationOrderRepository,
     ISlotHoldService slotHoldService,
     IOutboxRepository outboxRepository,
     IDomainEventPublisher domainEventPublisher,
@@ -43,7 +40,6 @@ public sealed class PaymentFailureCompensationService(
         }
 
         var appointmentCompensated = false;
-        var medicationOrderCompensated = false;
         var slotReleased = false;
 
         if (payment.AppointmentId is { } appointmentId)
@@ -52,25 +48,18 @@ public sealed class PaymentFailureCompensationService(
                 await CompensateAppointmentAsync(appointmentId, payment.Id, nowUtc, ct);
         }
 
-        if (payment.MedicationOrderId is { } medicationOrderId)
-        {
-            medicationOrderCompensated =
-                await CompensateMedicationOrderAsync(medicationOrderId, nowUtc, ct);
-        }
-
         await paymentRepository.SaveChangesAsync(ct);
 
         logger.LogInformation(
-            "Payment failure compensation for {PaymentId}: appointment={AppointmentCompensated}, order={OrderCompensated}, slotReleased={SlotReleased}.",
+            "Payment failure compensation for {PaymentId}: appointment={AppointmentCompensated}, slotReleased={SlotReleased}.",
             paymentId,
             appointmentCompensated,
-            medicationOrderCompensated,
             slotReleased);
 
         return new PaymentFailureCompensationResultDto(
             paymentId,
             appointmentCompensated,
-            medicationOrderCompensated,
+            false,
             slotReleased);
     }
 
@@ -97,28 +86,6 @@ public sealed class PaymentFailureCompensationService(
         appointment.ClearDomainEvents();
 
         return (true, true);
-    }
-
-    private async Task<bool> CompensateMedicationOrderAsync(
-        Guid medicationOrderId,
-        DateTime nowUtc,
-        CancellationToken ct)
-    {
-        var order = await medicationOrderRepository.GetByIdAsync(medicationOrderId, ct);
-        if (order is null || order.Status != MedicationOrderStatus.Pending)
-        {
-            return false;
-        }
-
-        if (!order.TryExpireAfterFailedPaymentRetention(nowUtc))
-        {
-            return false;
-        }
-
-        await medicationOrderRepository.UpdateAsync(order, ct);
-        await PublishDomainEventsAsync(order.DomainEvents, ct);
-        order.ClearDomainEvents();
-        return true;
     }
 
     private async Task PublishDomainEventsAsync(

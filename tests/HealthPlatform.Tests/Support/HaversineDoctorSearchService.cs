@@ -1,12 +1,19 @@
 using HealthPlatform.Application.Search;
 using HealthPlatform.Domain.ValueObjects;
-using HealthPlatform.Tests.Arbitraries;
 
 namespace HealthPlatform.Tests.Support;
 
+public sealed record IndexedDoctorForSearch(
+    Guid DoctorId,
+    GeoPoint ClinicLocation,
+    string Specialty,
+    double AverageRating,
+    decimal VirtualFee,
+    decimal PhysicalFee,
+    bool HasAvailability);
+
 /// <summary>
 /// In-memory doctor search that sorts by haversine distance when patient coordinates are supplied.
-/// Used to validate proximity ordering invariants without requiring Elasticsearch in property tests.
 /// </summary>
 public sealed class HaversineDoctorSearchService : ISearchService
 {
@@ -102,17 +109,4 @@ public sealed class HaversineDoctorSearchService : ISearchService
     public Task UpsertDoctorAsync(Guid doctorId, CancellationToken ct) => Task.CompletedTask;
 
     public Task RemoveDoctorAsync(Guid doctorId, CancellationToken ct) => Task.CompletedTask;
-
-    public Task UpsertPharmacyAsync(Guid pharmacyId, CancellationToken ct) => Task.CompletedTask;
-
-    public Task UpdatePharmacyStockAsync(
-        Guid pharmacyId,
-        IReadOnlyList<PharmacyStockIndexEntry> stockSummary,
-        CancellationToken ct) => Task.CompletedTask;
-
-    public Task<PharmacySearchPageDto> SearchPharmaciesAsync(PharmacySearchCriteria criteria, CancellationToken ct) =>
-        Task.FromResult(new PharmacySearchPageDto([], 0));
-
-    public Task<LabPartnerSearchPageDto> SearchLabPartnersAsync(LabPartnerSearchCriteria criteria, CancellationToken ct) =>
-        Task.FromResult(new LabPartnerSearchPageDto([], 0));
 }

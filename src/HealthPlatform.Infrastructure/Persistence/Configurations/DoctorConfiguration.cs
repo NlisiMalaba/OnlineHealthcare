@@ -99,6 +99,10 @@ public sealed class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
         builder.HasIndex(d => d.UserId)
             .IsUnique();
 
+        builder.HasIndex(d => new { d.VerificationStatus, d.Specialty });
+
+        builder.HasIndex(d => d.AverageRating);
+
         builder.HasQueryFilter(d => !d.IsDeleted);
     }
 }

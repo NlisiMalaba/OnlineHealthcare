@@ -7,8 +7,6 @@ import '../../data/doctor_repository.dart';
 import '../doctor_appointments/doctor_appointments_page.dart';
 import '../doctor_patients/doctor_patients_page.dart';
 import '../doctor_prescriptions/issue_prescription_page.dart';
-import '../doctor_queue/doctor_queue_page.dart';
-import '../doctor_referrals/create_referral_page.dart';
 import '../notifications/notifications_page.dart';
 
 class DoctorShell extends StatefulWidget {
@@ -23,7 +21,6 @@ class _DoctorShellState extends State<DoctorShell> {
 
   static const _titles = [
     'Appointments',
-    'Queue',
     'Care',
     'Patients',
     'More',
@@ -33,7 +30,6 @@ class _DoctorShellState extends State<DoctorShell> {
   Widget build(BuildContext context) {
     final pages = [
       const DoctorAppointmentsPage(embedded: true),
-      const DoctorQueuePage(embedded: true),
       const _DoctorCareHubPage(),
       const DoctorPatientsPage(embedded: true),
       const _DoctorMorePage(),
@@ -61,11 +57,6 @@ class _DoctorShellState extends State<DoctorShell> {
             icon: Icon(Icons.event_available_outlined),
             selectedIcon: Icon(Icons.event_available),
             label: 'Appts',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.queue_outlined),
-            selectedIcon: Icon(Icons.queue),
-            label: 'Queue',
           ),
           NavigationDestination(
             icon: Icon(Icons.medical_services_outlined),
@@ -102,7 +93,7 @@ class _DoctorCareHubPage extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Issue prescriptions, create referrals, and open telemedicine from the appointment list.',
+              'Issue prescriptions and open telemedicine from the appointment list.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
@@ -114,17 +105,6 @@ class _DoctorCareHubPage extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => IssuePrescriptionPage(patients: patients),
-                ),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.share_outlined),
-              title: const Text('Create referral'),
-              subtitle: const Text('Requires patient consent timestamp'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => CreateReferralPage(patients: patients),
                 ),
               ),
             ),
@@ -163,13 +143,6 @@ class _DoctorMorePage extends StatelessWidget {
           title: const Text('Appointments'),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const DoctorAppointmentsPage()),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.queue),
-          title: const Text('Queue management'),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const DoctorQueuePage()),
           ),
         ),
         ListTile(

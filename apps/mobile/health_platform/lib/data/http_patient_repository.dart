@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import '../core/api_exception.dart';
 import '../core/app_config.dart';
 import '../core/session/auth_session.dart';
-import '../realtime/realtime_models.dart';
 import 'models.dart';
 import 'patient_repository.dart';
 
@@ -65,7 +64,7 @@ class HttpPatientRepository implements PatientRepository {
         'fullName': fullName,
         'email': email,
         'password': password,
-        if (phoneNumber != null) 'phoneNumber': phoneNumber,
+        'phoneNumber': ?phoneNumber,
       }),
     );
     await _json(response);
@@ -276,30 +275,6 @@ class HttpPatientRepository implements PatientRepository {
   }
 
   @override
-  Future<PatientQueueEntry> joinClinicQueue(String appointmentId) async {
-    final body = await _json(
-      await _client.post(
-        _uri('/api/v1/queue/join'),
-        headers: _headers,
-        body: jsonEncode({'appointmentId': appointmentId}),
-      ),
-    );
-    return PatientQueueEntry(
-      id: body['id']?.toString() ?? '',
-      appointmentId: body['appointmentId']?.toString() ?? appointmentId,
-      patientId: body['patientId']?.toString() ?? '',
-      doctorId: body['doctorId']?.toString() ?? '',
-      patientName: body['patientName']?.toString() ?? '',
-      appointmentScheduledAtUtc:
-          DateTime.tryParse(body['appointmentScheduledAtUtc']?.toString() ?? '') ?? DateTime.now().toUtc(),
-      queuePosition: body['queuePosition'] as int? ?? 0,
-      estimatedWaitMinutes: body['estimatedWaitMinutes'] as int? ?? 0,
-      arrivalStatus: body['arrivalStatus']?.toString() ?? '',
-      joinedAtUtc: DateTime.tryParse(body['joinedAtUtc']?.toString() ?? '') ?? DateTime.now().toUtc(),
-    );
-  }
-
-  @override
   Future<List<PrescriptionItem>> listPrescriptions() async {
     final response = await _client.get(_uri('/api/v1/prescriptions/me'), headers: _headers);
     final decoded = jsonDecode(response.body);
@@ -324,95 +299,6 @@ class HttpPatientRepository implements PatientRepository {
   }
 
   @override
-  Future<List<PharmacySearchResult>> searchPharmacies({String? medicationSku}) async {
-    final query = <String, String>{
-      if (medicationSku != null) 'medicationSku': medicationSku,
-      'hasStock': 'true',
-      'page': '1',
-      'pageSize': '20',
-    };
-    final response = await _client.get(_uri('/api/v1/search/pharmacies', query), headers: _headers);
-    final body = await _json(response);
-    final results = body['results'] as List<dynamic>? ?? [];
-    return results.map((raw) {
-      final item = raw as Map<String, dynamic>;
-      return PharmacySearchResult(
-        pharmacyId: item['pharmacyId'] as String,
-        name: item['name'] as String,
-        address: item['address'] as String? ?? '',
-        hasStock: item['hasStock'] as bool? ?? false,
-        distanceKilometers: (item['distanceKilometers'] as num?)?.toDouble(),
-      );
-    }).toList();
-  }
-
-  @override
-  Future<MedicationOrder> placeMedicationOrder({
-    required String prescriptionId,
-    required String pharmacyId,
-    required String medicationSku,
-  }) async {
-    final response = await _client.post(
-      _uri('/api/v1/pharmacy/orders'),
-      headers: {
-        ..._headers,
-        'Idempotency-Key': 'flutter-${DateTime.now().millisecondsSinceEpoch}',
-      },
-      body: jsonEncode({
-        'prescriptionId': prescriptionId,
-        'pharmacyId': pharmacyId,
-        'medicationSku': medicationSku,
-        'deliveryType': 'Pickup',
-      }),
-    );
-    final body = await _json(response);
-    return MedicationOrder(
-      id: body['id'] as String,
-      prescriptionId: body['prescriptionId'] as String,
-      pharmacyName: pharmacyId,
-      medicationName: body['medicationName'] as String? ?? medicationSku,
-      status: body['status'].toString(),
-      createdAtUtc: DateTime.parse(body['createdAtUtc'] as String),
-    );
-  }
-
-  @override
-  Future<AdherenceSummary> getAdherenceSummary({String period = 'Weekly'}) async {
-    final response = await _client.get(
-      _uri('/api/v1/wellness/adherence/summary', {'period': period}),
-      headers: _headers,
-    );
-    final body = await _json(response);
-    final schedules = (body['schedules'] as List<dynamic>? ?? []).map((raw) {
-      final item = raw as Map<String, dynamic>;
-      return AdherenceSchedule(
-        scheduleId: item['scheduleId'] as String,
-        medicationName: item['medicationName'] as String,
-        status: item['status'].toString(),
-        adherenceRate: (item['adherenceRate'] as num?)?.toDouble() ?? 0,
-      );
-    }).toList();
-    return AdherenceSummary(
-      period: body['period'].toString(),
-      totalDoses: body['totalDoses'] as int? ?? 0,
-      takenDoses: body['takenDoses'] as int? ?? 0,
-      missedDoses: body['missedDoses'] as int? ?? 0,
-      adherenceRate: (body['adherenceRate'] as num?)?.toDouble() ?? 0,
-      schedules: schedules,
-    );
-  }
-
-  @override
-  Future<void> confirmDose({required String scheduleId, required DateTime scheduledAtUtc}) async {
-    final response = await _client.post(
-      _uri('/api/v1/wellness/schedules/$scheduleId/doses/confirm'),
-      headers: _headers,
-      body: jsonEncode({'scheduledAtUtc': scheduledAtUtc.toUtc().toIso8601String()}),
-    );
-    await _json(response);
-  }
-
-  @override
   Future<HealthRecordView> getHealthRecord() async {
     final response = await _client.get(_uri('/api/v1/patients/me/health-record'), headers: _headers);
     final body = await _json(response);
@@ -431,64 +317,5 @@ class HttpPatientRepository implements PatientRepository {
       createdAtUtc: DateTime.parse(body['createdAtUtc'] as String),
       entries: entries,
     );
-  }
-
-  @override
-  Future<List<NextOfKinContact>> listNextOfKin() async {
-    final response = await _client.get(_uri('/api/v1/next-of-kin'), headers: _headers);
-    final decoded = jsonDecode(response.body);
-    if (response.statusCode >= 400) {
-      throw ApiException('Failed to load next of kin', statusCode: response.statusCode);
-    }
-    final list = decoded as List<dynamic>;
-    return list.map((raw) {
-      final item = raw as Map<String, dynamic>;
-      return NextOfKinContact(
-        id: item['id'] as String,
-        fullName: item['fullName'] as String,
-        relationship: item['relationship'] as String,
-        phoneNumber: item['phoneNumber'] as String,
-        email: item['email'] as String?,
-        isMentalHealthContact: item['isMentalHealthContact'] as bool? ?? false,
-      );
-    }).toList();
-  }
-
-  @override
-  Future<NextOfKinContact> addNextOfKin({
-    required String fullName,
-    required String relationship,
-    required String phoneNumber,
-    String? email,
-    bool isMentalHealthContact = false,
-  }) async {
-    final response = await _client.post(
-      _uri('/api/v1/next-of-kin'),
-      headers: _headers,
-      body: jsonEncode({
-        'fullName': fullName,
-        'relationship': relationship,
-        'phoneNumber': phoneNumber,
-        'email': email,
-        'isMentalHealthContact': isMentalHealthContact,
-      }),
-    );
-    final body = await _json(response);
-    return NextOfKinContact(
-      id: body['id'] as String,
-      fullName: body['fullName'] as String,
-      relationship: body['relationship'] as String,
-      phoneNumber: body['phoneNumber'] as String,
-      email: body['email'] as String?,
-      isMentalHealthContact: body['isMentalHealthContact'] as bool? ?? false,
-    );
-  }
-
-  @override
-  Future<void> deleteNextOfKin(String contactId) async {
-    final response = await _client.delete(_uri('/api/v1/next-of-kin/$contactId'), headers: _headers);
-    if (response.statusCode >= 400) {
-      throw ApiException('Failed to delete contact', statusCode: response.statusCode);
-    }
   }
 }
